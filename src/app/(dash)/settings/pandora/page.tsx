@@ -7,7 +7,7 @@ import { Icon } from '@/components/shell/icons';
 export const dynamic = 'force-dynamic';
 
 export default async function PandoraPage() {
-  // R3-D2 (P1): SYSTEM-only. Non-SYSTEM → recordProbe + notFound() (opaque 404).
+  // R3-D2 (P1): SYSTEM-only. Non-SYSTEM → notFound() (opaque 404).
   await requireSystem('/settings/pandora');
 
   const atlas = await readAtlasWithDrafts();

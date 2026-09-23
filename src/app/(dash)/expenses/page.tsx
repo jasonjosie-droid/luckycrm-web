@@ -25,7 +25,7 @@
 //   V4b · Mọi truy vấn mang `workspaceId` (RULE-2 · M3b — che ở server).
 //
 // [HARD] K1 · RBAC-SURFACE — gate LEADER+ (D28-REV: ẨN HOÀN TOÀN qua nav, hit
-// URL trực tiếp → 403 + audit + Telegram SECURITY). Biểu thức gate import từ
+// URL trực tiếp → render nhánh 403). Biểu thức gate import từ
 // @/lib/rbac-gate — CẤM khai lại (RULE-3). CẤM dùng showMoney để gate.
 
 import Link from 'next/link';
@@ -33,7 +33,6 @@ import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
 import { hasPermission } from '@/lib/permissions/server';
 import { evaluateWsRole, canWriteTreasury } from '@/lib/rbac-gate';
-import { recordRoleEscalation } from '@/lib/access-alert';
 import { prisma } from '@/lib/db';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { loadExpenseInputs } from '@/lib/treasury/expense-inputs';
@@ -115,12 +114,6 @@ export default async function ExpensesPage(
   const allowed = roleAllowed || expensePermitted;
 
   if (!allowed) {
-    await recordRoleEscalation(session, {
-      target: '/expenses',
-      requiredRole: LEADER_MIN,
-      actualRole: wsRole ?? session.role ?? 'STAFF',
-    }).catch(() => {});
-
     return (
       <div className="max-w-2xl mx-auto py-sp-10 px-sp-2">
         <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">

@@ -7,7 +7,7 @@ import TelegramClient from './TelegramClient';
 export const dynamic = 'force-dynamic';
 
 // audit-batch-2 B2.b: TelegramConfig now has direct workspaceId column.
-// SYSTEM sees all + workspaceId=null (global DEFAULT/SECURITY).
+// SYSTEM sees all + workspaceId=null (global DEFAULT).
 // Non-SYSTEM sees own workspace configs only.
 // IA/N0 (2026-08-12): PROJECT kind + project picker removed with the Project model.
 export default async function TelegramPage() {

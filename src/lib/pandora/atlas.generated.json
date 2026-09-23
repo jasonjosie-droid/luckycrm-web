@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-22T04:34:48+07:00",
-  "gitSha": "175b0242",
+  "generatedAt": "2026-09-22T04:49:25+07:00",
+  "gitSha": "6477db1c",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
     "models": 105,
-    "libs": 225,
+    "libs": 224,
     "navItems": 51,
     "lppFiles": 113,
     "lppBackground": 26,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 314,
-    "edges": 1520,
+    "edges": 1503,
     "gates": 315,
     "unmappedSources": 0,
-    "duplicateSymbols": 130,
+    "duplicateSymbols": 128,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3928,
+    "totalLoadEdge": 3877,
     "totalLoadGate": 384,
-    "totalLoadTotal": 4312,
+    "totalLoadTotal": 4261,
     "playbookBasenameConflict": 0,
     "found": 715,
     "scanned": 715,
@@ -38,7 +38,7 @@
     {
       "href": "/accounts/[cid]",
       "file": "src/app/(dash)/accounts/[cid]/page.tsx",
-      "hash": "0783b025"
+      "hash": "73ee9025"
     },
     {
       "href": "/ads-scanner",
@@ -108,22 +108,22 @@
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "a11c0e85"
+      "hash": "82c38e68"
     },
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "56d79a7f"
+      "hash": "2f68a3a9"
     },
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "b46bf04b"
+      "hash": "730c1d82"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "950e37fd"
+      "hash": "863e8641"
     },
     {
       "href": "/analytics-hub/total-ads",
@@ -203,7 +203,7 @@
     {
       "href": "/employees/leaderboard",
       "file": "src/app/(dash)/employees/leaderboard/page.tsx",
-      "hash": "e6bb6661"
+      "hash": "656e21af"
     },
     {
       "href": "/employees/tasks",
@@ -213,7 +213,7 @@
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "184e3624"
+      "hash": "e6d9d5a9"
     },
     {
       "href": "/extension-guide",
@@ -313,7 +313,7 @@
     {
       "href": "/settings/catalog",
       "file": "src/app/(dash)/settings/catalog/page.tsx",
-      "hash": "489b754f"
+      "hash": "c29207c7"
     },
     {
       "href": "/settings/crawler-tokens",
@@ -358,7 +358,7 @@
     {
       "href": "/settings/pandora",
       "file": "src/app/(dash)/settings/pandora/page.tsx",
-      "hash": "864e19f2"
+      "hash": "a7beec5c"
     },
     {
       "href": "/settings/permissions",
@@ -378,7 +378,7 @@
     {
       "href": "/telegram",
       "file": "src/app/(dash)/telegram/page.tsx",
-      "hash": "ec433ff6"
+      "hash": "3e69d24c"
     },
     {
       "href": "/traffic-analysis",
@@ -388,12 +388,12 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "f53d3a2e"
+      "hash": "1d69300a"
     },
     {
       "href": "/treasury/reconciliation",
       "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-      "hash": "82d3a9c8"
+      "hash": "4e98dfda"
     },
     {
       "href": "/users",
@@ -808,7 +808,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "6e394cb5",
+      "hash": "2ddf2ade",
       "methods": [
         "GET",
         "POST"
@@ -1204,7 +1204,7 @@
     {
       "path": "/api/cron/pandora-drift",
       "file": "src/app/api/cron/pandora-drift/route.ts",
-      "hash": "935e8485",
+      "hash": "23b5aefd",
       "methods": [
         "GET",
         "POST"
@@ -1716,7 +1716,7 @@
     {
       "path": "/api/offers/[id]",
       "file": "src/app/api/offers/[id]/route.ts",
-      "hash": "c46b062f",
+      "hash": "59789ba8",
       "methods": [
         "PATCH"
       ]
@@ -1931,7 +1931,7 @@
     {
       "path": "/api/settings/identity-reveal",
       "file": "src/app/api/settings/identity-reveal/route.ts",
-      "hash": "ae4f1eee",
+      "hash": "5dd4b69c",
       "methods": [
         "GET",
         "POST",
@@ -2011,7 +2011,7 @@
     {
       "path": "/api/telegram",
       "file": "src/app/api/telegram/route.ts",
-      "hash": "68e7f448",
+      "hash": "875b28a4",
       "methods": [
         "GET",
         "POST"
@@ -2020,7 +2020,7 @@
     {
       "path": "/api/telegram/[id]",
       "file": "src/app/api/telegram/[id]/route.ts",
-      "hash": "d700b0e3",
+      "hash": "e478d5cd",
       "methods": [
         "PUT",
         "DELETE"
@@ -3273,11 +3273,6 @@
   ],
   "libs": [
     {
-      "path": "src/lib/access-alert.ts",
-      "loc": 110,
-      "hash": "34395cbc"
-    },
-    {
       "path": "src/lib/access.ts",
       "loc": 220,
       "hash": "0a7cc8b0"
@@ -3549,18 +3544,18 @@
     },
     {
       "path": "src/lib/audit/mastermind-events.ts",
-      "loc": 47,
-      "hash": "633b63b9"
+      "loc": 31,
+      "hash": "f5a0b879"
     },
     {
       "path": "src/lib/auth-contract.ts",
       "loc": 297,
-      "hash": "59bdad95"
+      "hash": "123e657d"
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 234,
-      "hash": "f39e3974"
+      "loc": 229,
+      "hash": "6ede76cb"
     },
     {
       "path": "src/lib/avatar-hash.ts",
@@ -3959,8 +3954,8 @@
     },
     {
       "path": "src/lib/entitlements.ts",
-      "loc": 82,
-      "hash": "71b187bd"
+      "loc": 68,
+      "hash": "8bb6f52d"
     },
     {
       "path": "src/lib/event-bus.ts",
@@ -3989,8 +3984,8 @@
     },
     {
       "path": "src/lib/founder-powers-server.ts",
-      "loc": 68,
-      "hash": "3258f4f5"
+      "loc": 57,
+      "hash": "759281c2"
     },
     {
       "path": "src/lib/founder-powers.ts",
@@ -4230,7 +4225,7 @@
     {
       "path": "src/lib/rbac-gate.ts",
       "loc": 196,
-      "hash": "196d3878"
+      "hash": "d122231a"
     },
     {
       "path": "src/lib/report-engine.ts",
@@ -4289,8 +4284,8 @@
     },
     {
       "path": "src/lib/telegram.ts",
-      "loc": 255,
-      "hash": "53e99ae1"
+      "loc": 256,
+      "hash": "5b62ae59"
     },
     {
       "path": "src/lib/totp-mini.ts",
@@ -8215,13 +8210,6 @@
       "kind": "db"
     },
     {
-      "from": "src/lib/access-alert.ts",
-      "fromType": "lib",
-      "to": "TelegramConfig",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
       "from": "src/lib/access.ts",
       "fromType": "lib",
       "to": "GoogleAdsAccount",
@@ -10472,13 +10460,6 @@
     {
       "from": "/accounts/[cid]",
       "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/accounts/[cid]",
-      "fromType": "page",
       "to": "src/lib/access.ts",
       "toType": "lib",
       "kind": "import"
@@ -11411,13 +11392,6 @@
     {
       "from": "/analytics-hub/commission",
       "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/commission",
-      "fromType": "page",
       "to": "src/lib/access.ts",
       "toType": "lib",
       "kind": "import"
@@ -11476,13 +11450,6 @@
       "fromType": "page",
       "to": "/analytics-hub",
       "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/expense",
-      "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
       "kind": "import"
     },
     {
@@ -11593,13 +11560,6 @@
     {
       "from": "/analytics-hub/net-profit",
       "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/net-profit",
-      "fromType": "page",
       "to": "src/lib/access.ts",
       "toType": "lib",
       "kind": "import"
@@ -11673,13 +11633,6 @@
       "fromType": "page",
       "to": "/analytics-hub",
       "toType": "page",
-      "kind": "import"
-    },
-    {
-      "from": "/analytics-hub/top-projects",
-      "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
       "kind": "import"
     },
     {
@@ -12533,13 +12486,6 @@
     {
       "from": "/employees/leaderboard",
       "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/employees/leaderboard",
-      "fromType": "page",
       "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import"
@@ -12697,13 +12643,6 @@
       "fromType": "page",
       "to": "src/components/timeframe/DateRangePicker.tsx",
       "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "/expenses",
-      "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
       "kind": "import"
     },
     {
@@ -13298,13 +13237,6 @@
     {
       "from": "/settings/catalog",
       "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/settings/catalog",
-      "fromType": "page",
       "to": "src/lib/aos-sheet/sync-targets.ts",
       "toType": "lib",
       "kind": "import"
@@ -13786,13 +13718,6 @@
     {
       "from": "/treasury/fund",
       "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/treasury/fund",
-      "fromType": "page",
       "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import"
@@ -13901,13 +13826,6 @@
       "fromType": "page",
       "to": "src/components/treasury/ledger/LedgerRowInput.tsx",
       "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "/treasury/reconciliation",
-      "fromType": "page",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
       "kind": "import"
     },
     {
@@ -14609,6 +14527,13 @@
       "kind": "import"
     },
     {
+      "from": "src/components/errors/Forbidden.tsx",
+      "fromType": "component",
+      "to": "src/components/shell/icons.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
       "from": "src/components/ExplainButton.tsx",
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
@@ -15113,35 +15038,6 @@
       "fromType": "component",
       "to": "src/components/shell/icons.tsx",
       "toType": "component",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/access-alert.ts",
-      "fromType": "lib",
-      "to": "src/lib/audit.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/access-alert.ts",
-      "fromType": "lib",
-      "to": "src/lib/auth.ts",
-      "toType": "lib",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
-      "from": "src/lib/access-alert.ts",
-      "fromType": "lib",
-      "to": "src/lib/db.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/access-alert.ts",
-      "fromType": "lib",
-      "to": "src/lib/telegram.ts",
-      "toType": "lib",
       "kind": "import"
     },
     {
@@ -15773,13 +15669,6 @@
       "from": "src/lib/audit.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/audit/mastermind-events.ts",
-      "fromType": "lib",
-      "to": "src/lib/access-alert.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -16928,13 +16817,6 @@
     {
       "from": "src/lib/entitlements.ts",
       "fromType": "lib",
-      "to": "src/lib/access-alert.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/entitlements.ts",
-      "fromType": "lib",
       "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import"
@@ -16950,13 +16832,6 @@
       "from": "src/lib/entitlements.ts",
       "fromType": "lib",
       "to": "src/lib/features.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/founder-powers-server.ts",
-      "fromType": "lib",
-      "to": "src/lib/access-alert.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -18734,16 +18609,12 @@
         "ws"
       ],
       "evidence": [
-        "helper:resolveEffectiveWorkspaceId@142"
+        "helper:resolveEffectiveWorkspaceId@132"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 51
-        },
-        {
-          "signal": "getSession",
-          "line": 56
+          "line": 47
         }
       ]
     },
@@ -19522,32 +19393,32 @@
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:secret-header-check@5",
-        "inline:secret-header-check@6",
-        "inline:secret-header-check@44",
-        "inline:authorization@45",
-        "inline:secret-header-check@55"
+        "inline:secret-header-check@9",
+        "inline:secret-header-check@10",
+        "inline:secret-header-check@30",
+        "inline:authorization@31",
+        "inline:secret-header-check@41"
       ],
       "inlineSignals": [
         {
           "signal": "secret-header-check",
-          "line": 5
+          "line": 9
         },
         {
           "signal": "secret-header-check",
-          "line": 6
+          "line": 10
         },
         {
           "signal": "secret-header-check",
-          "line": 44
+          "line": 30
         },
         {
           "signal": "authorization",
-          "line": 45
+          "line": 31
         },
         {
           "signal": "secret-header-check",
-          "line": 55
+          "line": 41
         }
       ]
     },
@@ -20964,8 +20835,8 @@
       "locks": [],
       "evidence": [
         "inline:getSession@24",
-        "inline:getSession@42",
-        "inline:getSession@79"
+        "inline:getSession@37",
+        "inline:getSession@69"
       ],
       "inlineSignals": [
         {
@@ -20974,11 +20845,11 @@
         },
         {
           "signal": "getSession",
-          "line": 42
+          "line": 37
         },
         {
           "signal": "getSession",
-          "line": 79
+          "line": 69
         }
       ]
     },
@@ -21985,16 +21856,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@28"
+        "helper:requireSession@27"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 39
+          "line": 38
         },
         {
           "signal": "page-redirect-gate",
-          "line": 65
+          "line": 60
         }
       ]
     },
@@ -22227,16 +22098,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@39"
+        "helper:requireSession@38"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 45
+          "line": 43
         },
         {
           "signal": "page-redirect-gate",
-          "line": 55
+          "line": 53
         }
       ]
     },
@@ -22251,21 +22122,21 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@27",
-        "helper:resolveEffectiveWorkspaceId@52"
+        "helper:requireSession@26",
+        "helper:resolveEffectiveWorkspaceId@50"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 38
+          "line": 36
         },
         {
           "signal": "page-redirect-gate",
-          "line": 48
+          "line": 46
         },
         {
           "signal": "page-redirect-gate",
-          "line": 92
+          "line": 85
         }
       ]
     },
@@ -22279,16 +22150,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@45"
+        "helper:requireSession@44"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 51
+          "line": 49
         },
         {
           "signal": "page-redirect-gate",
-          "line": 66
+          "line": 64
         }
       ]
     },
@@ -22302,16 +22173,16 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@27"
+        "helper:requireSession@26"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 33
+          "line": 31
         },
         {
           "signal": "page-redirect-gate",
-          "line": 44
+          "line": 42
         }
       ]
     },
@@ -22558,8 +22429,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@30",
-        "helper:scopeWorkspaceId@62"
+        "helper:requireSession@29",
+        "helper:scopeWorkspaceId@55"
       ],
       "inlineSignals": []
     },
@@ -22604,8 +22475,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@108",
-        "helper:scopeWorkspaceId@153"
+        "helper:requireSession@107",
+        "helper:scopeWorkspaceId@146"
       ],
       "inlineSignals": []
     },
@@ -22906,8 +22777,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@24",
-        "helper:scopeWorkspaceId@55"
+        "helper:requireSession@23",
+        "helper:scopeWorkspaceId@48"
       ],
       "inlineSignals": []
     },
@@ -23127,9 +22998,9 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@49",
-        "helper:checkApiRole@107",
-        "helper:scopeWorkspaceId@112"
+        "helper:requireSession@48",
+        "helper:checkApiRole@100",
+        "helper:scopeWorkspaceId@105"
       ],
       "inlineSignals": []
     },
@@ -23144,8 +23015,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@79",
-        "helper:scopeWorkspaceId@111"
+        "helper:requireSession@78",
+        "helper:scopeWorkspaceId@105"
       ],
       "inlineSignals": []
     },
@@ -25088,6 +24959,12 @@
       "nodeType": "component"
     },
     {
+      "file": "src/components/errors/Forbidden.tsx",
+      "rule": "R5_COMPONENT_FILE",
+      "node": "src/components/errors/Forbidden.tsx",
+      "nodeType": "component"
+    },
+    {
       "file": "src/components/ExplainButton.tsx",
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/ExplainButton.tsx",
@@ -25410,12 +25287,6 @@
       "rule": "R5_COMPONENT_FILE",
       "node": "src/components/WorkspaceSwitcher.tsx",
       "nodeType": "component"
-    },
-    {
-      "file": "src/lib/access-alert.ts",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/access-alert.ts",
-      "nodeType": "lib"
     },
     {
       "file": "src/lib/access.ts",
@@ -27826,7 +27697,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-            "line": 38
+            "line": 37
           },
           {
             "file": "src/app/(dash)/commission/page.tsx",
@@ -27970,15 +27841,15 @@
         "locations": [
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 68
+            "line": 67
           },
           {
             "file": "src/app/(dash)/treasury/fund/page.tsx",
-            "line": 29
+            "line": 28
           },
           {
             "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-            "line": 52
+            "line": 51
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -28053,23 +27924,6 @@
       },
       {
         "kind": "symbol",
-        "dedupeId": "symbol:ENV_TOKEN",
-        "name": "ENV_TOKEN",
-        "count": 2,
-        "locations": [
-          {
-            "file": "src/lib/access-alert.ts",
-            "line": 19
-          },
-          {
-            "file": "src/lib/telegram.ts",
-            "line": 4
-          }
-        ],
-        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
-      },
-      {
-        "kind": "symbol",
         "dedupeId": "symbol:epc",
         "name": "epc",
         "count": 2,
@@ -28106,31 +27960,6 @@
           {
             "file": "src/lib/reports.ts",
             "line": 216
-          }
-        ],
-        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
-      },
-      {
-        "kind": "symbol",
-        "dedupeId": "symbol:escapeHtml",
-        "name": "escapeHtml",
-        "count": 4,
-        "locations": [
-          {
-            "file": "src/app/api/cron/pandora-drift/route.ts",
-            "line": 17
-          },
-          {
-            "file": "src/lib/access-alert.ts",
-            "line": 107
-          },
-          {
-            "file": "src/lib/audit/mastermind-events.ts",
-            "line": 17
-          },
-          {
-            "file": "src/lib/telegram.ts",
-            "line": 252
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -28555,7 +28384,7 @@
           },
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 59
+            "line": 58
           },
           {
             "file": "src/components/cockpit/CockpitPrimitives.tsx",
@@ -28589,7 +28418,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 55
+            "line": 54
           },
           {
             "file": "src/app/(dash)/treasury/fund/_client/ContributionLedger.tsx",
@@ -28622,12 +28451,8 @@
         "kind": "symbol",
         "dedupeId": "symbol:g",
         "name": "g",
-        "count": 3,
+        "count": 2,
         "locations": [
-          {
-            "file": "src/lib/access-alert.ts",
-            "line": 24
-          },
           {
             "file": "src/lib/db.ts",
             "line": 82
@@ -28970,7 +28795,7 @@
           },
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 53
+            "line": 52
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -29118,15 +28943,15 @@
         "locations": [
           {
             "file": "src/app/(dash)/expenses/page.tsx",
-            "line": 81
+            "line": 80
           },
           {
             "file": "src/app/(dash)/treasury/fund/page.tsx",
-            "line": 40
+            "line": 39
           },
           {
             "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-            "line": 63
+            "line": 62
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -29156,11 +28981,11 @@
         "locations": [
           {
             "file": "src/lib/entitlements.ts",
-            "line": 7
+            "line": 6
           },
           {
             "file": "src/lib/founder-powers-server.ts",
-            "line": 12
+            "line": 11
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -29285,7 +29110,7 @@
           },
           {
             "file": "src/app/(dash)/settings/catalog/page.tsx",
-            "line": 23
+            "line": 22
           },
           {
             "file": "src/app/(dash)/settings/crawler-tokens/page.tsx",
@@ -32755,9 +32580,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3928,
+    "edge": 3877,
     "gate": 384,
-    "total": 4312
+    "total": 4261
   },
   "playbookBasenameConflict": []
 }

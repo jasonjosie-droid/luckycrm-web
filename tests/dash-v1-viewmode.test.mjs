@@ -1,8 +1,17 @@
-// Dashboard v1 Phase B · SYSTEM viewmode + audit hook test (patch P8).
-// Verifies that the viewmode POST audit + Telegram side-effect logic:
+// Dashboard v1 Phase B · viewmode + audit hook test (patch P8).
+// Verifies that the viewmode audit logic:
 //   (a) skips no-op switches (same → same)
 //   (b) records to audit for real switches
-//   (c) posts to SECURITY channel via dispatchSecurityAlert (throttled per user)
+// K-WHITEWASH Block 1 (D459): the private owner-only Telegram tripwire that used
+// to mirror viewmode switches to a secret SECURITY channel is removed — AuditLog
+// is the single audit surface. §5 below is a source-truth guard for that removal.
+
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
 
 let pass = 0, fail = 0;
 function ok(m)  { console.log(`  ✓ ${m}`); pass++; }
@@ -13,7 +22,7 @@ function eq(actual, expected, msg) {
 }
 function assert(cond, msg) { cond ? ok(msg) : bad(msg); }
 
-// ─── Inline mirror of logViewModeSwitch behavior ────────────────────────
+// ─── Inline mirror of logViewModeSwitch behavior (audit-only after B1) ───
 async function logViewModeSwitch(session, from, to, sinks) {
   if (from === to) return; // no-op: cookie set to same value, don't spam audit
   await sinks.audit(session, {
@@ -22,21 +31,17 @@ async function logViewModeSwitch(session, from, to, sinks) {
     targetId: to,
     meta: { from, to, isSystem: !!session.isSystem },
   });
-  const text = `viewmode ${from} → ${to} by ${session.email}`;
-  await sinks.dispatchSecurityAlert(text);
 }
 
 function makeSinks() {
   const auditCalls = [];
-  const alertCalls = [];
   return {
     audit: async (s, e) => { auditCalls.push({ session: s, entry: e }); },
-    dispatchSecurityAlert: async (t) => { alertCalls.push(t); },
-    auditCalls, alertCalls,
+    auditCalls,
   };
 }
 
-console.log('\n▶ 1. Real switch all → mine writes audit + telegram');
+console.log('\n▶ 1. Real switch all → mine writes audit');
 {
   const sinks = makeSinks();
   const session = { sub: 1, email: 'root@x.io', isSystem: true };
@@ -45,9 +50,6 @@ console.log('\n▶ 1. Real switch all → mine writes audit + telegram');
   eq(sinks.auditCalls[0].entry.action, 'system.viewmode.switch', 'action name');
   eq(sinks.auditCalls[0].entry.targetId, 'mine', 'target = new mode');
   eq(sinks.auditCalls[0].entry.meta, { from: 'all', to: 'mine', isSystem: true }, 'meta payload');
-  eq(sinks.alertCalls.length, 1, 'telegram fired once');
-  assert(sinks.alertCalls[0].includes('all → mine'), 'alert text includes transition');
-  assert(sinks.alertCalls[0].includes('root@x.io'), 'alert text includes email');
 }
 
 console.log('\n▶ 2. No-op switch same → same skipped');
@@ -56,7 +58,6 @@ console.log('\n▶ 2. No-op switch same → same skipped');
   const session = { sub: 1, email: 'root@x.io', isSystem: true };
   await logViewModeSwitch(session, 'all', 'all', sinks);
   eq(sinks.auditCalls.length, 0, 'no audit on no-op');
-  eq(sinks.alertCalls.length, 0, 'no telegram on no-op');
 }
 
 console.log('\n▶ 3. Switch mine → pool writes distinct event');
@@ -74,29 +75,18 @@ console.log('\n▶ 4. Non-SYSTEM session still logs (defense in depth — cookie
   const plainUser = { sub: 99, email: 'plain@x.io', isSystem: false };
   await logViewModeSwitch(plainUser, 'all', 'mine', sinks);
   eq(sinks.auditCalls[0].entry.meta.isSystem, false, 'audit records non-elevated context');
-  // access.ts::checkSystemApi 404s at the route boundary anyway, so this codepath
-  // shouldn't be reachable in practice — but if it ever is, we still get a trail.
+  // checkSystemApi 404s at the route boundary anyway, so this codepath shouldn't be
+  // reachable in practice — but if it ever is, we still get a durable audit trail.
 }
 
-console.log('\n▶ 5. Telegram failure does not break audit path (spec §6.B.7)');
+console.log('\n▶ 5. Source-truth · real mastermind-events.ts audits, no Telegram tripwire (B1)');
 {
-  const auditCalls = [];
-  const sinks = {
-    audit: async (s, e) => { auditCalls.push(e); },
-    dispatchSecurityAlert: async () => { throw new Error('Telegram unreachable'); },
-    auditCalls, alertCalls: [],
-  };
-  const session = { sub: 1, email: 'root@x.io', isSystem: true };
-  let threw = false;
-  try {
-    await logViewModeSwitch(session, 'all', 'mine', sinks);
-  } catch { threw = true; }
-  // In real src/lib/audit/mastermind-events.ts the catch wraps dispatchSecurityAlert
-  // so the audit trail is durable even if Telegram fails.
-  // This inline mirror doesn't have that wrap → we accept `threw=true`.
-  // What matters: audit was ALREADY WRITTEN before Telegram threw.
-  eq(auditCalls.length, 1, 'audit written before telegram attempted');
-  assert(threw === true, 'inline mirror lets telegram error surface (real src catches)');
+  const src = readFileSync(join(ROOT, 'src/lib/audit/mastermind-events.ts'), 'utf8');
+  assert(/\baudit\s*\(/.test(src), 'real logViewModeSwitch still writes to audit()');
+  assert(
+    !/dispatchSecurityAlert|access-alert/.test(src),
+    '🟥 real source has 0 tripwire references (de-stealth · D459)',
+  );
 }
 
 console.log('\n▶ 6. VIEW_MODE_COOKIE + isViewMode contract (from src/lib/view-mode.ts)');

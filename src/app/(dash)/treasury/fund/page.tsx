@@ -1,7 +1,7 @@
 // [HARD] K1 · RBAC-SURFACE (2026-08-14) — trang gate LEADER+ (D28-REV: ẨN HOÀN
-// TOÀN qua nav, hit trực tiếp URL → 403 + audit + Telegram SECURITY). Biểu thức
-// gate import từ @/lib/rbac-gate — CẤM khai lại (RULE-3). CẤM dùng showMoney để
-// gate — che tiền ≠ chặn trang ([[feedback_role_borrowing_antipattern]]).
+// TOÀN qua nav, hit trực tiếp URL → render nhánh 403). Biểu thức gate import từ
+// @/lib/rbac-gate — CẤM khai lại (RULE-3). CẤM dùng showMoney để gate — che tiền
+// ≠ chặn trang ([[feedback_role_borrowing_antipattern]]).
 //
 // K4 · FUND v2 (D114 · 17/08) · 2 nguồn dữ liệu founders + profitSplits.
 // K4b · FUND UI/UX (D115 · D116 · 17/08) · thêm currentUserId + currentWorkspaceId
@@ -12,7 +12,6 @@ import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
 import { hasPermission } from '@/lib/permissions/server';
 import { evaluateWsRole, canWriteTreasury } from '@/lib/rbac-gate';
-import { recordRoleEscalation } from '@/lib/access-alert';
 import { fundRepo, expenseRepo, topupRepo, profitSplitRepo, cashFlowSummary, computeRateMatrix, adsCostForPeriod } from '@/lib/treasury';
 import { loadExpenseInputs } from '@/lib/treasury/expense-inputs';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
@@ -58,12 +57,6 @@ export default async function FundPage(
   const allowed = roleAllowed || fundVisible;
 
   if (!allowed) {
-    await recordRoleEscalation(session, {
-      target: '/treasury/fund',
-      requiredRole: LEADER_MIN,
-      actualRole: wsRole ?? session.role ?? 'STAFF',
-    }).catch(() => {});
-
     return (
       <div className="max-w-2xl mx-auto py-sp-10 px-sp-2">
         <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">

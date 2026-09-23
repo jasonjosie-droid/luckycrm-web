@@ -6,7 +6,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { prisma } from './db';
 import { requireSession, getSession, getEffectiveRole, type Session } from './auth';
-import { recordProbe } from './access-alert';
 import type { FounderPowerKey } from './founder-powers';
 
 function notFoundResponse(): Response {
@@ -33,7 +32,7 @@ export async function listWorkspacePowers(wsId: number): Promise<FounderPowerKey
   return rows.map((r) => r.powerKey as FounderPowerKey);
 }
 
-/** Page guard. isSystem bypass. FOUNDER without power → probe + notFound. */
+/** Page guard. isSystem bypass. FOUNDER without power → notFound. */
 export async function requireFounderPower(key: FounderPowerKey): Promise<Session> {
   const s = await requireSession();
   if (s.isSystem) return s;
@@ -42,11 +41,6 @@ export async function requireFounderPower(key: FounderPowerKey): Promise<Session
     redirect('/dashboard');
   }
   if (await founderHasPower(wsId, key)) return s;
-  await recordProbe(s, {
-    kind: 'RESTRICTED_ROUTE',
-    target: `power:${key}`,
-    meta: { workspaceId: wsId },
-  });
   notFound();
 }
 
@@ -58,10 +52,5 @@ export async function checkFounderPowerApi(key: FounderPowerKey): Promise<Sessio
   const { wsId, wsRole } = await getEffectiveRole(s);
   if (wsRole !== 'FOUNDER') return notFoundResponse();
   if (await founderHasPower(wsId, key)) return s;
-  await recordProbe(s, {
-    kind: 'RESTRICTED_ROUTE',
-    target: `power:${key}`,
-    meta: { workspaceId: wsId },
-  });
   return notFoundResponse();
 }

@@ -1,6 +1,6 @@
 // K1c · TÁCH SỔ NHẬT KÝ MASTERMIND (2026-08-14) — source-truth guard 5 nhóm.
 //
-// Bối cảnh: baseline K1b `cb85bc8` — auth.ts:166 → recordProbe → audit() →
+// Bối cảnh: baseline K1b `cb85bc8` — auth.ts gate → audit() →
 // prisma.auditLog.create ghi tên trang Mastermind-only vào `AuditLog` chung mỗi
 // lần bị dò (`ACCESS.RESTRICTED_ROUTE`). D78 mở `/audit-log` cho Founder ⇒ vỡ D45
 // ("Founder không được biết Mastermind tồn tại"). K1c (D61 · D68 · D78 · D79):

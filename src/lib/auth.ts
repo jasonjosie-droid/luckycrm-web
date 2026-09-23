@@ -168,17 +168,16 @@ export const checkApiRoleForWorkspace = cache(async (
   return s;
 });
 
-// P-D (2026-08-02): system-identity-only gates. `isSystem` respects elevation
-// (P-D.1a) — a non-elevated session is treated as a plain user here. Both fail with
-// 404 (never reveal the route exists), not 403.
-// P-E (2026-08-03): a logged-in non-system user hitting one of these is a probe of a
-// hidden route → record it (audit + private Telegram access alert) before the 404. `label`
-// identifies which route for the alert.
+// Elevated-mode gates. `isSystem` respects elevation (P-D.1a) — a non-elevated
+// session is treated as a plain user here. Both currently fail with 404. `label`
+// identifies which route (kept for Block 3, which flips feature-hiding 404→403
+// via the page-level Forbidden path; cross-tenant isolation keeps its 404 · D465).
+// K-WHITEWASH Block 1 (D459): the route-probe tripwire (a probe monitor + a
+// private owner-only Telegram alert) is removed — the standard AuditLog remains
+// the audit surface; only the secret route-discovery tripwire is gone.
 export async function requireSystem(label?: string): Promise<Session> {
   const s = await requireSession();
   if (!s.isSystem) {
-    const { recordProbe } = await import('./access-alert');
-    await recordProbe(s, { kind: 'RESTRICTED_ROUTE', target: label ?? 'restricted-page' });
     notFound();
   }
   return s;
@@ -187,10 +186,6 @@ export async function requireSystem(label?: string): Promise<Session> {
 export async function checkSystemApi(label?: string): Promise<Session | Response> {
   const s = await getSession();
   if (!s || !s.isSystem) {
-    if (s) {
-      const { recordProbe } = await import('./access-alert');
-      await recordProbe(s, { kind: 'RESTRICTED_ROUTE', target: label ?? 'restricted-api' });
-    }
     return new Response(JSON.stringify({ ok: false, error: 'not-found' }), {
       status: 404, headers: { 'Content-Type': 'application/json' },
     });

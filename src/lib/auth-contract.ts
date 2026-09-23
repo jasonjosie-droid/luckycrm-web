@@ -119,7 +119,7 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     m: { server: 'M2', client: 'M3' },
   },
   {
-    want: 'Cưỡng chế SYSTEM identity cho RSC page (404 opaque + access-alert probe)',
+    want: 'Cưỡng chế SYSTEM identity cho RSC page (404 opaque)',
     callee: {
       module: 'src/lib/auth.ts',
       symbol: 'requireSystem',
@@ -130,17 +130,17 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     returns: {
       type: 'Session',
       okShape: 'Session (isSystem=true, elevation window còn hạn)',
-      failShape: 'notFound() → Next 404 · trước đó recordProbe cho non-SYSTEM',
+      failShape: 'notFound() → Next 404',
     },
     refuses: [
       { when: 'cookie session vắng', status: 302, error: '/login' },
-      { when: 'session.isSystem !== true (bao gồm elevation hết hạn)', status: 404, error: 'not-found (opaque · access-alert emitted)' },
+      { when: 'session.isSystem !== true (bao gồm elevation hết hạn)', status: 404, error: 'not-found (opaque)' },
     ],
     locks: ['authn', 'role'],
     m: { server: 'M2', client: 'M3' },
   },
   {
-    want: 'Cưỡng chế SYSTEM identity cho API endpoint (404 opaque + access-alert probe)',
+    want: 'Cưỡng chế SYSTEM identity cho API endpoint (404 opaque)',
     callee: {
       module: 'src/lib/auth.ts',
       symbol: 'checkSystemApi',
@@ -151,10 +151,10 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     returns: {
       type: 'Session | Response',
       okShape: 'Session (isSystem=true)',
-      failShape: 'Response 404 {ok:false,error:"not-found"} · recordProbe cho non-SYSTEM logged-in',
+      failShape: 'Response 404 {ok:false,error:"not-found"}',
     },
     refuses: [
-      { when: 'session vắng hoặc !isSystem', status: 404, error: 'not-found (opaque · access-alert emitted nếu logged-in)' },
+      { when: 'session vắng hoặc !isSystem', status: 404, error: 'not-found (opaque)' },
     ],
     locks: ['authn', 'role'],
     m: { server: 'M2', client: 'M3' },

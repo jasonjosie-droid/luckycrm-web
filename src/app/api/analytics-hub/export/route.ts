@@ -8,7 +8,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { evaluateWsRole } from '@/lib/rbac-gate';
-import { recordProbe } from '@/lib/access-alert';
 import { prisma } from '@/lib/db';
 import { rateLimitCheck, ipFromHeaders } from '@/lib/rate-limit';
 import { visibleAccountsFilter, visibleCidList } from '@/lib/access';
@@ -32,24 +31,16 @@ function isTabSlug(v: unknown): v is TabSlug {
   return typeof v === 'string' && (TAB_SLUGS as readonly string[]).includes(v);
 }
 
-// L-2 · non-LEADER GET/HEAD/etc probe → opaque 404 (P-D pattern) + audit.
-// Without this, Next returns 405 with `Allow: POST` which leaks route existence.
-async function memberOpaque404(session: Awaited<ReturnType<typeof getSession>>): Promise<NextResponse> {
-  if (session) {
-    // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
-    const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
-    if (!isLeaderOrAbove) {
-      await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/analytics-hub/export' }).catch(() => {});
-    }
-  }
+// L-2 · non-POST verbs → opaque 404 (P-D pattern). Without this, Next returns
+// 405 with `Allow: POST` which leaks route existence.
+function memberOpaque404(): NextResponse {
   return new NextResponse(JSON.stringify({ ok: false, error: 'not-found' }), {
     status: 404, headers: { 'Content-Type': 'application/json' },
   });
 }
 
 export async function GET() {
-  const session = await getSession();
-  return memberOpaque404(session);
+  return memberOpaque404();
 }
 
 export async function POST(req: NextRequest) {
@@ -57,12 +48,11 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ ok: false, error: 'unauth' }, { status: 401 });
 
   // L-2 gate · bulk export of revenue/profit data → blanket LEADER+ (vá tạm · L-3 refines).
-  // Non-LEADER → opaque 404 (P-D) + recordProbe. Matches page-level gate.
+  // Non-LEADER → opaque 404 (P-D). Matches page-level gate.
   // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
   // wsRole vẫn cần cho roleClassFromDb (mask columns), evaluateWsRole trả nó luôn.
   const { allowed: isLeaderOrAbove, wsRole } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
-    await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/analytics-hub/export' }).catch(() => {});
     return new NextResponse(JSON.stringify({ ok: false, error: 'not-found' }), {
       status: 404, headers: { 'Content-Type': 'application/json' },
     });

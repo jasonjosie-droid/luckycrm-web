@@ -24,11 +24,6 @@ export async function GET() {
   const session = await getSession();
   const user = await requireSysUser(session);
   if (!user) {
-    // audit-wave-3 F-31: logged-in non-SYSTEM probe → tripwire alert.
-    if (session) {
-      const { recordProbe } = await import('@/lib/access-alert');
-      await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/settings/identity-reveal' });
-    }
     return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   }
   if (user.systemStepUpSecret) return NextResponse.json({ ok: true, enrolled: true });
@@ -42,11 +37,6 @@ export async function POST(req: Request) {
   const session = await getSession();
   const user = await requireSysUser(session);
   if (!user || !session) {
-    // audit-wave-3 F-31: logged-in non-SYSTEM POST probe → tripwire alert.
-    if (session) {
-      const { recordProbe } = await import('@/lib/access-alert');
-      await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/api/settings/identity-reveal' });
-    }
     return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   }
 

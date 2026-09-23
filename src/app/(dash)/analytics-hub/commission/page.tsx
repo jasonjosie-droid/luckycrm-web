@@ -8,7 +8,6 @@
 
 import { requireSession } from '@/lib/auth';
 import { evaluateWsRole } from '@/lib/rbac-gate';
-import { recordProbe } from '@/lib/access-alert';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
 // Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
 import { resolveTimeframe, ymdVN } from '@/lib/dashboard/timeframe';
@@ -41,7 +40,6 @@ export default async function CommissionPage({ searchParams }: PgProps) {
   // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
   const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
-    await recordProbe(session, { kind: 'RESTRICTED_ROUTE', target: '/analytics-hub/commission' }).catch(() => {});
     notFound();
   }
   const spRaw = await searchParams;

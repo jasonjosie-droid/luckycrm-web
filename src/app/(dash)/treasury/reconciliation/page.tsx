@@ -26,7 +26,6 @@ import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, type Role } from '@/lib/auth';
 import { evaluateWsRole, canWriteCustody as canWriteCustodyFn } from '@/lib/rbac-gate';
-import { recordRoleEscalation } from '@/lib/access-alert';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
 import {
@@ -80,11 +79,6 @@ export default async function ReconciliationPage(
   const { allowed, wsRole } = await evaluateWsRole(session, LEADER_MIN);
 
   if (!allowed) {
-    await recordRoleEscalation(session, {
-      target: '/treasury/reconciliation',
-      requiredRole: LEADER_MIN,
-      actualRole: wsRole ?? session.role ?? 'STAFF',
-    }).catch(() => {});
     return (
       <div className="max-w-2xl mx-auto py-sp-10 px-sp-2">
         <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">

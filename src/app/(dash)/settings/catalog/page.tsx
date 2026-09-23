@@ -8,7 +8,6 @@
 import Link from 'next/link';
 import { Icon } from '@/components/shell/icons';
 import { requireSession, hasWsRole } from '@/lib/auth';
-import { recordRoleEscalation } from '@/lib/access-alert';
 import { scopeWorkspaceId } from '@/lib/ws-scope';
 import { prisma } from '@/lib/db';
 import { buildDatabaseItems, activeNicheMajorsQuery } from './database-items';
@@ -25,12 +24,6 @@ export default async function Page() {
   const allowed = await hasWsRole(session, 'FOUNDER');
 
   if (!allowed) {
-    await recordRoleEscalation(session, {
-      target: '/settings/catalog',
-      requiredRole: 'FOUNDER',
-      actualRole: session.role,
-    }).catch(() => {});
-
     return (
       <div className="max-w-2xl mx-auto py-16 px-4">
         <div className="rounded-box border border-status-bad-line bg-status-bad-bg p-8 text-center">

@@ -32,12 +32,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   for (const k of ['name', 'kind', 'botToken', 'chatId', 'enabled'] as const) {
     if (body[k] !== undefined) data[k] = body[k];
   }
-  // Enum-validate kind + SECURITY is SYSTEM-only (C1 fix, mirrors POST).
+  // Enum-validate kind.
   if (data.kind !== undefined) {
     if (!isTelegramKind(data.kind)) return NextResponse.json({ ok: false, error: 'invalid-kind' }, { status: 400 });
-    if (data.kind === 'SECURITY' && !session.isSystem) {
-      return NextResponse.json({ ok: false, error: 'security-kind-system-only' }, { status: 403 });
-    }
   }
   // H5: when botToken is rotated via PUT, re-encrypt into botTokenEnc.
   if (typeof data.botToken === 'string') {

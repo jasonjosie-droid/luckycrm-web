@@ -1,6 +1,10 @@
-// PANDORA · daily STALE_DRAFT reminder.
-// Cron: chạy 1 lần/ngày. Với mỗi PandoraDraft > 7 ngày CHƯA COMMIT → gửi Telegram
-// tới SECURITY channel (SYSTEM-only, không lộ team). Không chặn CI (Jason O1).
+// PANDORA · daily STALE_DRAFT drift check.
+// Cron: chạy 1 lần/ngày. Đếm PandoraDraft > 7 ngày CHƯA COMMIT + PENDING drafts,
+// trả về counts. Không chặn CI (Jason O1).
+//
+// K-WHITEWASH Block 1 (D459): trước đây cron đẩy 1 Telegram tới kênh SECURITY
+// riêng (owner-only) — kênh đó bị gỡ cùng tripwire. Endpoint vẫn trả drift counts
+// (queryable); dev tiếp nhận có thể tự nối lại nhắc-drift qua một kênh chuẩn.
 //
 // Auth: Bearer CRON_TOKEN (giống các cron khác). External scheduler chạy:
 //   curl -fsS -H "Authorization: Bearer $CRON_TOKEN" \
@@ -9,35 +13,17 @@
 import { NextResponse } from 'next/server';
 import { listAllDrafts, computeDraftDrift } from '@/lib/pandora/drafts';
 import { readAtlas } from '@/lib/pandora/atlas';
-import { dispatchSecurityAlert } from '@/lib/access-alert';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-function escapeHtml(s: string) {
-  return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] || c));
-}
-
-async function tick(): Promise<{ stale: number; pending: number; sent: number }> {
+async function tick(): Promise<{ stale: number; pending: number }> {
   const atlas = readAtlas();
   const drafts = await listAllDrafts();
   const drift = computeDraftDrift(drafts, atlas.cards);
   const stales = drift.filter((d) => d.type === 'STALE_DRAFT');
   const pendings = drift.filter((d) => d.type === 'PENDING_DRAFT');
-
-  if (stales.length === 0) return { stale: 0, pending: pendings.length, sent: 0 };
-
-  const lines = [
-    `⏳ <b>Pandora · ${stales.length} nháp quá 7 ngày chưa commit</b>`,
-    '',
-    ...stales.slice(0, 20).map((d) => `• <code>${escapeHtml(d.subject)}</code>`),
-  ];
-  if (stales.length > 20) lines.push(`… và ${stales.length - 20} nữa`);
-  lines.push('', 'Mở /settings/pandora → tab Drift → filter STALE_DRAFT.');
-  lines.push('Nhắc mỗi ngày cho tới khi commit (Jason chốt O1).');
-
-  await dispatchSecurityAlert(lines.join('\n'));
-  return { stale: stales.length, pending: pendings.length, sent: 1 };
+  return { stale: stales.length, pending: pendings.length };
 }
 
 async function handle(req: Request) {

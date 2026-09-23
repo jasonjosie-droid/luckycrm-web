@@ -323,7 +323,7 @@ assert(
 // ─── (i) WORKSPACE + VAI · mọi truy vấn mang workspaceId · che ở server ─
 console.log('\n▪ (i) V4b · workspaceId RULE-2 + gate LEADER+ · che số ở server');
 
-// (i1) Trang gate LEADER+ + import evaluateWsRole/recordRoleEscalation.
+// (i1) Trang gate LEADER+ + import evaluateWsRole.
 assert(
   /import\s*\{[^}]*\bevaluateWsRole\b[^}]*\}\s*from\s*['"]@\/lib\/rbac-gate['"]/.test(expensesPageSrc),
   '(i1) /expenses/page.tsx import evaluateWsRole từ @/lib/rbac-gate',
@@ -332,9 +332,11 @@ assert(
   /\bevaluateWsRole\s*\(\s*session\s*,\s*LEADER_MIN\s*\)/.test(expensesPageSrc),
   '(i2) gọi evaluateWsRole(session, LEADER_MIN) — gate LEADER+ (D92)',
 );
+// K-WHITEWASH Block 1 (D459): the route-probe tripwire is gone. The gate now
+// renders a 403 branch on refusal (not a silent redirect).
 assert(
-  /target:\s*['"]\/expenses['"]/.test(expensesPageSrc),
-  '(i3) recordRoleEscalation với target=/expenses',
+  /403/.test(expensesPageSrc),
+  '(i3) !allowed → render nhánh 403 (không silent redirect)',
 );
 
 // (i4) Truy vấn Expense.findMany của trang KÈM workspaceId (fail-safe -1 ở scope).

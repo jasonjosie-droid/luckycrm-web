@@ -19,10 +19,11 @@ export function readTelegramBotToken(row: { botTokenEnc?: string | null; botToke
 }
 
 // IA/N0 (2026-08-12): PROJECT kind removed with the Project model. Alerts are
-// now scoped by workspaceId (DEFAULT) or platform-wide (SECURITY, SYSTEM only).
-// K3c-ACT-UI (2026-08-29 · D297·D301): ACTIVITY_DIGEST kind added — daily digest
+// scoped by workspaceId (DEFAULT). K-WHITEWASH Block 1 (D459): the SECURITY kind
+// (the private owner-only access-probe channel) is removed with the tripwire.
+// K3c-ACT-UI (2026-08-29 · D297·D301): ACTIVITY_DIGEST kind — daily digest
 // per-workspace of ActivityEvent rollup, scheduled by TelegramConfig.scheduleTime.
-export const ALLOWED_TELEGRAM_KINDS = ['DEFAULT', 'SECURITY', 'ACTIVITY_DIGEST'] as const;
+export const ALLOWED_TELEGRAM_KINDS = ['DEFAULT', 'ACTIVITY_DIGEST'] as const;
 export type TelegramKind = typeof ALLOWED_TELEGRAM_KINDS[number];
 export function isTelegramKind(k: unknown): k is TelegramKind {
   return typeof k === 'string' && (ALLOWED_TELEGRAM_KINDS as readonly string[]).includes(k);

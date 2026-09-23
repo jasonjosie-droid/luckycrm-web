@@ -237,10 +237,11 @@ assert(
   !/\bshowMoney\b/.test(pageSrc),
   `(f-3) page KHÔNG chứa 'showMoney' (chống role-borrowing lần 6)`,
 );
-// Có branch 403 (recordRoleEscalation) — không được silent redirect.
+// K-WHITEWASH Block 1 (D459): the route-probe tripwire is removed. The gate still
+// renders a 403 branch on refusal (not a silent redirect).
 assert(
-  /recordRoleEscalation\s*\(/.test(pageSrc),
-  `(f-4) MEMBER hit URL → recordRoleEscalation audit (không silent redirect)`,
+  /403/.test(pageSrc),
+  `(f-4) MEMBER hit URL → render nhánh 403 (không silent redirect)`,
 );
 
 // ═════════════════════════════════════════════════════════════════════════
