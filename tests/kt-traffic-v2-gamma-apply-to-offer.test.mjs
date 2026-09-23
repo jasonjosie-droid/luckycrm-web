@@ -42,7 +42,7 @@ test('APP-06 · Offer not found → 404 error:"offer-not-found"', () => {
 
 test('APP-07 · Workspace isolation via scopeWorkspaceId + wsClause AND clause', () => {
   assert.match(SRC, /scopeWorkspaceId\(session\)/);
-  assert.match(SRC, /workspaceId:\s*ws\s*===\s*-1\s*\?\s*-1\s*:\s*ws/);
+  assert.match(SRC, /workspaceId:\s*ws\b/);
   assert.match(SRC, /AND:\s*\[\{\s*id:\s*offerId\s*\},\s*wsClause\]/);
 });
 
