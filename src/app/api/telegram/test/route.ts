@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (configId) {
     const cfg = await prisma.telegramConfig.findUnique({ where: { id: Number(configId) } });
     if (!cfg) return NextResponse.json({ ok: false, error: 'no-config' }, { status: 404 });
-    if (!session.isSystem) {
+    if (!session.isElevated) {
       if (cfg.workspaceId == null) return NextResponse.json({ ok: false, error: 'no-config' }, { status: 404 });
       const ws = await scopeWorkspaceId(session);
       if (ws === -1 || cfg.workspaceId !== ws) {

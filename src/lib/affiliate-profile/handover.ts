@@ -105,7 +105,7 @@ export async function handoverProfile(
 
   // Caller must have membership in the profile's workspace (SYSTEM bypass upstream).
   const callerRole = await roleOfUserInWorkspace(tx, session.sub, profile.workspaceId);
-  if (!callerRole && !session.isSystem) {
+  if (!callerRole && !session.isElevated) {
     return { ok: false, error: 'caller-not-in-workspace', status: 403 };
   }
   const targetRole = await roleOfUserInWorkspace(tx, targetUserId, profile.workspaceId);
@@ -114,7 +114,7 @@ export async function handoverProfile(
     return { ok: false, error: 'target-is-current-owner', status: 400 };
   }
   // D410 downward-only. SYSTEM callers bypass rank check (Mastermind override).
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const callerRank = rankOf(callerRole!);
     const targetRank = rankOf(targetRole);
     if (targetRank >= callerRank) {

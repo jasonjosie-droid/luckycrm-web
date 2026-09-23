@@ -108,7 +108,7 @@ test('extract-domains · recordUsage always fires (M15 · success + error paths)
 
 test('extract-domains-gate · D363 · STAFF scoped to assigned advertisers only', () => {
   assert.match(gateSrc, /membership\.role\s*!==\s*'STAFF'/, 'gate must recognize STAFF branch');
-  assert.match(gateSrc, /session\.isSystem/, 'gate must bypass SYSTEM');
+  assert.match(gateSrc, /session\.isElevated/, 'gate must bypass SYSTEM');
   assert.match(gateSrc, /hasAtLeast\(membership\.role,\s*'LEADER'\)/, 'LEADER+ = whole workspace');
   assert.match(gateSrc, /allowedAdvertiserIds/, 'gate returns allowedAdvertiserIds for STAFF scope');
 });

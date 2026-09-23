@@ -105,7 +105,7 @@ export default async function ReconciliationPage(
   const ws = await scopeWorkspaceId(session);
   const writeWsId = await writeWorkspaceId(session);
 
-  // D464 (Block 2a): removed the dead `ws === undefined && session.isSystem`
+  // D464 (Block 2a): removed the dead `ws === undefined && session.isElevated`
   // empty-state branch — scopeWorkspaceId no longer returns undefined (elevated
   // now resolves to its own ws or the -1 block sentinel handled just below).
   if (ws === -1) {

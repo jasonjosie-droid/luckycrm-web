@@ -26,7 +26,7 @@
 // BẤT ĐỐI XỨNG CHỮ KÝ — CÓ CHỦ ĐÍCH (D181):
 //   caller nhận `MemberRole | 'SYSTEM'` — vì SYSTEM là TRẠNG THÁI nâng quyền
 //   tạm (D68), KHÔNG lưu ở `Membership.role` (D45·D93). Caller có thể là
-//   SYSTEM khi `session.isSystem === true` (D75).
+//   SYSTEM khi `session.isElevated === true` (D75).
 //   target chỉ nhận `MemberRole` — vì target luôn là một hàng `Membership`
 //   thật (`Membership.role` chỉ chứa STAFF/LEADER/FOUNDER sau K11).
 //
@@ -47,7 +47,7 @@ export type CallerRole = MemberRole | 'SYSTEM';
  * SYSTEM rơi ra tự nhiên do `ROLE_RANK.SYSTEM = 9` > mọi bậc khác (D75).
  * Bậc lạ/thiếu ở caller **hoặc** target ⇒ `false` (fail-safe).
  *
- * @param caller Bậc của người CẤP/THU (session.isSystem ⇒ 'SYSTEM').
+ * @param caller Bậc của người CẤP/THU (session.isElevated ⇒ 'SYSTEM').
  * @param target Bậc của người NHẬN — đọc từ `Membership.role`.
  * @returns `true` khi caller được phép cấp/thu quyền cho target.
  */

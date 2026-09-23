@@ -14,7 +14,7 @@ class MembershipInactiveError extends Error {
 
 // ─── Inline mirror of buildContext membership gate ──────────────────────
 async function buildContextGate(session, { activeWs, membership }) {
-  if (session.isSystem) return { ok: true, path: 'system-bypass' };
+  if (session.isElevated) return { ok: true, path: 'system-bypass' };
   if (!activeWs) throw new MembershipInactiveError();
   if (!membership) throw new MembershipInactiveError();
   return { ok: true, path: 'membership-verified' };
@@ -31,14 +31,14 @@ async function tryGate(session, ctx) {
 
 console.log('\n▶ 1. Active membership → pass');
 {
-  const r = await tryGate({ sub: 42, isSystem: false }, { activeWs: 7, membership: { id: 1 } });
+  const r = await tryGate({ sub: 42, isElevated: false }, { activeWs: 7, membership: { id: 1 } });
   assert(!r.threw, 'no throw');
   assert(r.result.path === 'membership-verified', 'verified path');
 }
 
 console.log('\n▶ 2. Missing membership (row deleted / revoked) → throw MembershipInactiveError');
 {
-  const r = await tryGate({ sub: 42, isSystem: false }, { activeWs: 7, membership: null });
+  const r = await tryGate({ sub: 42, isElevated: false }, { activeWs: 7, membership: null });
   assert(r.threw, 'throws');
   assert(r.name === 'MembershipInactiveError', `error name = ${r.name}`);
   assert(r.message === 'MEMBERSHIP_INACTIVE', `error message = ${r.message}`);
@@ -46,14 +46,14 @@ console.log('\n▶ 2. Missing membership (row deleted / revoked) → throw Membe
 
 console.log('\n▶ 3. No active workspace cookie → throw');
 {
-  const r = await tryGate({ sub: 42, isSystem: false }, { activeWs: null, membership: null });
+  const r = await tryGate({ sub: 42, isElevated: false }, { activeWs: null, membership: null });
   assert(r.threw, 'throws');
   assert(r.name === 'MembershipInactiveError', 'same error type');
 }
 
 console.log('\n▶ 4. SYSTEM session bypasses membership check');
 {
-  const r = await tryGate({ sub: 1, isSystem: true }, { activeWs: null, membership: null });
+  const r = await tryGate({ sub: 1, isElevated: true }, { activeWs: null, membership: null });
   assert(!r.threw, 'system does not need membership');
   assert(r.result.path === 'system-bypass', 'system-bypass path');
 }

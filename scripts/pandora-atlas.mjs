@@ -202,7 +202,7 @@ function scanNav() {
       const rest = itemMatch[3];
       items.push({
         href, label, section: currentSection,
-        systemOnly: /systemOnly\s*:\s*true/.test(rest),
+        elevatedOnly: /elevatedOnly\s*:\s*true/.test(rest),
         leaderOnly: /leaderOnly\s*:\s*true/.test(rest),
       });
     }
@@ -541,7 +541,7 @@ const HELPER_LOCKS = {
   // is the top tier of the closed ladder (SYSTEM ⊃ FOUNDER ⊃ LEADER ⊃ STAFF —
   // §3.3 INTENT_LOG), so this is a role-tier gate.
   // ⇒ authn (session verify) + role (isSystem = tier gate).
-  checkSystemApi: ['authn', 'role'],
+  checkElevatedApi: ['authn', 'role'],
 
   // api-auth.ts:16-39 · Bearer parse → findKeyByToken → status ACTIVE → not
   // expired → hasScope(required) → workspaceId READ FROM ApiKey.workspaceId

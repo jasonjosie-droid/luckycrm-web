@@ -42,7 +42,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ code:
   const invite = await prisma.invite.findUnique({ where: { code } });
   if (!invite) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     // K13 · V4 (D121c): invite chế độ 2 (workspaceId = null) ⇒ chỉ người tạo hoặc SYSTEM revoke được.
     // CẤM bịa workspaceId (⑤ · MASTER câu 1).
     if (invite.workspaceId == null) {

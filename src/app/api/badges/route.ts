@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, checkSystemApi, hasAtLeast , hasWsRole } from '@/lib/auth';
+import { requireSession, checkElevatedApi, hasAtLeast , hasWsRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { seedDefaultBadges } from '@/lib/gamification';
 
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   // audit-wave-3 F-32: seed mutates global Badge table → SYSTEM only.
   if (body?.seed) {
-    const gate = await checkSystemApi('/api/badges/seed');
+    const gate = await checkElevatedApi('/api/badges/seed');
     if (gate instanceof Response) return gate;
     const inserted = await seedDefaultBadges();
     await audit(session, { action: 'BADGE.SEED', meta: { inserted }, ip: ipFromRequest(req) });

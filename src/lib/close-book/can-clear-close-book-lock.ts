@@ -45,12 +45,12 @@ export type CanClearCloseBookLockArgs = {
  *   (b) STAFF sở hữu CID theo predicate own-CID CÓ SẴN (ownCidWhere).
  *
  * Danh tính RESOLVE từ phiên (userId + workspaceId + optionally employeeId).
- * Không có Membership cho (userId, workspaceId) ⇒ FALSE (dù isSystem cũng đi qua
+ * Không có Membership cho (userId, workspaceId) ⇒ FALSE (dù isElevated cũng đi qua
  * đây — SYSTEM kế thừa: seed đảm bảo Membership tương ứng, không có = block).
  *
  * `User.isSystem` (Mastermind) KHÔNG được đọc ở đây — SYSTEM là trạng thái phiên,
  * và cửa này nhận identity ĐÃ resolve. Cửa gọi hàm này KHÔNG bao giờ nhận
- * `isSystem: boolean` từ tham số (đó là claim của caller · ARCH §2.3 luật âm).
+ * `isElevated: boolean` từ tham số (đó là claim của caller · ARCH §2.3 luật âm).
  */
 export async function canClearCloseBookLock({
   prisma,

@@ -14,13 +14,13 @@ export default async function WorkspacesPage() {
     resolveActiveWorkspace(session),
   ]);
 
-  // isSystem here drives only UI/capability (elevated badge · create gate) — 2b.
-  const isSystem = session.isSystem === true;
+  // isElevated here drives only UI/capability (elevated badge · create gate) — 2b.
+  const isElevated = session.isElevated === true;
   // K12 · D97 (2026-08-16): giấu `system-root` khỏi Founder ở SERVER.
   const memberships = filterVisibleWorkspaces(
     raw,
     (m) => m.workspace.slug,
-    { isSystem, hiddenSlug: SYSTEM_ROOT_SLUG },
+    { isElevated, hiddenSlug: SYSTEM_ROOT_SLUG },
   );
   // D464 (Block 2a · cross-tenant removal): removed the SYSTEM all-workspaces
   // admin list — an elevated session no longer sees every tenant's workspace.
@@ -29,7 +29,7 @@ export default async function WorkspacesPage() {
 
   // Only FOUNDER (any ws) or elevated can create new workspaces (own-scoped
   // capability = Block 2b; D464 is about SIGHT, not workspace-create capability).
-  const founderMembership = isSystem
+  const founderMembership = isElevated
     ? true
     : Boolean(await prisma.membership.findFirst({
         where: { userId: session.sub, role: 'FOUNDER' },
@@ -46,7 +46,7 @@ export default async function WorkspacesPage() {
         activeId={active?.id || null}
         memberships={memberships}
         allWorkspaces={allWorkspaces.map((w) => ({ ...w, createdAt: w.createdAt.toISOString(), memberCount: w._count.memberships }))}
-        isSystem={isSystem}
+        isElevated={isElevated}
         canCreate={founderMembership}
         currentUserId={session.sub}
       />

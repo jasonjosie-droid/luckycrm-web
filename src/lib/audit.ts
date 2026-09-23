@@ -10,7 +10,7 @@ export type AuditEntry = {
 };
 
 // KT K1c · D61+D68+D78 (2026-08-14): định tuyến bản ghi giữa 2 sổ.
-//   → `SystemAuditLog` khi (a) session đang ở trạng thái Mastermind (D68 · isSystem=true
+//   → `SystemAuditLog` khi (a) session đang ở trạng thái Mastermind (D68 · isElevated=true
 //     sau hidden slug + 2FA · elevation TTL) HOẶC (b) action = `ACCESS.RESTRICTED_ROUTE`
 //     — auth.ts:166 ghi action này khi non-system probe trúng route Mastermind-only ⇒
 //     targetId là chính tên trang ẩn, để ở `AuditLog` chung sẽ lộ ra khi Founder mở
@@ -47,7 +47,7 @@ export async function audit(
       auditLog: { create: (args: { data: typeof data }) => Promise<unknown> };
       systemAuditLog: { create: (args: { data: typeof data }) => Promise<unknown> };
     };
-    const goSystem = session?.isSystem === true || entry.action === 'ACCESS.RESTRICTED_ROUTE';
+    const goSystem = session?.isElevated === true || entry.action === 'ACCESS.RESTRICTED_ROUTE';
     if (goSystem) {
       await client.systemAuditLog.create({ data });
     } else {

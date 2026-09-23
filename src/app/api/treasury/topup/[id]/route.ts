@@ -34,7 +34,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 
   // Ownership: SYSTEM đi thẳng; còn lại kiểm workspaceId khớp workspace ghi hiện tại.
   const workspaceId = await writeWorkspaceId(session);
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     if (workspaceId == null || row.workspaceId !== workspaceId) {
       return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
     }
@@ -160,7 +160,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const row = await topupRepo.findById(id);
   if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
 
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const workspaceId = await writeWorkspaceId(session);
     if (workspaceId == null || row.workspaceId !== workspaceId) {
       return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });

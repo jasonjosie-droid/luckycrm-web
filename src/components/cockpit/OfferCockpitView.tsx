@@ -215,7 +215,7 @@ export async function OfferCockpitView({
   } catch {
     wsRole = null;
   }
-  const canSeeTeam = !!session.isSystem || wsRole === 'SYSTEM' || hasAtLeast(wsRole ?? '', 'LEADER');
+  const canSeeTeam = !!session.isElevated || wsRole === 'SYSTEM' || hasAtLeast(wsRole ?? '', 'LEADER');
   const showMoney = canSeeTeam; // same underlying gate — LEADER+ (page.tsx canManageOffer=isLeader).
 
   // Google Ads accounts kept for future ref/CID cross-checks (feed cidCards

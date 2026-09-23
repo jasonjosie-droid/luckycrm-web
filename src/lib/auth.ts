@@ -12,19 +12,19 @@ const CHALLENGE_COOKIE = 'lucky_2fa';
 // go-live-3f X1d (2026-08-03): dropped `employeeId?` claim from Session.
 // One User → N Employee (per workspace). Callers use getActiveEmployeeId(session)
 // from `./employee-context` to resolve the Employee row for the active workspace.
-export type Session = { sub: number; email: string; role: string; name: string; isSystem?: boolean; _elevExp?: number };
+export type Session = { sub: number; email: string; role: string; name: string; isElevated?: boolean; _elevExp?: number };
 
-// P-D (2026-08-02): SYSTEM elevation window. `isSystem` in a session is the
+// P-D (2026-08-02): elevated-mode window. `isElevated` in a session is the
 // EPHEMERAL elevated state (default false — a plain FOUNDER). It flips true only after
 // step-up 2FA at /settings/identity-reveal, for ELEVATION_MS, then auto-downgrades.
 // User.isSystem (DB) is the persistent "may elevate" identity, never in the JWT
 // by default. (Login-default flip to false is a separate, later step — P-D.1b.)
 export const ELEVATION_MS = 30 * 60 * 1000;
 export function elevatedSession(session: Session): Session {
-  return { ...session, isSystem: true, _elevExp: Date.now() + ELEVATION_MS };
+  return { ...session, isElevated: true, _elevExp: Date.now() + ELEVATION_MS };
 }
 
-// K11 (D93·D95): thang 3 bậc + SYSTEM là trạng thái. Nguồn thuần ở role-rank.mjs
+// K11 (D93·D95): thang 3 bậc. Nguồn thuần ở role-rank.mjs
 // (client-safe · không I/O) — auth.ts wrap để giữ type Role + hasAtLeast hỏng-đóng.
 import { ROLES_LADDER, ROLE_RANK, hasAtLeastRank } from './role-rank.mjs';
 export { ROLE_RANK };
@@ -43,11 +43,11 @@ export function hasAtLeast(role: string, min: Role | 'SYSTEM') { return hasAtLea
 // ── P-R1 (2026-08-02) · HF-WS-SOURCE (D109·D110 · 2026-08-17): effective workspace role
 // RBAC source of truth = Membership.role for the ACTIVE workspace (decision R-D1).
 // User.role is NO LONGER used to gate workspace permissions (decision R-D3).
-// System-level super access = isSystem (decision R-D3), never the role string.
+// Elevated-mode super access = isElevated (decision R-D3), never the role string.
 //
 // HF-WS-SOURCE: nguồn duy nhất giải mã workspace hiệu dụng là
 // `resolveEffectiveWorkspaceId` (`effective-workspace-lookup.ts`). Lọc
-// system-root cho non-SYSTEM ở tầng đó, không lặp ở đây (RULE-3).
+// system-root cho non-elevated ở tầng đó, không lặp ở đây (RULE-3).
 // PERF-01α · V1 · React cache() dedupe trong 1 request (không cross-request).
 // Nhiều RSC render trong cùng request tree gọi getEffectiveRole(session) sẽ
 // chia sẻ 1 lần I/O. KHÔNG dùng unstable_cache — nó cấm cookies() bên trong.
@@ -58,16 +58,16 @@ export const getEffectiveRole = cache(
 );
 
 // Effective-role permission gate. Use this instead of hasAtLeast(session.role, …).
-// SYSTEM bypass; no active-workspace role → deny (fail-safe).
+// Elevated bypass; no active-workspace role → deny (fail-safe).
 //
 // PERF-01β · V1 · React cache() dedupe TRONG cùng RSC render tree. Cache key
 // = (session, min) — reference-equal cho session (1 request = 1 object) + string
 // equality cho min ⇒ N call `hasWsRole(sess, 'LEADER')` = 1 lookup. Nội bộ
 // getEffectiveRole đã cache ở α, nhưng bản thân hasWsRole còn overhead nhánh
-// isSystem + hasAtLeast; wrap ở đây tránh cả overhead đó khi caller lặp args.
+// isElevated + hasAtLeast; wrap ở đây tránh cả overhead đó khi caller lặp args.
 export const hasWsRole = cache(
   async (session: Session, min: Role): Promise<boolean> => {
-    if (session.isSystem) return true;
+    if (session.isElevated) return true;
     const { wsRole } = await getEffectiveRole(session);
     return wsRole ? hasAtLeast(wsRole, min) : false;
   },
@@ -94,7 +94,7 @@ export async function clearSessionCookie() {
 }
 
 // PERF-01α · V1 · getSession() không có args ⇒ React cache() dedupe hoàn hảo
-// trong 1 request. requireSession/checkApiRole/checkSystemApi và MỌI RSC caller
+// trong 1 request. requireSession/checkApiRole/checkElevatedApi và MỌI RSC caller
 // đều chia sẻ 1 lần jwtVerify. CẤM unstable_cache: hàm này gọi cookies() bên
 // trong, unstable_cache sẽ throw runtime (memory feedback_next15_unstable_cache_cookies).
 export const getSession = cache(async (): Promise<Session | null> => {
@@ -104,10 +104,10 @@ export const getSession = cache(async (): Promise<Session | null> => {
   try {
     const { payload } = await jwtVerify(token, SECRET);
     const s = payload as unknown as Session;
-    // P-D: expired SYSTEM elevation → downgrade to FOUNDER on read (isSystem
+    // P-D: expired elevation → downgrade to FOUNDER on read (isElevated
     // false). Sessions with no _elevExp (e.g. normal login) are unaffected.
-    if (s.isSystem && s._elevExp && s._elevExp < Date.now()) {
-      return { ...s, isSystem: false };
+    if (s.isElevated && s._elevExp && s._elevExp < Date.now()) {
+      return { ...s, isElevated: false };
     }
     return s;
   } catch {
@@ -145,7 +145,7 @@ export async function checkApiRole(min: Role): Promise<Session | Response> {
 // K14z-γ-1b · V1 · D168 · nhà chung URL-scoped (§5 ARCHITECTURE_CONTRACT).
 // Handler chạy dưới /api/workspaces/[id]/* nhận wsId TỪ URL param, không phải
 // từ effective workspace của session. Cửa phải kiểm session có Membership tại
-// wsId ĐÓ với role ≥ min. SYSTEM bypass (K13 · D45). Response 401/403 opaque
+// wsId ĐÓ với role ≥ min. Elevated bypass (K13 · D45). Response 401/403 opaque
 // khuôn checkApiRole. Wrap cache() dedupe intra-request (α V1) — args (number,
 // Role) primitive nên reference/value equality tự động.
 export const checkApiRoleForWorkspace = cache(async (
@@ -158,7 +158,7 @@ export const checkApiRoleForWorkspace = cache(async (
       status: 401, headers: { 'Content-Type': 'application/json' },
     });
   }
-  if (s.isSystem) return s;
+  if (s.isElevated) return s;
   const m = await prisma.membership.findUnique({
     where: { userId_workspaceId: { userId: s.sub, workspaceId: wsIdFromUrl } },
   });
@@ -170,24 +170,24 @@ export const checkApiRoleForWorkspace = cache(async (
   return s;
 });
 
-// Elevated-mode gates. `isSystem` respects elevation (P-D.1a) — a non-elevated
+// Elevated-mode gates. `isElevated` respects elevation (P-D.1a) — a non-elevated
 // session is treated as a plain user here. Both currently fail with 404. `label`
 // identifies which route (kept for Block 3, which flips feature-hiding 404→403
 // via the page-level Forbidden path; cross-tenant isolation keeps its 404 · D465).
 // K-WHITEWASH Block 1 (D459): the route-probe tripwire (a probe monitor + a
 // private owner-only Telegram alert) is removed — the standard AuditLog remains
 // the audit surface; only the secret route-discovery tripwire is gone.
-export async function requireSystem(label?: string): Promise<Session> {
+export async function requireElevated(label?: string): Promise<Session> {
   const s = await requireSession();
-  if (!s.isSystem) {
+  if (!s.isElevated) {
     notFound();
   }
   return s;
 }
 
-export async function checkSystemApi(label?: string): Promise<Session | Response> {
+export async function checkElevatedApi(label?: string): Promise<Session | Response> {
   const s = await getSession();
-  if (!s || !s.isSystem) {
+  if (!s || !s.isElevated) {
     return new Response(JSON.stringify({ ok: false, error: 'not-found' }), {
       status: 404, headers: { 'Content-Type': 'application/json' },
     });

@@ -35,7 +35,7 @@ async function readCookieWsId(): Promise<number | null> {
 }
 
 // D109·D110: NGUỒN DUY NHẤT giải mã workspace hiệu dụng.
-// - isSystem (D464 · Block 2a): TRA membership như non-SYSTEM — cookie được
+// - isElevated (D464 · Block 2a): TRA membership như non-SYSTEM — cookie được
 //   VALIDATE theo membership (không còn tin cookie thô = lỗ cross-tenant cũ),
 //   nhưng pickEffectiveWorkspace giữ wsRole 'SYSTEM' (role-tier = Block 2b).
 // - non-SYSTEM: lọc SYSTEM_ROOT_SLUG cả hai nhánh (cookie-match + fallback).
@@ -45,7 +45,7 @@ async function readCookieWsId(): Promise<number | null> {
 export const resolveEffectiveWorkspaceId = cache(
   async (session: Session): Promise<EffectiveWorkspaceRole> => {
     const cookieWsId = await readCookieWsId();
-    const isSystem = !!session.isSystem;
+    const isElevated = !!session.isElevated;
     try {
       const raw = await prisma.membership.findMany({
         where: { userId: session.sub },
@@ -57,14 +57,14 @@ export const resolveEffectiveWorkspaceId = cache(
         },
       });
       return pickEffectiveWorkspace({
-        isSystem,
+        isElevated,
         cookieWsId,
         memberships: raw,
         hiddenSlug: SYSTEM_ROOT_SLUG,
       });
     } catch {
       // Deny fail-safe. Giữ wsRole 'SYSTEM' cho elevated (role-tier bất biến).
-      return { wsId: null, wsRole: isSystem ? 'SYSTEM' : null };
+      return { wsId: null, wsRole: isElevated ? 'SYSTEM' : null };
     }
   },
 );

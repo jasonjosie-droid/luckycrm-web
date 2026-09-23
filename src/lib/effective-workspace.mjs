@@ -22,7 +22,7 @@
 // đi qua đây (RULE-3 · cấm chép luật lọc lần thứ sáu).
 //
 // 🟥 D464 (Block 2a · cross-tenant removal) ĐẢO vế cross-tenant của D45:
-// `isSystem === true` KHÔNG còn "giữ nguyên cookie thô" (đó là lỗ nhìn xuyên
+// `isElevated === true` KHÔNG còn "giữ nguyên cookie thô" (đó là lỗ nhìn xuyên
 // tenant qua cookie giả). Elevated nay được VALIDATE cookie theo membership y
 // như non-SYSTEM, chỉ khác là GIỮ wsRole 'SYSTEM' (role-tier là Block 2b).
 // Non-SYSTEM ⇒ LỌC CẢ HAI nhánh (cookie-match và fallback) — fallback không
@@ -34,7 +34,7 @@
  * `effective-workspace-lookup.ts` rồi truyền vào.
  *
  * @param {{
- *   isSystem: boolean,
+ *   isElevated: boolean,
  *   cookieWsId: number | null,
  *   memberships: ReadonlyArray<{ workspace: { id: number, slug: string }, role: string, isDefault: boolean }>,
  *   hiddenSlug: string,
@@ -42,7 +42,7 @@
  * @returns {{ wsId: number | null, wsRole: string | null }}
  */
 export function pickEffectiveWorkspace(inputs) {
-  const { isSystem, cookieWsId, memberships, hiddenSlug } = inputs;
+  const { isElevated, cookieWsId, memberships, hiddenSlug } = inputs;
 
   // Nhánh SYSTEM (D464 · Block 2a): elevated được scope vào workspace nó THỰC
   // SỰ là member — cookie thô/giả KHÔNG còn cấp sight sang tenant khác.
@@ -51,7 +51,7 @@ export function pickEffectiveWorkspace(inputs) {
   // (role-tier hasWsRole/founder-powers là Block 2b · chỉ bypass wsId
   // cross-tenant bị gỡ ở đây). KHÔNG lọc hiddenSlug ở nhánh này — số phận
   // system-root là Task C (gắn §1-G), không phải chokepoint này.
-  if (isSystem) {
+  if (isElevated) {
     if (cookieWsId != null) {
       const match = memberships.find((m) => m.workspace.id === cookieWsId);
       if (match) return { wsId: match.workspace.id, wsRole: 'SYSTEM' };

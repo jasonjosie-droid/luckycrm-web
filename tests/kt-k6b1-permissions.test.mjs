@@ -22,7 +22,7 @@
 // │     P2c · hasPermissionForWorkspace nhận `wsId:number`   xoá cửa 2 hoàn toàn
 // │     P2d · CỬA 2: Membership check TRƯỚC compute          đảo thứ tự
 // │     P2e · Cả 3 cửa wrap `cache(...)`                     bỏ wrap của 1 cửa
-// │     P2f · SYSTEM bypass return true SỚM                  xoá `if(isSystem)`
+// │     P2f · SYSTEM bypass return true SỚM                  xoá `if(isElevated)`
 // │     P2g · fail-safe `!wsId → false`, KHÔNG `→ true`      đổi return false→true
 // │     P2h · KHÔNG có `getGrantedPermissions ... wsId` param
 // │ V3  P3a · ROLE_DEFAULT_GRANTS có 3 key STAFF/LEADER/FOUNDER  xoá 1
@@ -336,7 +336,7 @@ function extractModelBody(src, name) {
   );
   assert(!!hpBody, 'V2-P2f-body · trích được thân hasPermission');
   if (hpBody) {
-    const idxSys = hpBody.search(/if\s*\(\s*session\.isSystem\s*\)\s*return\s+true/);
+    const idxSys = hpBody.search(/if\s*\(\s*session\.isElevated\s*\)\s*return\s+true/);
     const idxGet = hpBody.search(/getEffectiveRole/);
     assert(
       idxSys >= 0 && (idxGet < 0 || idxSys < idxGet),
@@ -700,8 +700,8 @@ function extractModelBody(src, name) {
       );
       // SYSTEM bypass đi QUA hàm (D181 · phương án ii · ROLE_RANK.SYSTEM=9)
       assert(
-        /session\.isSystem\s*\?\s*['"]SYSTEM['"]/.test(helperBody),
-        'V4-HF-LADDER-helper-system-branch · checkTargetLadder: `session.isSystem ? "SYSTEM" : ...` (D181 phương án ii · một luật một chỗ)',
+        /session\.isElevated\s*\?\s*['"]SYSTEM['"]/.test(helperBody),
+        'V4-HF-LADDER-helper-system-branch · checkTargetLadder: `session.isElevated ? "SYSTEM" : ...` (D181 phương án ii · một luật một chỗ)',
       );
 
       // (V) DƯƠNG · helper trả reason 'ladder-scope' (máy đọc được)

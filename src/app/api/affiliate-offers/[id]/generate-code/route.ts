@@ -29,7 +29,7 @@ export async function POST(
     return NextResponse.json({ ok: false, error: 'bad-id' }, { status: 400 });
   }
 
-  // Workspace scope — SYSTEM (isSystem, view=all) sees every workspace; a
+  // Workspace scope — SYSTEM (isElevated, view=all) sees every workspace; a
   // LEADER's scopeWorkspaceId returns a positive id (or -1 if no membership,
   // in which case the findFirst below returns null and we surface 404).
   const ws = await scopeWorkspaceId(session);

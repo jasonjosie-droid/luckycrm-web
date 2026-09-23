@@ -15,7 +15,7 @@ import {
 
 export const runtime = 'nodejs';
 
-// D464 (Block 2a): removed the isSystem cross-ws bypass — an elevated session
+// D464 (Block 2a): removed the isElevated cross-ws bypass — an elevated session
 // manages members only in a workspace it holds a real LEADER+ membership in.
 // (Role-tier SYSTEM:9 semantics stay in the shared helpers — Block 2b.)
 async function resolveManagerRole(userId: number, workspaceId: number): Promise<{ ok: true; role: string } | { ok: false }> {
@@ -33,7 +33,7 @@ async function resolveManagerRole(userId: number, workspaceId: number): Promise<
 // gate LEADER+ sẽ REGRESSION quyền C5. Verdict giữ `helper-under-labeled`,
 // exemption `R-canViewTeam-STAFF-opt-in@2026-08-20` (K14_AUDIT_EXEMPTIONS.json).
 async function assertCanViewMembers(userId: number, workspaceId: number): Promise<boolean> {
-  // D464 (Block 2a): removed the isSystem cross-ws bypass — an elevated session
+  // D464 (Block 2a): removed the isElevated cross-ws bypass — an elevated session
   // views a roster only where it holds a real membership (LEADER+ or canViewTeam).
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
   if (!m) return false;
@@ -114,7 +114,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (!manager.ok) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
   if (userId === session.sub) return NextResponse.json({ ok: false, error: 'cannot-remove-self' }, { status: 400 });
   // go-live-3f X2c: FounderPowerGrant gate — member.remove is DANGER.
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const gate = await checkFounderPowerApi('member.remove');
     if (gate instanceof Response) return gate;
   }

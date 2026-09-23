@@ -298,7 +298,7 @@ const suggestMjs = READ('src/lib/offers/suggest-offer-name.mjs');
 //
 // Phạm vi ĐO: WRITER path của POST /api/offers (từ `export async function POST`
 // trở xuống) + toàn bộ code-check. GET picker/list KHÔNG kiểm ở đây — nó có
-// `session.isSystem` exception có chủ đích (K12/D110 · Mastermind view-all)
+// `session.isElevated` exception có chủ đích (K12/D110 · Mastermind view-all)
 // nên không thể so bằng regex thô. Guard riêng cho picker/list nằm ở khối
 // khác (K12 · HF-WS-SOURCE).
 {

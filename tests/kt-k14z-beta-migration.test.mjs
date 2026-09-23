@@ -135,7 +135,7 @@ assert(hasAtLeastRank('STAFF', 'LEADER') === false, '(d) STAFF fail LEADER (403 
 // FOUNDER migration (admin/currencies POST/PATCH/DELETE) — 3 handler dùng FOUNDER.
 assert(hasAtLeastRank('LEADER', 'FOUNDER') === false, '(d) LEADER fail FOUNDER (admin/currencies write)');
 assert(hasAtLeastRank('FOUNDER', 'FOUNDER') === true, '(d) FOUNDER pass FOUNDER');
-// SYSTEM bypass (checkApiRole bên trong hasWsRole: `if (session.isSystem) return true`)
+// SYSTEM bypass (checkApiRole bên trong hasWsRole: `if (session.isElevated) return true`)
 assert(hasAtLeastRank('SYSTEM', 'FOUNDER') === true, '(d) SYSTEM bypass FOUNDER');
 
 // ── SUMMARY

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { checkSystemApi } from '@/lib/auth';
+import { checkElevatedApi } from '@/lib/auth';
 import { VIEW_MODE_COOKIE, isViewMode, type ViewMode } from '@/lib/view-mode';
 import { logViewModeSwitch } from '@/lib/audit/mastermind-events';
 import { invalidateDashboardUser } from '@/lib/dashboard/cache-invalidator';
@@ -9,11 +9,11 @@ import { ipFromRequest } from '@/lib/audit';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// Set the active data lens. System-identity only (checkSystemApi 404s otherwise),
+// Set the active data lens. System-identity only (checkElevatedApi 404s otherwise),
 // so a plain user can never plant the cookie — and even if one existed, getViewMode
 // ignores it for a non-elevated session.
 export async function POST(req: Request) {
-  const gate = await checkSystemApi();
+  const gate = await checkElevatedApi();
   if (gate instanceof Response) return gate;
   const session = gate;
 

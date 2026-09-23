@@ -8,7 +8,7 @@
 //   LEADER  → mời/gán LEADER · STAFF (KHÔNG mời FOUNDER)
 //   STAFF   → không mời ai
 //
-// isSystem bypass ở tầng cửa (route/UI), không ở helper — helper chỉ so bậc "người dùng thật".
+// isElevated bypass ở tầng cửa (route/UI), không ở helper — helper chỉ so bậc "người dùng thật".
 // Rank số dùng lại từ role-rank.mjs (K11) để KHÔNG lệch thang.
 
 import { ROLE_RANK } from './role-rank.mjs';

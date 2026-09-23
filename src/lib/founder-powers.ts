@@ -1,7 +1,7 @@
 // go-live-3f X2a (2026-08-03): PURE registry of per-workspace Founder powers.
 // Zero server imports so this is safe to import in client components / nav data.
 // Absence of a FounderPowerGrant row for (workspaceId, powerKey) = DENY (default OFF).
-// K11 (D95): thang 3 bậc — isSystem bypass; LEADER/STAFF never checked here.
+// K11 (D95): thang 3 bậc — isElevated bypass; LEADER/STAFF never checked here.
 //
 // K13 · V3 (D121d) — 3 công tắc `member.invite.leader/.staff/.role.promote` BỎ HẲN.
 // Quyền mời nay SUY TỪ VAI (invite-ladder.mjs), không tra bảng cấp. Vắng-dòng-là-cấm

@@ -57,7 +57,7 @@ export async function POST(req: Request) {
     role: user.role,
     name: user.name,
     // Never elevated at login — step-up only (see /settings/identity-reveal).
-    isSystem: false,
+    isElevated: false,
   };
   const token = await signSession(session);
   await setSessionCookie(token);

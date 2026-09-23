@@ -1,10 +1,10 @@
-import { requireSystem } from '@/lib/auth';
+import { requireElevated } from '@/lib/auth';
 import FounderPowersClient from './FounderPowersClient';
 
 export const dynamic = 'force-dynamic';
 
-// System-identity only. requireSystem 404s (opaque) + probe log for anyone else.
+// System-identity only. requireElevated 404s (opaque) + probe log for anyone else.
 export default async function FounderPowersPage() {
-  await requireSystem('/settings/founder-powers');
+  await requireElevated('/settings/founder-powers');
   return <FounderPowersClient />;
 }

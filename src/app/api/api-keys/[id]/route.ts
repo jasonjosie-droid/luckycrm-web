@@ -16,7 +16,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const key = await prisma.apiKey.findFirst({ where: { AND: [{ id: keyId }, { workspaceId: ws }] }, select: { id: true } });
   if (!key) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   // audit-batch-1 F-A3: apikey.manage power gate for non-SYSTEM.
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const gate = await checkFounderPowerApi('apikey.manage');
     if (gate instanceof Response) return gate;
   }

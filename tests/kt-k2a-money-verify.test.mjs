@@ -144,7 +144,7 @@ console.log('\n▶ kt/K2a-MONEY-VERIFY · 7 nhóm × 3 tầng · hàm thuần');
 // canDelegateToRole('LEADER', 'STAFF') = true ⇒ LEADER thấy STAFF row.
 {
   const input = {
-    caller: { userId: 10, isSystem: false, role: 'LEADER', granted: ['totalPay'] }, // KHÔNG có 'totalAds'
+    caller: { userId: 10, isElevated: false, role: 'LEADER', granted: ['totalPay'] }, // KHÔNG có 'totalAds'
     members: [
       { userId: 20, role: 'STAFF', grants: [{ permKey: 'totalAds', grantedBy: 5 }, { permKey: 'totalPay', grantedBy: 5 }] },
     ],
@@ -165,7 +165,7 @@ console.log('\n▶ kt/K2a-MONEY-VERIFY · 7 nhóm × 3 tầng · hàm thuần');
 // ── M-13 · Redact · SYSTEM caller thấy mọi permKey trong registry ─────
 {
   const input = {
-    caller: { userId: 1, isSystem: true, role: 'FOUNDER', granted: [] }, // granted rỗng nhưng isSystem=true
+    caller: { userId: 1, isElevated: true, role: 'FOUNDER', granted: [] }, // granted rỗng nhưng isElevated=true
     members: [
       { userId: 20, role: 'STAFF', grants: [{ permKey: 'totalAds', grantedBy: 5 }] },
     ],
@@ -176,7 +176,7 @@ console.log('\n▶ kt/K2a-MONEY-VERIFY · 7 nhóm × 3 tầng · hàm thuần');
   // Không kiểm cells[k] vì member chỉ có grant cho 'totalAds' ⇒ cells['totalPay']/['totalBonus'] VẮNG MẶT
   // là ĐÚNG hành vi (ô trống chờ cấp) — kiểm PC v2 permKeys visible mới đúng chỗ.
   const allVisible = ['totalAds', 'totalPay', 'totalBonus'].every(k => out.permKeys.includes(k));
-  assert(allVisible, `M-13 SYSTEM caller (isSystem=true, granted=[]) ⇒ out.permKeys chứa MỌI permKey registry (server.ts:102 · redact D62 nhánh caller.isSystem)`);
+  assert(allVisible, `M-13 SYSTEM caller (isElevated=true, granted=[]) ⇒ out.permKeys chứa MỌI permKey registry (server.ts:102 · redact D62 nhánh caller.isElevated)`);
 }
 
 // ── Tổng kết ───────────────────────────────────────────────────────────

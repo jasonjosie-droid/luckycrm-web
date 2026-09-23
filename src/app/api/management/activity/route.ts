@@ -23,7 +23,7 @@ const ROWS_CAP = 50;
 export async function GET(req: Request) {
   const session = await requireSession();
   const workspace = await resolveActiveWorkspace(session);
-  if (!workspace && !session.isSystem) {
+  if (!workspace && !session.isElevated) {
     return Response.json({ error: 'no-workspace' }, { status: 403 });
   }
   // K3c-ACT-UI · gate qua helper rbac-gate (K6-α M5 khuôn · RULE-3 · 0 inline).

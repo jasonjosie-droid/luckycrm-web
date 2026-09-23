@@ -144,7 +144,7 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       // P2.b.3 hotfix: Task model chưa có workspaceId (defer P2.c). Non-SYSTEM
       // chỉ thấy overdue tasks assigned cho chính mình; SYSTEM thấy all.
       let scopeFilter: Record<string, unknown>;
-      if (session.isSystem) {
+      if (session.isElevated) {
         scopeFilter = {};
       } else {
         const empId = await getActiveEmployeeId(session);
@@ -159,7 +159,7 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
     }
     case 'list-recent-syncs': {
       // Capability: this widget is elevated-only (Block 2b · logged).
-      if (!session.isSystem) return { items: [], restricted: true };
+      if (!session.isElevated) return { items: [], restricted: true };
       // D464 (Block 2a): scope to the session's OWN-workspace CIDs — no cross-tenant
       // sync log. SyncLog has no workspaceId column, so scope via visible CIDs
       // (access.ts · membership-validated). Batch rows with cid=null are excluded.

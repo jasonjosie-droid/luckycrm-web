@@ -16,7 +16,7 @@ function eq(actual, expected, msg) {
 // ─── Mirror of workspaceScopeFilter + roleBasedFilter ───────────────────
 // (access.ts:15-71 · simplified for shape assertions)
 function workspaceScopeFilter(session, { activeWs, membership, systemRoot }) {
-  if (session.isSystem) {
+  if (session.isElevated) {
     if (session.viewMode === 'all') return null;
     return session.viewMode === 'pool'
       ? { workspaceId: systemRoot, ownerUserId: null }
@@ -32,7 +32,7 @@ function workspaceScopeFilter(session, { activeWs, membership, systemRoot }) {
   };
 }
 function roleBasedFilter(session, { effectiveRole, membership, employeeId }) {
-  if (session.isSystem) return {};
+  if (session.isElevated) return {};
   if (effectiveRole === 'FOUNDER' || effectiveRole === 'LEADER' || effectiveRole === 'OWNER'
       || effectiveRole === 'ADMIN' || effectiveRole === 'MANAGER') return {};
   if (!membership) return { id: { equals: -1 } };
@@ -52,7 +52,7 @@ function visibleAccountsFilter(session, ctx) {
 
 console.log('\n▶ S1. FOUNDER of WS-A + WS-B revealed → OR-set includes revealed CIDs');
 {
-  const s = { sub: 42, isSystem: false };
+  const s = { sub: 42, isElevated: false };
   const f = visibleAccountsFilter(s, {
     activeWs: 1, systemRoot: 999,
     membership: { canViewTeam: true },
@@ -69,7 +69,7 @@ console.log('\n▶ S1. FOUNDER of WS-A + WS-B revealed → OR-set includes revea
 
 console.log('\n▶ S2. MEMBER canViewTeam=false → own CIDs only');
 {
-  const s = { sub: 5, isSystem: false };
+  const s = { sub: 5, isElevated: false };
   const f = visibleAccountsFilter(s, {
     activeWs: 1, systemRoot: 999,
     membership: { canViewTeam: false },
@@ -85,7 +85,7 @@ console.log('\n▶ S2. MEMBER canViewTeam=false → own CIDs only');
 
 console.log('\n▶ S3. MEMBER canViewTeam=true → whole workspace');
 {
-  const s = { sub: 5, isSystem: false };
+  const s = { sub: 5, isElevated: false };
   const f = visibleAccountsFilter(s, {
     activeWs: 1, systemRoot: 999,
     membership: { canViewTeam: true },
@@ -97,7 +97,7 @@ console.log('\n▶ S3. MEMBER canViewTeam=true → whole workspace');
 
 console.log('\n▶ S4. Membership missing (revoked/deleted) → block sentinel');
 {
-  const s = { sub: 99, isSystem: false };
+  const s = { sub: 99, isElevated: false };
   const f = visibleAccountsFilter(s, {
     activeWs: 1, systemRoot: 999,
     membership: null,
@@ -114,7 +114,7 @@ console.log('\n▶ S4. Membership missing (revoked/deleted) → block sentinel')
 
 console.log('\n▶ S5. SYSTEM viewmode all/mine/pool');
 {
-  const base = { sub: 1, isSystem: true };
+  const base = { sub: 1, isElevated: true };
   const ctx = (viewMode) => ({ activeWs: 7, systemRoot: 42, membership: null, effectiveRole: 'SYSTEM', employeeId: null });
   const fAll = visibleAccountsFilter({ ...base, viewMode: 'all' }, ctx('all'));
   // access.ts: SYSTEM 'all' returns roleFilter only (which is {} for SYSTEM)
@@ -126,18 +126,18 @@ console.log('\n▶ S5. SYSTEM viewmode all/mine/pool');
   eq(fPool, { AND: [{ workspaceId: 42, ownerUserId: null }, {}] }, 'SYSTEM pool → AND[root+unowned, {}]');
 }
 
-console.log('\n▶ S6. Non-SYSTEM session with planted viewmode cookie → ignored (getViewMode returns "all" only for isSystem)');
+console.log('\n▶ S6. Non-SYSTEM session with planted viewmode cookie → ignored (getViewMode returns "all" only for isElevated)');
 {
   // Rule from src/lib/view-mode.ts:19-24
   function getViewMode(session, cookieValue) {
-    if (!session.isSystem) return 'all';
+    if (!session.isElevated) return 'all';
     return cookieValue === 'mine' || cookieValue === 'pool' ? cookieValue : 'all';
   }
-  const plainUser = { isSystem: false };
+  const plainUser = { isElevated: false };
   eq(getViewMode(plainUser, 'mine'), 'all', 'plain user cookie=mine → still all');
   eq(getViewMode(plainUser, 'pool'), 'all', 'plain user cookie=pool → still all');
-  eq(getViewMode({ isSystem: true }, 'mine'), 'mine', 'SYSTEM cookie=mine → mine');
-  eq(getViewMode({ isSystem: true }, 'garbage'), 'all', 'SYSTEM invalid → all default');
+  eq(getViewMode({ isElevated: true }, 'mine'), 'mine', 'SYSTEM cookie=mine → mine');
+  eq(getViewMode({ isElevated: true }, 'garbage'), 'all', 'SYSTEM invalid → all default');
 }
 
 console.log('\n▶ S7. Cache key per-user isolation (F4 → P1 rationale)');

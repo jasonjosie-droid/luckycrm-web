@@ -272,11 +272,11 @@ const membershipSysFirst = [
   { workspace: { id: 3, slug: 'ck-team' },     role: 'STAFF',   isDefault: false },
 ];
 
-// §c1 · cookie=system-root · isSystem=false ⇒ KHÔNG trả system-root,
+// §c1 · cookie=system-root · isElevated=false ⇒ KHÔNG trả system-root,
 // rơi xuống fallback ĐÃ LỌC → ck-team (ca gốc bug two-source Jason gặp).
 {
   const r = pickEffectiveWorkspace({
-    isSystem: false, cookieWsId: 1, memberships: membershipSysCk, hiddenSlug: HIDDEN,
+    isElevated: false, cookieWsId: 1, memberships: membershipSysCk, hiddenSlug: HIDDEN,
   });
   assert(
     r.wsId === 3 && r.wsRole === 'FOUNDER',
@@ -284,23 +284,23 @@ const membershipSysFirst = [
   );
 }
 
-// §c2 · cookie=system-root · isSystem=TRUE ⇒ TRẢ system-root (giữ nguyên
+// §c2 · cookie=system-root · isElevated=TRUE ⇒ TRẢ system-root (giữ nguyên
 // hành vi Mastermind · D45 · D97 — Mastermind vốn để nhìn xuyên nhóm).
 {
   const r = pickEffectiveWorkspace({
-    isSystem: true, cookieWsId: 1, memberships: membershipSysCk, hiddenSlug: HIDDEN,
+    isElevated: true, cookieWsId: 1, memberships: membershipSysCk, hiddenSlug: HIDDEN,
   });
   assert(
     r.wsId === 1 && r.wsRole === 'SYSTEM',
-    `§c2 cookie=1 (system-root) + isSystem=true ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: 1/SYSTEM)`,
+    `§c2 cookie=1 (system-root) + isElevated=true ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: 1/SYSTEM)`,
   );
 }
 
-// §c3 · cookie=ck-team · isSystem=false ⇒ trả ck-team (đường thẳng, không
+// §c3 · cookie=ck-team · isElevated=false ⇒ trả ck-team (đường thẳng, không
 // bị ảnh hưởng bởi việc user cũng có membership system-root).
 {
   const r = pickEffectiveWorkspace({
-    isSystem: false, cookieWsId: 3, memberships: membershipSysCk, hiddenSlug: HIDDEN,
+    isElevated: false, cookieWsId: 3, memberships: membershipSysCk, hiddenSlug: HIDDEN,
   });
   assert(
     r.wsId === 3 && r.wsRole === 'FOUNDER',
@@ -313,7 +313,7 @@ const membershipSysFirst = [
 // `findFirst(orderBy isDefault desc, createdAt asc)` cũ không lọc.
 {
   const r = pickEffectiveWorkspace({
-    isSystem: false, cookieWsId: null, memberships: membershipSysFirst, hiddenSlug: HIDDEN,
+    isElevated: false, cookieWsId: null, memberships: membershipSysFirst, hiddenSlug: HIDDEN,
   });
   assert(
     r.wsId === 3 && r.wsRole === 'STAFF',
@@ -324,7 +324,7 @@ const membershipSysFirst = [
 // §c5 · Ca biên: chỉ có membership system-root ⇒ non-SYSTEM ⇒ null (deny).
 {
   const r = pickEffectiveWorkspace({
-    isSystem: false, cookieWsId: 1, memberships: [membershipSysCk[0]], hiddenSlug: HIDDEN,
+    isElevated: false, cookieWsId: 1, memberships: [membershipSysCk[0]], hiddenSlug: HIDDEN,
   });
   assert(
     r.wsId === null && r.wsRole === null,
@@ -332,15 +332,15 @@ const membershipSysFirst = [
   );
 }
 
-// §c6 · Ca biên: cookie rỗng + isSystem=true ⇒ trả {null, 'SYSTEM'} (nhất
-// quán hành vi cũ getEffectiveRole isSystem nhánh — không tra membership).
+// §c6 · Ca biên: cookie rỗng + isElevated=true ⇒ trả {null, 'SYSTEM'} (nhất
+// quán hành vi cũ getEffectiveRole isElevated nhánh — không tra membership).
 {
   const r = pickEffectiveWorkspace({
-    isSystem: true, cookieWsId: null, memberships: [], hiddenSlug: HIDDEN,
+    isElevated: true, cookieWsId: null, memberships: [], hiddenSlug: HIDDEN,
   });
   assert(
     r.wsId === null && r.wsRole === 'SYSTEM',
-    `§c6 isSystem=true · cookie=null · 0 membership ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: null/SYSTEM)`,
+    `§c6 isElevated=true · cookie=null · 0 membership ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: null/SYSTEM)`,
   );
 }
 

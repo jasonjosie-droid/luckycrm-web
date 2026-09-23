@@ -36,7 +36,7 @@ console.log('\n(helper) src/lib/export/xlsx-workbook.mjs + .d.mts sidecar');
 const ENDPOINTS = [
   { slug: 'accounts',  file: 'src/app/api/export/accounts/route.ts',  action: 'EXPORT.ACCOUNTS',  sheetName: 'Accounts',  gates: ['requireSession', "checkFounderPowerApi('export.bulk')", 'visibleAccountsFilter'] },
   { slug: 'alerts',    file: 'src/app/api/export/alerts/route.ts',    action: 'EXPORT.ALERTS',    sheetName: 'Alerts',    gates: ['requireSession', "checkFounderPowerApi('export.bulk')", 'visibleCidList'] },
-  { slug: 'audit-log', file: 'src/app/api/export/audit-log/route.ts', action: 'EXPORT.AUDIT',     sheetName: 'Audit log', gates: ['checkSystemApi'] },
+  { slug: 'audit-log', file: 'src/app/api/export/audit-log/route.ts', action: 'EXPORT.AUDIT',     sheetName: 'Audit log', gates: ['checkElevatedApi'] },
   { slug: 'campaigns', file: 'src/app/api/export/campaigns/route.ts', action: 'EXPORT.CAMPAIGNS', sheetName: 'Campaigns', gates: ['requireSession', "checkFounderPowerApi('export.bulk')", 'visibleAccountsFilter'] },
   { slug: 'employees', file: 'src/app/api/export/employees/route.ts', action: 'EXPORT.EMPLOYEES', sheetName: 'Employees', gates: ["checkApiRole('LEADER')", "checkFounderPowerApi('export.bulk')", 'visibleEmployeesFilter'] },
 ];

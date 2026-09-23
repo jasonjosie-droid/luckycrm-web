@@ -1,5 +1,5 @@
 // go-live-3f X2a (2026-08-03): server helpers for FounderPowerGrant. Page + API guards.
-// Absence of grant row = deny. isSystem bypass respects elevation (P-D).
+// Absence of grant row = deny. isElevated bypass respects elevation (P-D).
 // Non-Founder (LEADER/STAFF) bounced BEFORE the grant lookup — power gate is
 // only meaningful for FOUNDER tier.
 
@@ -32,10 +32,10 @@ export async function listWorkspacePowers(wsId: number): Promise<FounderPowerKey
   return rows.map((r) => r.powerKey as FounderPowerKey);
 }
 
-/** Page guard. isSystem bypass. FOUNDER without power → notFound. */
+/** Page guard. isElevated bypass. FOUNDER without power → notFound. */
 export async function requireFounderPower(key: FounderPowerKey): Promise<Session> {
   const s = await requireSession();
-  if (s.isSystem) return s;
+  if (s.isElevated) return s;
   const { wsId, wsRole } = await getEffectiveRole(s);
   if (wsRole !== 'FOUNDER') {
     redirect('/dashboard');
@@ -48,7 +48,7 @@ export async function requireFounderPower(key: FounderPowerKey): Promise<Session
 export async function checkFounderPowerApi(key: FounderPowerKey): Promise<Session | Response> {
   const s = await getSession();
   if (!s) return notFoundResponse();
-  if (s.isSystem) return s;
+  if (s.isElevated) return s;
   const { wsId, wsRole } = await getEffectiveRole(s);
   if (wsRole !== 'FOUNDER') return notFoundResponse();
   if (await founderHasPower(wsId, key)) return s;

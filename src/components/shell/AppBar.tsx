@@ -27,7 +27,7 @@ export default function AppBar({
   viewMode,
   onMenuClick,
 }: {
-  session: { name: string; role: string; isSystem?: boolean };
+  session: { name: string; role: string; isElevated?: boolean };
   workspace: { id: number; name: string } | null;
   viewMode?: string;
   onMenuClick: () => void;
@@ -84,7 +84,7 @@ export default function AppBar({
       {/* Center · flex:1 · workspace + optional ViewMode + CommandPalette */}
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
         <WorkspaceSwitcher activeId={workspace?.id ?? null} activeName={workspace?.name ?? null} activeRole={session.role} />
-        {session.isSystem && <ViewModeSwitcher mode={viewMode ?? 'all'} />}
+        {session.isElevated && <ViewModeSwitcher mode={viewMode ?? 'all'} />}
         <CommandPalette />
       </div>
 

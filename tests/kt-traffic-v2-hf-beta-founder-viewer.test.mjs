@@ -12,7 +12,7 @@
 //   M5 · that text is wrapped in && isLeaderRoleExactly guard (same JSX block)
 //   M6 · a fallback branch handles forbidden-no-capability && !isLeaderRoleExactly (defense in depth)
 //   M7 · page.tsx server wrapper passes viewerRoleForOwn prop to client
-//   M8 · page.tsx derives viewerRoleForOwn from getEffectiveRole + session.isSystem
+//   M8 · page.tsx derives viewerRoleForOwn from getEffectiveRole + session.isElevated
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -75,9 +75,9 @@ assert(
   'M7 · page.tsx passes viewerRoleForOwn prop to client',
 );
 assert(
-  /session\.isSystem\s*\?\s*['"]SYSTEM['"]\s*:\s*\(?eff\.wsRole/.test(pageSrc)
-    || /const viewerRoleForOwn\s*=\s*session\.isSystem/.test(pageSrc),
-  'M8 · page.tsx derives viewerRoleForOwn from session.isSystem + eff.wsRole',
+  /session\.isElevated\s*\?\s*['"]SYSTEM['"]\s*:\s*\(?eff\.wsRole/.test(pageSrc)
+    || /const viewerRoleForOwn\s*=\s*session\.isElevated/.test(pageSrc),
+  'M8 · page.tsx derives viewerRoleForOwn from session.isElevated + eff.wsRole',
 );
 
 console.log(`\n  ${pass} pass / ${fail} fail`);

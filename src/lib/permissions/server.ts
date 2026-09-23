@@ -78,7 +78,7 @@ async function computeEffectivePermissions(
   wsId: number,
   wsRole: Role | null,
 ): Promise<Set<PermissionKey>> {
-  if (session.isSystem) {
+  if (session.isElevated) {
     // SYSTEM bypass · §2.3 luật ÂM tối thượng · KHÔNG hàng dữ liệu · D75.
     return new Set<PermissionKey>(PERMISSIONS_ALL);
   }
@@ -99,7 +99,7 @@ export const hasPermission = cache(async (
   session: Session,
   permKey: PermissionKey,
 ): Promise<boolean> => {
-  if (session.isSystem) return true;
+  if (session.isElevated) return true;
   const { wsId, wsRole } = await getEffectiveRole(session);
   if (!wsId) return false; // fail-safe · thiếu workspace = TỪ CHỐI
   const set = await computeEffectivePermissions(session, wsId, coerceRole(wsRole));
@@ -122,7 +122,7 @@ export const hasPermissionForWorkspace = cache(async (
   permKey: PermissionKey,
   wsId: number,
 ): Promise<boolean> => {
-  if (session.isSystem) return true;
+  if (session.isElevated) return true;
   if (!Number.isInteger(wsId) || wsId <= 0) return false;
   const membership = await prisma.membership.findUnique({
     where: { userId_workspaceId: { userId: session.sub, workspaceId: wsId } },
@@ -146,7 +146,7 @@ export const hasPermissionForWorkspace = cache(async (
 export const getGrantedPermissions = cache(async (
   session: Session,
 ): Promise<PermissionKey[]> => {
-  if (session.isSystem) return [...PERMISSIONS_ALL];
+  if (session.isElevated) return [...PERMISSIONS_ALL];
   const { wsId, wsRole } = await getEffectiveRole(session);
   if (!wsId) return [];
   const set = await computeEffectivePermissions(session, wsId, coerceRole(wsRole));

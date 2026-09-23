@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   // A session is never elevated at login — even for a user who may elevate. It starts
   // as a plain member and only gains system access via step-up at /settings/identity-reveal.
-  const session = { sub: user.id, email: user.email, role: user.role, name: user.name, isSystem: false };
+  const session = { sub: user.id, email: user.email, role: user.role, name: user.name, isElevated: false };
   const token = await signSession(session);
   await setSessionCookie(token);
   await recordAttempt(email, ipRaw, userAgent, true, 'ok');

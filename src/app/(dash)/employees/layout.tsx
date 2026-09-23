@@ -21,7 +21,7 @@ export default async function EmployeesLayout({ children }: { children: React.Re
   const session = await requireSession();
   const { wsRole } = await getEffectiveRole(session);
   const canSeeLeaderboard =
-    session.isSystem
+    session.isElevated
     || (!!wsRole && hasAtLeast(wsRole, LEADER_MIN));
 
   return (

@@ -121,7 +121,7 @@ function assert(cond, msg) { if (cond) ok(msg); else bad(msg); }
 // ─── A5 · /management page 2-layer gate (via rbac-gate helpers) + audit ─
 {
   const src = read('src/app/(dash)/management/page.tsx');
-  // Gate qua helper (K6-α M5 khuôn · 0 inline `isSystem||hasAtLeast(LEADER)`)
+  // Gate qua helper (K6-α M5 khuôn · 0 inline `isElevated||hasAtLeast(LEADER)`)
   assert(
     /canReadActivityLog\(session\)/.test(src),
     "A5a · management/page.tsx calls `canReadActivityLog(session)` (rbac-gate helper · 2-layer FOUNDER+LEADER+permKey)",

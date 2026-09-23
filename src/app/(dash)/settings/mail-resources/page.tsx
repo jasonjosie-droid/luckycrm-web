@@ -40,7 +40,7 @@ export default async function MailResourcesPage() {
     }),
   ]);
 
-  const canWrite = session.isSystem || (await hasWsRole(session, 'FOUNDER'));
+  const canWrite = session.isElevated || (await hasWsRole(session, 'FOUNDER'));
 
   return (
     <MailResourcesWorkspace

@@ -4,7 +4,7 @@
 //   - canOwn:            gates the CRUD form section (canOwnEnrichmentKey · D386)
 //   - viewerRoleForOwn:  gates the Founder-viewer text conditional (β-02 · text
 //                        renders ONLY when viewerRoleForOwn === 'LEADER'; SYSTEM
-//                        elevation surfaces as 'SYSTEM' via session.isSystem)
+//                        elevation surfaces as 'SYSTEM' via session.isElevated)
 
 import { requireSession, getEffectiveRole } from '@/lib/auth';
 import { canOwnEnrichmentKey } from '@/lib/enrichment/key-resolver';
@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 export default async function Page() {
   const session = await requireSession();
   const eff = await getEffectiveRole(session);
-  const viewerRoleForOwn = session.isSystem ? 'SYSTEM' : (eff.wsRole ?? '');
+  const viewerRoleForOwn = session.isElevated ? 'SYSTEM' : (eff.wsRole ?? '');
   const canOwn = canOwnEnrichmentKey(viewerRoleForOwn);
   return <EnrichmentProvidersClient canOwn={canOwn} viewerRoleForOwn={viewerRoleForOwn} />;
 }

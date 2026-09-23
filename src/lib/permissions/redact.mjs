@@ -44,7 +44,7 @@ export function redact(input) {
   // thuộc registry bị loại (whitelist). Kết quả = danh sách cột hiện ở output.
   // KHÔNG lộ khoá caller không có (ẨN, không khoá + tooltip · D62 nguyên văn).
   const visibleKeys = permKeys.filter(
-    (k) => registrySet.has(k) && (caller.isSystem || grantedSet.has(k)),
+    (k) => registrySet.has(k) && (caller.isElevated || grantedSet.has(k)),
   );
 
   // ── LỌC DÒNG (D75) + dựng cells ──────────────────────────────────
@@ -58,7 +58,7 @@ export function redact(input) {
     // `canDelegateToRole` trả false — khuôn `hasAtLeastRank` V1b). Dùng
     // CHÍNH hàm V1 của §HF-DELEG-LADDER — CẤM điều kiện thứ hai song song
     // (D169 · một nguồn sự thật).
-    if (!canDelegateToRole(caller.isSystem ? 'SYSTEM' : caller.role, m.role)) continue;
+    if (!canDelegateToRole(caller.isElevated ? 'SYSTEM' : caller.role, m.role)) continue;
 
     // Cấp được (D44) là IMPLICIT ở đây: nếu k ∈ visibleKeys thì caller cấp
     // được (vì visible ⇔ caller có). β2b UI vẽ dựa vào entry tồn tại của

@@ -125,7 +125,7 @@ async function checkTargetLadder(
 
   // Ladder theo bậc (D180 · D179/L36 · §3.3) — SYSTEM đi qua chính hàm nhờ
   // `ROLE_RANK.SYSTEM=9` (D75 tự nhiên). Bậc lạ ⇒ TỪ CHỐI (fail-safe).
-  const callerRoleForDelegation = session.isSystem ? 'SYSTEM' : (wsRole ?? '');
+  const callerRoleForDelegation = session.isElevated ? 'SYSTEM' : (wsRole ?? '');
   if (!canDelegateToRole(callerRoleForDelegation, targetMembership.role)) {
     return {
       ok: false,
@@ -210,18 +210,18 @@ export async function GET() {
   // caller-supplied. Bậc lạ ⇒ STAFF fail-safe (khuôn hasAtLeastRank V1b ·
   // route đã chặn STAFF qua checkApiRole 'LEADER', bảo hiểm chồng).
   const callerRoleReal: 'STAFF' | 'LEADER' | 'FOUNDER' | 'SYSTEM' =
-    session.isSystem
+    session.isElevated
       ? 'SYSTEM'
       : wsRole === 'STAFF' || wsRole === 'LEADER' || wsRole === 'FOUNDER'
         ? wsRole
         : 'STAFF';
 
-  // Coerce callerRoleReal ⇒ (isSystem, role) cho redact input. redact.mjs L61
-  // (D75) + L47 (D62) short-circuit qua `caller.isSystem`; khi isSystem=true,
+  // Coerce callerRoleReal ⇒ (isElevated, role) cho redact input. redact.mjs L61
+  // (D75) + L47 (D62) short-circuit qua `caller.isElevated`; khi isElevated=true,
   // `caller.role` chỉ là placeholder (không đọc).
   const isSystemCaller = callerRoleReal === 'SYSTEM';
   const roleForRedact: 'STAFF' | 'LEADER' | 'FOUNDER' = isSystemCaller
-    ? 'FOUNDER' // placeholder · isSystem=true short-circuits trong redact
+    ? 'FOUNDER' // placeholder · isElevated=true short-circuits trong redact
     : (callerRoleReal as 'STAFF' | 'LEADER' | 'FOUNDER');
 
   // Siết qua redact hàm thuần (D175 · D62 · D75 · D44).
@@ -230,7 +230,7 @@ export async function GET() {
   const redacted = redact({
     caller: {
       role: roleForRedact,
-      isSystem: isSystemCaller,
+      isElevated: isSystemCaller,
       granted: callerGranted,
     },
     members: memberships.map((m) => ({
@@ -262,7 +262,7 @@ export async function POST(req: Request) {
   const session = guard;
 
   // wsRole cần thêm cho §HF-DELEG-LADDER — dùng làm tham số caller cho
-  // `canDelegateToRole` (SYSTEM đi qua chính hàm khi `session.isSystem`).
+  // `canDelegateToRole` (SYSTEM đi qua chính hàm khi `session.isElevated`).
   const { wsId, wsRole } = await getEffectiveRole(session);
   if (!wsId) {
     return NextResponse.json(

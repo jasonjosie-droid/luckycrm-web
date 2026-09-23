@@ -49,7 +49,7 @@ export async function workspaceHasFeature(workspaceId: number | null, featureKey
 // per-site whether a feature-hiding 404 becomes an honest 403.)
 export async function requireFeatureAccess(featureKey: FeatureKey): Promise<Session> {
   const session = await requireSession();
-  if (session.isSystem) return session;
+  if (session.isElevated) return session;
   const { wsId } = await getEffectiveRole(session);
   if (await workspaceHasFeature(wsId, featureKey)) return session;
   notFound();
@@ -60,7 +60,7 @@ export async function requireFeatureAccess(featureKey: FeatureKey): Promise<Sess
 export async function checkFeatureApi(featureKey: FeatureKey): Promise<Session | Response> {
   const session = await getSession();
   if (!session) return notFoundResponse();
-  if (session.isSystem) return session;
+  if (session.isElevated) return session;
   const { wsId } = await getEffectiveRole(session);
   if (await workspaceHasFeature(wsId, featureKey)) return session;
   return notFoundResponse();

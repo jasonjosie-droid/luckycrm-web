@@ -5,11 +5,11 @@
 
 export function isWorkspaceVisible(
   slug: string,
-  opts: { isSystem: boolean; hiddenSlug: string },
+  opts: { isElevated: boolean; hiddenSlug: string },
 ): boolean;
 
 export function filterVisibleWorkspaces<T>(
   items: readonly T[],
   getSlug: (item: T) => string,
-  opts: { isSystem: boolean; hiddenSlug: string },
+  opts: { isElevated: boolean; hiddenSlug: string },
 ): T[];

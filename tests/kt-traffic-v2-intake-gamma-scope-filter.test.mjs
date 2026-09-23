@@ -99,8 +99,8 @@ assert(!/searchParams\.get\(['"]workspaceId['"]\)/.test(s),
   '§e3 no `searchParams.get("workspaceId")` anywhere');
 
 console.log('\n▶ §f. clearAll SYSTEM branch untouched (§OVERRIDE-L)');
-assert(/session\?\.isSystem/.test(s),
-  '§f1 SYSTEM check `session?.isSystem` still present');
+assert(/session\?\.isElevated/.test(s),
+  '§f1 SYSTEM check `session?.isElevated` still present');
 assert(/prisma\.trafficBatch\.deleteMany\(\{\}\)/.test(s),
   '§f2 clearAll body `deleteMany({})` still present');
 assert(/error:\s*['"]system-only['"]/.test(s),

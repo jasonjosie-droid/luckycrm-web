@@ -4,7 +4,7 @@
 // KHÔNG là thành viên `system-root` nên không thấy — nhưng đó là MAY MẮN.
 //
 // 🟥 D464 (Block 2a · cross-tenant removal) ĐẢO vế cross-tenant của D45: trước
-// đây `system-root` HIỆN khi `isSystem=true` (Mastermind nhìn xuyên nhóm). NAY
+// đây `system-root` HIỆN khi `isElevated=true` (Mastermind nhìn xuyên nhóm). NAY
 // elevated KHÔNG còn nhìn xuyên — `system-root` ẨN cho MỌI session, và cookie
 // của elevated được VALIDATE theo membership (không spoof được sang tenant khác).
 //
@@ -51,7 +51,7 @@ console.log('\n▶ kt/K12 · ẨN system-root KHỎI FOUNDER guard');
 // ─── (a) HÀNH VI trên helper thuần .mjs ──────────────────────────────────────
 console.log('\n▪ (a) HÀNH VI · helper thuần .mjs · 4 kịch bản');
 
-// (a1) isSystem=false ⇒ danh sách KHÔNG chứa system-root.
+// (a1) isElevated=false ⇒ danh sách KHÔNG chứa system-root.
 {
   const memberships = [
     { workspace: { id: 1, slug: HIDDEN, name: 'System' }, role: 'FOUNDER', isDefault: false },
@@ -59,7 +59,7 @@ console.log('\n▪ (a) HÀNH VI · helper thuần .mjs · 4 kịch bản');
     { workspace: { id: 3, slug: 'group-b', name: 'Group B' }, role: 'LEADER', isDefault: false },
   ];
   const visible = filterVisibleWorkspaces(memberships, (m) => m.workspace.slug, {
-    isSystem: false, hiddenSlug: HIDDEN,
+    isElevated: false, hiddenSlug: HIDDEN,
   });
   const slugs = visible.map((m) => m.workspace.slug).sort();
   assert(
@@ -72,7 +72,7 @@ console.log('\n▪ (a) HÀNH VI · helper thuần .mjs · 4 kịch bản');
   );
 }
 
-// (a2) D464 (Block 2a): isSystem=true ⇒ system-root LỌC như mọi người — elevated
+// (a2) D464 (Block 2a): isElevated=true ⇒ system-root LỌC như mọi người — elevated
 // KHÔNG CÒN nhìn xuyên nhóm (cross-tenant sight removed).
 {
   const memberships = [
@@ -81,7 +81,7 @@ console.log('\n▪ (a) HÀNH VI · helper thuần .mjs · 4 kịch bản');
     { workspace: { id: 3, slug: 'group-b', name: 'Group B' }, role: 'LEADER', isDefault: false },
   ];
   const visible = filterVisibleWorkspaces(memberships, (m) => m.workspace.slug, {
-    isSystem: true, hiddenSlug: HIDDEN,
+    isElevated: true, hiddenSlug: HIDDEN,
   });
   const slugs = visible.map((m) => m.workspace.slug).sort();
   assert(
@@ -103,7 +103,7 @@ console.log('\n▪ (a) HÀNH VI · helper thuần .mjs · 4 kịch bản');
     { workspace: { id: 2, slug: 'ck-team', name: 'CK Team' }, role: 'FOUNDER', isDefault: true },
   ];
   const visible = filterVisibleWorkspaces(memberships, (m) => m.workspace.slug, {
-    isSystem: false, hiddenSlug: HIDDEN,
+    isElevated: false, hiddenSlug: HIDDEN,
   });
   const preferred = visible.find((m) => m.isDefault) || visible[0];
   assert(
@@ -119,7 +119,7 @@ console.log('\n▪ (a) HÀNH VI · helper thuần .mjs · 4 kịch bản');
     { workspace: { id: 1, slug: HIDDEN, name: 'System' }, role: 'FOUNDER', isDefault: false },
   ];
   const visible = filterVisibleWorkspaces(memberships, (m) => m.workspace.slug, {
-    isSystem: false, hiddenSlug: HIDDEN,
+    isElevated: false, hiddenSlug: HIDDEN,
   });
   assert(
     visible.length === 0,
@@ -134,16 +134,16 @@ console.log('\n▪ (a) HÀNH VI · helper thuần .mjs · 4 kịch bản');
 
 // (a5) isWorkspaceVisible atomic — bit cuối cùng của cơ chế.
 assert(
-  isWorkspaceVisible(HIDDEN, { isSystem: false, hiddenSlug: HIDDEN }) === false,
-  `(a5) isWorkspaceVisible('${HIDDEN}', !isSystem) === false`,
+  isWorkspaceVisible(HIDDEN, { isElevated: false, hiddenSlug: HIDDEN }) === false,
+  `(a5) isWorkspaceVisible('${HIDDEN}', !isElevated) === false`,
 );
 assert(
-  isWorkspaceVisible(HIDDEN, { isSystem: true, hiddenSlug: HIDDEN }) === false,
-  `(a5) D464: isWorkspaceVisible('${HIDDEN}', isSystem) === false — elevated KHÔNG còn nhìn xuyên`,
+  isWorkspaceVisible(HIDDEN, { isElevated: true, hiddenSlug: HIDDEN }) === false,
+  `(a5) D464: isWorkspaceVisible('${HIDDEN}', isElevated) === false — elevated KHÔNG còn nhìn xuyên`,
 );
 assert(
-  isWorkspaceVisible('ck-team', { isSystem: false, hiddenSlug: HIDDEN }) === true,
-  `(a5) isWorkspaceVisible('ck-team', !isSystem) === true (không ảnh hưởng workspace khác)`,
+  isWorkspaceVisible('ck-team', { isElevated: false, hiddenSlug: HIDDEN }) === true,
+  `(a5) isWorkspaceVisible('ck-team', !isElevated) === true (không ảnh hưởng workspace khác)`,
 );
 
 // ─── (a6) D464 · AFFIRMATIVE — elevated cookie VALIDATE theo membership ──────
@@ -157,7 +157,7 @@ console.log('\n▪ (a6) D464 · pickEffectiveWorkspace: elevated cookie validate
     { workspace: { id: 3, slug: 'group-b' }, role: 'LEADER', isDefault: false },
   ];
   // Cookie trỏ ws 99 — user KHÔNG là member.
-  const spoof = pickEffectiveWorkspace({ isSystem: true, cookieWsId: 99, memberships, hiddenSlug: HIDDEN });
+  const spoof = pickEffectiveWorkspace({ isElevated: true, cookieWsId: 99, memberships, hiddenSlug: HIDDEN });
   assert(
     spoof.wsId === 2,
     `(a6) elevated + cookie ws-99 (không member) ⇒ rơi về default membership ws-2, KHÔNG phải 99 (thấy ${spoof.wsId})`,
@@ -167,13 +167,13 @@ console.log('\n▪ (a6) D464 · pickEffectiveWorkspace: elevated cookie validate
     `(a6) elevated giữ wsRole 'SYSTEM' (role-tier = Block 2b · thấy ${spoof.wsRole})`,
   );
   // Cookie trỏ ws 3 — user LÀ member ⇒ dùng đúng ws đó.
-  const match = pickEffectiveWorkspace({ isSystem: true, cookieWsId: 3, memberships, hiddenSlug: HIDDEN });
+  const match = pickEffectiveWorkspace({ isElevated: true, cookieWsId: 3, memberships, hiddenSlug: HIDDEN });
   assert(
     match.wsId === 3 && match.wsRole === 'SYSTEM',
     `(a6) elevated + cookie ws-3 (là member) ⇒ scope đúng ws-3 (thấy ${match.wsId})`,
   );
   // Không có membership ⇒ wsId null (block), KHÔNG trả cookie thô.
-  const none = pickEffectiveWorkspace({ isSystem: true, cookieWsId: 99, memberships: [], hiddenSlug: HIDDEN });
+  const none = pickEffectiveWorkspace({ isElevated: true, cookieWsId: 99, memberships: [], hiddenSlug: HIDDEN });
   assert(
     none.wsId === null,
     `(a6) elevated + 0 membership ⇒ wsId null (block-all), KHÔNG trả cookie thô 99 (thấy ${none.wsId})`,

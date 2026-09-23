@@ -45,7 +45,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
 
       <LogTable rows={logs} />
 
-      {session.isSystem ? <MastermindSection sp={sp} /> : null}
+      {session.isElevated ? <MastermindSection sp={sp} /> : null}
     </div>
   );
 }
@@ -103,7 +103,7 @@ function LogTable({ rows }: { rows: LogRow[] }) {
 }
 
 // KT K1c · D61+D75: nhánh Mastermind-only. Server component ĐỘC LẬP — chỉ được
-// render qua điều kiện `session.isSystem ? <MastermindSection … /> : null` ở trên
+// render qua điều kiện `session.isElevated ? <MastermindSection … /> : null` ở trên
 // ⇒ findMany dưới đây KHÔNG chạy khi Founder mở trang. Không render rồi ẩn CSS,
 // không trả về client rồi lọc. Đây là bảo đảm cấu trúc, không phụ thuộc kỷ luật.
 async function MastermindSection({ sp }: { sp: FilterParams }) {

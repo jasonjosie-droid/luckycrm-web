@@ -111,13 +111,13 @@ console.log('\n▪ (c) WIRE V3 · signature + section-Tools gate + per-item gate
 
 // (c-i) visibleSectionsForRole signature có param grantedToolPermKeys
 assert(
-  /visibleSectionsForRole\s*\(\s*role:\s*string,\s*isSystem[^)]*grantedHrefs:\s*string\[\][^)]*grantedToolPermKeys:\s*string\[\]/s.test(navCode),
+  /visibleSectionsForRole\s*\(\s*role:\s*string,\s*isElevated[^)]*grantedHrefs:\s*string\[\][^)]*grantedToolPermKeys:\s*string\[\]/s.test(navCode),
   '(c-i) visibleSectionsForRole SIGNATURE có `grantedToolPermKeys: string[]` (D067 wire tick per-user)',
 );
 
 // (c-ii) filter section Tools bằng tools_menu (§5-D MASTER phán a)
 assert(
-  /s\.key\s*!==\s*'tools'\s*\|\|\s*isSystem\s*\|\|\s*toolPermKeys\.has\('tools_menu'\)/.test(navCode),
+  /s\.key\s*!==\s*'tools'\s*\|\|\s*isElevated\s*\|\|\s*toolPermKeys\.has\('tools_menu'\)/.test(navCode),
   '(c-ii) Section Tools ẨN cho non-SYSTEM khi vắng tools_menu permKey',
 );
 
@@ -206,7 +206,7 @@ function parseSections(code) {
       const href = m[1];
       items.push({
         href,
-        systemOnly: /systemOnly:\s*true/.test(raw),
+        elevatedOnly: /elevatedOnly:\s*true/.test(raw),
         founderOnly: /founderOnly:\s*true/.test(raw),
         leaderOnly: /leaderOnly:\s*true/.test(raw),
       });
@@ -241,23 +241,23 @@ const HREF_TO_PERM = {
   '/settings/discovery-schedule': 'settings.discovery-schedule',
 };
 
-function visible(role, isSystem, grantedHrefs = [], grantedToolPermKeys = []) {
-  const isLeaderOrAbove = isSystem || hasAt(role, 'LEADER');
-  const isFounderOrAbove = isSystem || hasAt(role, 'FOUNDER');
+function visible(role, isElevated, grantedHrefs = [], grantedToolPermKeys = []) {
+  const isLeaderOrAbove = isElevated || hasAt(role, 'LEADER');
+  const isFounderOrAbove = isElevated || hasAt(role, 'FOUNDER');
   const isAdmin = isLeaderOrAbove;
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);
   const toolKeys = new Set(grantedToolPermKeys);
   return parsed
     .filter((s) => !s.adminOnly || isAdmin)
-    .filter((s) => s.key !== 'tools' || isSystem || toolKeys.has('tools_menu'))
+    .filter((s) => s.key !== 'tools' || isElevated || toolKeys.has('tools_menu'))
     .map((s) => ({
       key: s.key,
       items: s.items.filter((it) => {
-        if (it.systemOnly && !isSystem) return false;
+        if (it.elevatedOnly && !isElevated) return false;
         if (it.founderOnly && !isFounderOrAbove) return false;
         if (it.leaderOnly && !isLeaderOrAbove) return false;
-        if (gated.has(it.href) && !isSystem) {
+        if (gated.has(it.href) && !isElevated) {
           if (!granted.has(it.href)) return false;
           const permKey = HREF_TO_PERM[it.href];
           if (!permKey || !toolKeys.has(permKey)) return false;
@@ -268,8 +268,8 @@ function visible(role, isSystem, grantedHrefs = [], grantedToolPermKeys = []) {
     .filter((s) => s.items.length > 0);
 }
 
-function total(role, isSystem, gh, gtk) {
-  return visible(role, isSystem, gh, gtk).reduce((s, x) => s + x.items.length, 0);
+function total(role, isElevated, gh, gtk) {
+  return visible(role, isElevated, gh, gtk).reduce((s, x) => s + x.items.length, 0);
 }
 
 const TOOL_KEYS_FULL = ['tools_menu', ...GATED_HREFS.map((h) => HREF_TO_PERM[h])];

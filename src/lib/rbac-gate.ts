@@ -5,7 +5,7 @@
 //
 // Trả về ĐỦ cho cả 2 nhu cầu của trang: gate (`allowed`) + role thật (`wsRole`)
 // cho nhánh 403 hiển thị. Đóng RULE-3 [[feedback_second_copy_always_drifts]]:
-// biểu thức `session.isSystem || (!!wsRole && hasAtLeast(wsRole, min))` từng bị
+// biểu thức `session.isElevated || (!!wsRole && hasAtLeast(wsRole, min))` từng bị
 // khai inline ở `employees/leaderboard/page.tsx` (N3) — nếu K1 chép sang 2 trang
 // mới (`/expenses` + `/treasury/fund`) thì thành 3 bản, bản thứ hai bao giờ
 // cũng drift. Cook 2 trang mới + refactor leaderboard cùng import chỗ này.
@@ -26,7 +26,7 @@ export async function evaluateWsRole(
   min: Role,
 ): Promise<{ allowed: boolean; wsRole: string | null }> {
   const { wsRole } = await getEffectiveRole(session);
-  const allowed = session.isSystem || (!!wsRole && hasAtLeast(wsRole, min));
+  const allowed = session.isElevated || (!!wsRole && hasAtLeast(wsRole, min));
   return { allowed, wsRole };
 }
 
@@ -146,7 +146,7 @@ export async function canWriteCustody(session: Session): Promise<boolean> {
 //
 // Activity Log read = 2-lớp gate (Lối B): FOUNDER+ pass · LEADER pass NẾU
 // hasPermission(activity_log) · STAFF từ chối. K6-α M5 guard cưỡng chế: 0
-// inline `isSystem || hasAtLeast(...LEADER)` — mọi caller đọc /management,
+// inline `isElevated || hasAtLeast(...LEADER)` — mọi caller đọc /management,
 // /api/management/activity, /api/management/digest, SSE stream activity filter
 // gọi các helper dưới đây (RULE-3 nhà chung · feedback_second_copy_always_drifts).
 //

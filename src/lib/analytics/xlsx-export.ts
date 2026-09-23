@@ -43,8 +43,8 @@ export function maskRowForRole<R extends Record<string, unknown>>(row: R, roleCl
 }
 
 /** Coerce DB role string → export mask class. Unknowns fall back to STAFF (most restrictive). */
-export function roleClassFromDb(role: string, isSystem: boolean): ExportRoleClass {
-  if (isSystem || role === 'SYSTEM') return 'SYSTEM';
+export function roleClassFromDb(role: string, isElevated: boolean): ExportRoleClass {
+  if (isElevated || role === 'SYSTEM') return 'SYSTEM';
   if (role === 'FOUNDER') return 'FOUNDER';
   if (role === 'LEADER') return 'LEADER';
   return 'STAFF';

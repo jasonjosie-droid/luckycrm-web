@@ -91,7 +91,7 @@ export async function POST(req: Request) {
         assignmentsCreated++;
       }
       // Auto-assign creator (skip cho SYSTEM). Ensure creator luôn thấy row họ import.
-      if (!session.isSystem) {
+      if (!session.isElevated) {
         const creatorRole = await creatorAssignedRole(session);
         const dupSelf = await prisma.mailResourceAssignment.findFirst({
           where: { mailResourceId: resourceId, userId: session.sub, assignedRole: creatorRole },

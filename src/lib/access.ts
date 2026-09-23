@@ -9,7 +9,7 @@ import { getActiveEmployeeId } from './employee-context';
 import { hasPermission } from './permissions/server';
 
 // P2 (2026-08-02): Adds workspace-scoped isolation on top of role-based filtering.
-// Everyone — including an elevated (isSystem) session — is scoped to their active
+// Everyone — including an elevated (isElevated) session — is scoped to their active
 // workspace (from cookie, verified via membership).
 // D464 (Block 2a · cross-tenant removal): removed the SYSTEM data-lens bypass
 // ('all' → no ws filter; 'mine'/'pool' → system-root). Elevated no longer sees
@@ -18,7 +18,7 @@ import { hasPermission } from './permissions/server';
 // lens ('all'/'mine'/'pool') itself is Block 2b.
 async function workspaceScopeFilter(session: Session): Promise<Prisma.GoogleAdsAccountWhereInput> {
   // HF-WS-SOURCE (D110b): nguồn wsId = `resolveEffectiveWorkspaceId(session)`
-  // (đã validate cookie theo membership · D464 áp cho cả isSystem). Sentinel
+  // (đã validate cookie theo membership · D464 áp cho cả isElevated). Sentinel
   // `-1` và bước tra membership GIỮ NGUYÊN.
   const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   if (!activeWs) return { id: { equals: -1 } }; // no active ws = block all
@@ -45,7 +45,7 @@ async function workspaceScopeFilter(session: Session): Promise<Prisma.GoogleAdsA
 //   canViewTeam=true ⇒ whole workspace (D206 · áp cho LEADER và STAFF thống
 //                       nhất — XOÁ nhánh LEADER auto-pass trước D206)
 //   canViewTeam=false ⇒ own-CID (ownerUserId=self OR assignedEmployee=self)
-// D464 (Block 2a): XOÁ nhánh `if (session.isSystem) return {}` — elevated bị
+// D464 (Block 2a): XOÁ nhánh `if (session.isElevated) return {}` — elevated bị
 // role-gate như mọi người (FOUNDER member vẫn whole-ws qua canViewTeam), AND
 // với own-ws filter ⇒ không bao giờ nới sight, chỉ siết cạnh non-FOUNDER.
 // Không còn nhánh `if (wsRole && hasAtLeast(wsRole,'LEADER')) return {}` —

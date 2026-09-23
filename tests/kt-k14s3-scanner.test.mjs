@@ -923,7 +923,7 @@ function runMutS3(patchFn, label) {
     `[MUT㉑] tăng none weight phải làm totalLoad.gate tăng. base=${a0.totalLoad.gate} mut=${mut.atlas.totalLoad.gate}`);
   // Delta = (number of `none` gates) × (10-3). K14z-α (19/08 · V1 bump HELPER_LOCKS
   // +5): số none gates dịch 56 → 31 do 25 cửa được promote sang `helper` (nhóm
-  // checkSystemApi + requireApiKey + checkFeatureApi + checkCrawlApiRole +
+  // checkElevatedApi + requireApiKey + checkFeatureApi + checkCrawlApiRole +
   // checkCronToken). Đo tại chỗ thay vì đóng băng hằng — luật 8g (số PHƯƠNG TIỆN
   // dịch được ⇒ đo trực tiếp, không hard-code).
   const noneGatesBase = a0.gates.filter((g) => g.gateStyle === 'none').length;

@@ -1,5 +1,5 @@
 export type CanOpenInput = {
-  isSystem: boolean;
+  isElevated: boolean;
   hasFounderMembership: boolean;
   unopenedNewWsInviteId: number | null;
   inviteCode?: string | null;

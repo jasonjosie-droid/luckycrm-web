@@ -75,7 +75,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
     }
   } else if (session) {
-    if (!session.isSystem) {
+    if (!session.isElevated) {
       const activeWs = (await resolveEffectiveWorkspaceId(session)).wsId;
       if (!activeWs || row.workspaceId !== activeWs) {
         return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });

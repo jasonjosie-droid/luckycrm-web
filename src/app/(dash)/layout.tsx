@@ -10,12 +10,12 @@ import { PERMISSIONS_TOOLS } from '@/lib/permissions/registry';
 export default async function DashLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
   const workspace = await resolveActiveWorkspace(session);
-  if (!workspace && !session.isSystem) {
+  if (!workspace && !session.isElevated) {
     const memberships = await listMemberships(session.sub);
     if (memberships.length === 0) redirect('/limbo');
   }
   const [grantedHrefs, grantedPerms, viewMode] = await Promise.all([
-    listGrantedHrefs(workspace?.id ?? null, !!session.isSystem),
+    listGrantedHrefs(workspace?.id ?? null, !!session.isElevated),
     getGrantedPermissions(session),
     getViewMode(session),
   ]);
@@ -28,7 +28,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
   const grantedToolPermKeys = grantedPerms.filter((k) => toolPermKeySet.has(k));
   return (
     <DashChrome
-      session={{ name: session.name, role: workspace?.role ?? (session.isSystem ? 'SYSTEM' : session.role), isSystem: session.isSystem }}
+      session={{ name: session.name, role: workspace?.role ?? (session.isElevated ? 'SYSTEM' : session.role), isElevated: session.isElevated }}
       workspace={workspace ? { id: workspace.id, name: workspace.name } : null}
       grantedHrefs={grantedHrefs}
       grantedToolPermKeys={grantedToolPermKeys}

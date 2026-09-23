@@ -34,7 +34,7 @@ export async function fetchScannerOffers(input: {
   const { session, wsId } = input;
 
   let membership: { role: string } | null = null;
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     membership = await prisma.membership.findFirst({
       where: { userId: session.sub, workspaceId: wsId },
       select: { role: true },
@@ -42,7 +42,7 @@ export async function fetchScannerOffers(input: {
     if (!membership) return { ok: false, reason: 'no-membership' };
   }
 
-  const isPrivileged = session.isSystem || (membership != null && hasAtLeast(membership.role, 'LEADER'));
+  const isPrivileged = session.isElevated || (membership != null && hasAtLeast(membership.role, 'LEADER'));
 
   if (!isPrivileged && membership?.role !== 'STAFF') {
     return { ok: false, reason: 'forbidden' };

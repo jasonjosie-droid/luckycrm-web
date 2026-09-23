@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
 
   // L-2 gate · bulk export of revenue/profit data → blanket LEADER+ (vá tạm · L-3 refines).
   // Non-LEADER → opaque 404 (P-D). Matches page-level gate.
-  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isElevated||hasAtLeast pattern (RULE-3).
   // wsRole vẫn cần cho roleClassFromDb (mask columns), evaluateWsRole trả nó luôn.
   const { allowed: isLeaderOrAbove, wsRole } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
   const filters = body.filters ?? {};
   for (const [k, v] of Object.entries(filters)) if (typeof v === 'string') sp.set(k, v);
 
-  const roleClass = roleClassFromDb(wsRole ?? '', !!session.isSystem);
+  const roleClass = roleClassFromDb(wsRole ?? '', !!session.isElevated);
 
   let rows: Record<string, unknown>[] = [];
   try {

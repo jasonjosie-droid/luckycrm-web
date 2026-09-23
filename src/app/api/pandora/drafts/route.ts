@@ -1,10 +1,10 @@
 // PANDORA · GET/PUT/DELETE /api/pandora/drafts
-// Gate: checkSystemApi → opaque 404 for anyone not SYSTEM (records probe).
+// Gate: checkElevatedApi → opaque 404 for anyone not SYSTEM (records probe).
 // GET returns ALL drafts so a follow-up Claude session can commit them in bulk to
 // lucky-crm/docs/pandora/<nodeId>.md (see DATA_CONTRACT §2, Rule 13).
 
 import { NextResponse } from 'next/server';
-import { checkSystemApi } from '@/lib/auth';
+import { checkElevatedApi } from '@/lib/auth';
 import {
   listAllDrafts,
   upsertDraft,
@@ -19,7 +19,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const gate = await checkSystemApi('/api/pandora/drafts');
+  const gate = await checkElevatedApi('/api/pandora/drafts');
   if (gate instanceof Response) return gate;
 
   const drafts = await listAllDrafts();
@@ -29,7 +29,7 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
-  const gate = await checkSystemApi('/api/pandora/drafts');
+  const gate = await checkElevatedApi('/api/pandora/drafts');
   if (gate instanceof Response) return gate;
   const session = gate;
 
@@ -63,7 +63,7 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const gate = await checkSystemApi('/api/pandora/drafts');
+  const gate = await checkElevatedApi('/api/pandora/drafts');
   if (gate instanceof Response) return gate;
 
   const url = new URL(req.url);

@@ -25,7 +25,7 @@
 //   (f-5) [FIX B2 · 14/08] TABS entry leaderboard có `leaderOnly: true` +
 //        TabBar nhận prop `canSeeLeaderboard` + TabBar filter theo prop +
 //        layout.tsx async + truyền prop từ session gate cùng biểu thức
-//        (session.isSystem || hasAtLeast(wsRole, LEADER)). Ẩn tab là UX,
+//        (session.isElevated || hasAtLeast(wsRole, LEADER)). Ẩn tab là UX,
 //        server gate + 403 (f-1..f-4) vẫn giữ.
 //
 // Nghiệm thu ĐỎ→XANH bằng 5 cặp đột biến 2 chiều:
@@ -230,7 +230,7 @@ assert(
 );
 assert(
   /\bevaluateWsRole\s*\(\s*session\s*,/.test(pageSrc),
-  `(f-2) page gọi evaluateWsRole(session, …) — helper chứa session.isSystem + hasAtLeast`,
+  `(f-2) page gọi evaluateWsRole(session, …) — helper chứa session.isElevated + hasAtLeast`,
 );
 // NEGATIVE: file KHÔNG chứa `showMoney` (dù đọc hay gate).
 assert(
@@ -279,10 +279,10 @@ assert(
   /import\s*\{[^}]*(?:requireSession|getEffectiveRole|hasAtLeast)[^}]*\}\s*from\s*['"]@\/lib\/auth['"]/.test(layoutSrc),
   `(f-5-5) layout.tsx IMPORT requireSession + getEffectiveRole + hasAtLeast từ @/lib/auth`,
 );
-// Biểu thức HỆT page.tsx:31-33 — session.isSystem || hasAtLeast(wsRole, LEADER)
+// Biểu thức HỆT page.tsx:31-33 — session.isElevated || hasAtLeast(wsRole, LEADER)
 assert(
-  /session\.isSystem\s*\|\|\s*\(!!\s*wsRole\s*&&\s*hasAtLeast\s*\(\s*wsRole\s*,\s*(LEADER_MIN|['"]LEADER['"])\s*\)\s*\)/.test(layoutSrc),
-  `(f-5-6) layout.tsx tính canSeeLeaderboard = session.isSystem || (!!wsRole && hasAtLeast(wsRole, LEADER_MIN|'LEADER'))`,
+  /session\.isElevated\s*\|\|\s*\(!!\s*wsRole\s*&&\s*hasAtLeast\s*\(\s*wsRole\s*,\s*(LEADER_MIN|['"]LEADER['"])\s*\)\s*\)/.test(layoutSrc),
+  `(f-5-6) layout.tsx tính canSeeLeaderboard = session.isElevated || (!!wsRole && hasAtLeast(wsRole, LEADER_MIN|'LEADER'))`,
 );
 // Layout truyền prop xuống TabBar
 assert(

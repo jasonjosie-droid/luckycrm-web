@@ -9,7 +9,7 @@
 //   M2 · PERMISSIONS_TOOLS 7 khớp GATED_FEATURES 6 + tools_menu.
 //   M3 · 4 helper require* (Treasury/Custody) trả Session|Response · evaluateWsRole GIỮ predicate.
 //   M4 · Đột biến giả (E13/E23 SÀN): mutate registry Metrics count → guard M1a bắt được.
-//   M5 · V5 baseline: 0 runtime hit isSystem||hasAtLeast(LEADER) inline (comment allowed).
+//   M5 · V5 baseline: 0 runtime hit isElevated||hasAtLeast(LEADER) inline (comment allowed).
 //   M6 · assertRowOwnership signature accept `T | null | undefined`.
 //   M7 · HELPER_LOCKS +3 entry (requireTreasuryWrite/Read + requireCustodyWrite) với ≥1 lock.
 //   M8 · FIX-1 (D169) — 3 building block can* + KHOÁ LIÊN KẾT (không literal):
@@ -147,7 +147,7 @@ function extractArrayLiteral(src, constName) {
   assert(mutatedPred.length === 1, `M4b · đột biến predicate 1 helper ⇒ 1 hit shape predicate (guard M3c bắt được)`);
 }
 
-// ── M5 · V5 baseline: 0 runtime hit isSystem||hasAtLeast(LEADER) inline ─
+// ── M5 · V5 baseline: 0 runtime hit isElevated||hasAtLeast(LEADER) inline ─
 {
   const APP_DIRS = [join(ROOT, 'src/app/(dash)'), join(ROOT, 'src/app/api')];
   const files = [];
@@ -164,14 +164,14 @@ function extractArrayLiteral(src, constName) {
   function stripComments(s) {
     return s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, (m, p) => p + ' ');
   }
-  const runtimePat = /isSystem[^\n]*hasAtLeast[^\n]*LEADER|!isSystem[^\n]*!hasAtLeast/;
+  const runtimePat = /isElevated[^\n]*hasAtLeast[^\n]*LEADER|!isElevated[^\n]*!hasAtLeast/;
   const hits = [];
   for (const f of files) {
     const stripped = stripComments(readFileSync(f, 'utf8'));
     if (runtimePat.test(stripped)) hits.push(f.replace(ROOT + '/', '').replace(ROOT + '\\', ''));
   }
   assert(hits.length === 0,
-    `M5 · runtime hit inline "isSystem||hasAtLeast(LEADER)" = ${hits.length} (baseline 11 → 0 · V5 hoàn tất). Còn: ${hits.join(', ') || '(none)'}`);
+    `M5 · runtime hit inline "isElevated||hasAtLeast(LEADER)" = ${hits.length} (baseline 11 → 0 · V5 hoàn tất). Còn: ${hits.join(', ') || '(none)'}`);
 }
 
 // ── M6 · assertRowOwnership signature accept null | undefined ──────────

@@ -8,7 +8,7 @@ import { emailConfigured, sendEmail, buildInviteEmail } from '@/lib/email';
 
 export const runtime = 'nodejs';
 
-// D464 (Block 2a): removed the isSystem cross-ws bypass — an elevated session
+// D464 (Block 2a): removed the isElevated cross-ws bypass — an elevated session
 // invites into a workspace only where it holds a real LEADER+ membership.
 // (Role-tier SYSTEM:9 semantics stay in the shared helpers — Block 2b.)
 async function resolveInviterRole(userId: number, workspaceId: number): Promise<{ ok: true; role: string } | { ok: false }> {

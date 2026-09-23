@@ -24,7 +24,7 @@ export async function logViewModeSwitch(
     action: ACTION_VIEWMODE_SWITCH,
     target: 'view-mode',
     targetId: to,
-    meta: { from, to, isSystem: !!session.isSystem },
+    meta: { from, to, isElevated: !!session.isElevated },
     ip: ip ?? null,
   });
 }

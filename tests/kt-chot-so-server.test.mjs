@@ -374,8 +374,8 @@ truthy(
 // (D-no-session-claim) canClearCloseBookLock KHÔNG nhận role/wsId từ tham số dạng "raw" —
 // Args field khai đủ tên (userId/workspaceId là DANH TÍNH RESOLVE, khớp phiên).
 falsy(
-  /isSystem\s*[:?]/.test(canClrCode),
-  '(D-no-session-claim) can-clear KHÔNG đọc isSystem từ tham số (ARCH §2.3 luật âm)',
+  /isElevated\s*[:?]/.test(canClrCode),
+  '(D-no-session-claim) can-clear KHÔNG đọc isElevated từ tham số (ARCH §2.3 luật âm)',
 );
 
 // (D-owned-derived) return CUỐI của canClearCloseBookLock phải DERIVE từ `owned`

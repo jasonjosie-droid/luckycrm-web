@@ -15,15 +15,15 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const body = await req.json().catch(() => ({}));
   const target = await prisma.user.findUnique({ where: { id: userId } });
   if (!target) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  // audit-wave-1 F-09: SYSTEM identity user (isSystem=true) chỉ SYSTEM caller
+  // audit-wave-1 F-09: SYSTEM identity user (isElevated=true) chỉ SYSTEM caller
   // được sửa. Bảo vệ Mastermind khỏi FOUNDER takeover qua PATCH passwordHash.
-  if (target.isSystem && !session.isSystem) {
+  if (target.isSystem && !session.isElevated) {
     return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   }
   if (target.role === 'FOUNDER' && !await hasWsRole(session, 'FOUNDER')) return NextResponse.json({ ok: false, error: 'cannot-modify-founder' }, { status: 403 });
   // F-09: cross-workspace FOUNDER không được sửa user ngoài membership set của mình.
   // SYSTEM bypass. Verify target có Membership ở active workspace.
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
     const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
     const shared = activeWs ? await prisma.membership.findUnique({
@@ -76,13 +76,13 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const target = await prisma.user.findUnique({ where: { id: userId } });
   if (!target) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   // audit-wave-1 F-09: SYSTEM user không thể disable trừ khi caller SYSTEM.
-  if (target.isSystem && !session.isSystem) {
+  if (target.isSystem && !session.isElevated) {
     return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   }
   if (target.role === 'FOUNDER') return NextResponse.json({ ok: false, error: 'cannot-delete-founder' }, { status: 403 });
   if (target.id === session.sub) return NextResponse.json({ ok: false, error: 'cannot-delete-self' }, { status: 400 });
   // F-09: cross-workspace guard.
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
     const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
     const shared = activeWs ? await prisma.membership.findUnique({

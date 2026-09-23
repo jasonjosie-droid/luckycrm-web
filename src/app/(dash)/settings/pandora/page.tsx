@@ -1,4 +1,4 @@
-import { requireSystem } from '@/lib/auth';
+import { requireElevated } from '@/lib/auth';
 import { readAtlasWithDrafts } from '@/lib/pandora/atlas-runtime';
 import { listAllDrafts, draftsToPreview } from '@/lib/pandora/drafts';
 import PandoraClient from './PandoraClient';
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function PandoraPage() {
   // R3-D2 (P1): SYSTEM-only. Non-SYSTEM → notFound() (opaque 404).
-  await requireSystem('/settings/pandora');
+  await requireElevated('/settings/pandora');
 
   const atlas = await readAtlasWithDrafts();
   // P2: fetch drafts server-side so first paint already shows the badges/live body.

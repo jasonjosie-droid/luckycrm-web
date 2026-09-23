@@ -24,7 +24,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const row = await prisma.custodyBalanceSnapshot.findUnique({ where: { id }, select: { workspaceId: true } });
   if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
 
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const workspaceId = await writeWorkspaceId(session);
     if (workspaceId == null || row.workspaceId !== workspaceId) {
       return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });

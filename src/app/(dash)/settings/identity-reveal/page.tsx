@@ -9,5 +9,5 @@ export default async function IdentityRevealPage() {
   const session = await requireSession();
   const user = await prisma.user.findUnique({ where: { id: session.sub }, select: { isSystem: true } });
   if (!user?.isSystem) notFound(); // opaque — non-holders get a plain 404
-  return <IdentityRevealClient elevated={!!session.isSystem} elevExp={session._elevExp ?? null} />;
+  return <IdentityRevealClient elevated={!!session.isElevated} elevExp={session._elevExp ?? null} />;
 }

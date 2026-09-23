@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 async function guard() {
   const s = await getSession();
   if (!s) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  if (!s.isSystem && !await hasWsRole(s, 'FOUNDER')) {
+  if (!s.isElevated && !await hasWsRole(s, 'FOUNDER')) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   return { sub: s.sub };

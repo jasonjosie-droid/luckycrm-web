@@ -104,8 +104,8 @@ const routeSrc = readFileSync(
 );
 const routeStripped = stripComments(routeSrc);
 
-assert(/session\?\.isSystem/.test(routeStripped),
-  '§d1 SYSTEM gate `session?.isSystem` still present in route.ts');
+assert(/session\?\.isElevated/.test(routeStripped),
+  '§d1 SYSTEM gate `session?.isElevated` still present in route.ts');
 assert(/prisma\.trafficBatch\.deleteMany\(\{\}\)/.test(routeStripped),
   '§d2 `prisma.trafficBatch.deleteMany({})` still present (clearAll body)');
 assert(/system-only/.test(routeStripped),

@@ -14,7 +14,7 @@
 //   (d) visibleSectionsForRole gát CẢ 2 LỚP cho gated (branch granted + branch role)
 //       · ÂM: không dùng showMoney (chống mượn vai — [[feedback_role_borrowing_antipattern]])
 //   (e) ÂM · chống hồi quy D27: section System vẫn adminOnly · isAdmin vẫn LEADER-
-//       trở-lên (nếu siết nhầm sang isSystem thì ĐỎ)
+//       trở-lên (nếu siết nhầm sang isElevated thì ĐỎ)
 //
 // stripComments TRƯỚC khi regex — header nav-data.ts KT K1b nhắc chữ
 // `founderOnly`/`isFounderOrAbove`/`showMoney` trong đoạn giải thích; nếu không
@@ -143,16 +143,16 @@ console.log('\n▪ (d) visibleSectionsForRole gát 2 LỚP cho gated · ÂM khô
 // (workspace grant D073) + (per-user tick permKey D067·D044·D183). Bậc FOUNDER
 // KHÔNG còn là floor cho gated — LEADER/STAFF có tick per-user THẤY được. Cấu
 // trúc code chuyển từ 2 điều kiện phẳng (grant + role) sang khối lồng:
-//   if (gated.has(it.href) && !isSystem) {
+//   if (gated.has(it.href) && !isElevated) {
 //     if (!granted.has(it.href)) return false;  // Layer 1 · workspace grant
 //     const permKey = hrefToToolPermKey(it.href);
 //     if (!permKey || !toolPermKeys.has(permKey)) return false;  // Layer 2 tick
 //   }
 // (d1) Lớp workspace (nhóm THẮNG · D73)
-const grantedGuardRe = /if\s*\(\s*gated\.has\s*\(\s*it\.href\s*\)\s*&&\s*!\s*isSystem\s*\)\s*\{[\s\S]{0,200}?if\s*\(\s*!\s*granted\.has\s*\(\s*it\.href\s*\)\s*\)\s*return\s+false\s*;/;
+const grantedGuardRe = /if\s*\(\s*gated\.has\s*\(\s*it\.href\s*\)\s*&&\s*!\s*isElevated\s*\)\s*\{[\s\S]{0,200}?if\s*\(\s*!\s*granted\.has\s*\(\s*it\.href\s*\)\s*\)\s*return\s+false\s*;/;
 assert(
   grantedGuardRe.test(navCode),
-  '(d1) LỚP 1 (workspace grant D073): trong khối `if (gated.has && !isSystem)` có `if (!granted.has) return false;`',
+  '(d1) LỚP 1 (workspace grant D073): trong khối `if (gated.has && !isElevated)` có `if (!granted.has) return false;`',
 );
 
 // (d2) Lớp tick per-user (K1a-NAV6 V3 · D067 vế "LEADER/STAFF cần tick"):
@@ -163,7 +163,7 @@ assert(
   '(d2) LỚP 2 (tick per-user D067·D044·D183): dùng hrefToToolPermKey + toolPermKeys.has(permKey)',
 );
 // (d2b) ÂM: KHÔNG còn floor `!isFounderOrAbove` cho gated (K1a-NAV6 V3 đảo)
-const oldRoleFloorRe = /if\s*\(\s*gated\.has\s*\(\s*it\.href\s*\)\s*&&\s*!\s*isSystem\s*&&\s*!\s*isFounderOrAbove\s*\)\s*return\s+false\s*;/;
+const oldRoleFloorRe = /if\s*\(\s*gated\.has\s*\(\s*it\.href\s*\)\s*&&\s*!\s*isElevated\s*&&\s*!\s*isFounderOrAbove\s*\)\s*return\s+false\s*;/;
 assert(
   !oldRoleFloorRe.test(navCode),
   '(d2b) ÂM · KHÔNG còn floor `!isFounderOrAbove` cho gated (K1a-NAV6 V3 đảo · thay bằng tick per-user)',
@@ -185,19 +185,19 @@ assert(
   '(e1) section key=\'admin\' (K1a-NAV6 rename từ \'system\' · D302) có adminOnly: true (D27 giữ)',
 );
 
-// (e2) isAdmin vẫn = isLeaderOrAbove (KHÔNG siết nhầm sang isSystem hay
+// (e2) isAdmin vẫn = isLeaderOrAbove (KHÔNG siết nhầm sang isElevated hay
 // isFounderOrAbove — LEADER phải giữ được quyền vào section System)
 const isAdminAssignRe = /\bisAdmin\s*=\s*isLeaderOrAbove\b/;
 assert(
   isAdminAssignRe.test(navCode),
-  '(e2) isAdmin vẫn = isLeaderOrAbove (nếu siết sang isSystem/isFounderOrAbove thì D27 vỡ)',
+  '(e2) isAdmin vẫn = isLeaderOrAbove (nếu siết sang isElevated/isFounderOrAbove thì D27 vỡ)',
 );
 
-// (e3) systemOnly count = 6 sau K1c (T6: /audit-log rời sang founderOnly · D78)
-const systemOnlyCount = [...navCode.matchAll(/\bsystemOnly:\s*true\b/g)].length;
+// (e3) elevatedOnly count = 6 sau K1c (T6: /audit-log rời sang founderOnly · D78)
+const elevatedOnlyCount = [...navCode.matchAll(/\belevatedOnly:\s*true\b/g)].length;
 assert(
-  systemOnlyCount === 6,
-  `(e3) systemOnly = 6 sau K1c (từ 7 baseline K1b · D78 rời /audit-log · thấy ${systemOnlyCount})`,
+  elevatedOnlyCount === 6,
+  `(e3) elevatedOnly = 6 sau K1c (từ 7 baseline K1b · D78 rời /audit-log · thấy ${elevatedOnlyCount})`,
 );
 
 console.log('');

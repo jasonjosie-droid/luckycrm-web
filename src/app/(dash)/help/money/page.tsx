@@ -6,7 +6,7 @@
 //    ở prod build (tsc KHÔNG bắt được — tiền lệ cb7c381 Analytics Hub Phase B FD7).
 //    Lý do gốc đã ghi ở src/components/ExplainButton.tsx:7-12.
 // [HARD] KHÔNG state, KHÔNG form, KHÔNG số liệu prod — đây là trang tài liệu,
-//    mọi role đọc được (nav item không gated, không systemOnly).
+//    mọi role đọc được (nav item không gated, không elevatedOnly).
 
 import { requireSession } from '@/lib/auth';
 import MoneyGuideClient from './MoneyGuideClient';

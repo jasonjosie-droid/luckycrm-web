@@ -32,7 +32,7 @@ export async function GET() {
 }
 
 // POST { code, secret? } → verify step-up TOTP, enroll on first use, then elevate the
-// current session (ephemeral isSystem=true for ELEVATION_MS).
+// current session (ephemeral isElevated=true for ELEVATION_MS).
 export async function POST(req: Request) {
   const session = await getSession();
   const user = await requireSysUser(session);
@@ -67,12 +67,12 @@ export async function POST(req: Request) {
 // that is CURRENTLY elevated can lock; anyone else 404s (opaque).
 export async function DELETE(req: Request) {
   const session = await getSession();
-  if (!session?.isSystem) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  if (!session?.isElevated) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 
   // Strip the ephemeral elevation claims — back to a plain session.
   const { _elevExp, ...rest } = session;
   void _elevExp;
-  const token = await signSession({ ...rest, isSystem: false });
+  const token = await signSession({ ...rest, isElevated: false });
   await setSessionCookie(token);
   await audit(session, { action: 'AUTH.STEP_DOWN', target: 'user', targetId: session.sub, ip: ipFromRequest(req) });
   return NextResponse.json({ ok: true, locked: true });

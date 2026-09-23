@@ -401,12 +401,12 @@ console.log('\n▶ K13 · Mời người theo thang vai + gửi email · guard k
 {
   // Test HÀNH VI trên helper thuần — 4 ca gốc + ràng buộc "chỉ khi đã dùng lời mời chế độ 2".
   const cases = [
-    // isSystem · hasFounderMembership · unopenedNewWsInviteId ⇒ ok?
-    [{ isSystem: false, hasFounderMembership: false, unopenedNewWsInviteId: null },        false, 'no-gate'],
-    [{ isSystem: false, hasFounderMembership: false, unopenedNewWsInviteId: 42 },          true,  'new-ws-invite'],   // FIX-1 ①: người 0 membership + có lời mời ⇒ mở
-    [{ isSystem: false, hasFounderMembership: true,  unopenedNewWsInviteId: null },        true,  'founder-membership'],
-    [{ isSystem: true,  hasFounderMembership: false, unopenedNewWsInviteId: null },        true,  'system'],
-    [{ isSystem: false, hasFounderMembership: false, unopenedNewWsInviteId: 0 },           false, 'no-gate'],         // id=0 không hợp lệ
+    // isElevated · hasFounderMembership · unopenedNewWsInviteId ⇒ ok?
+    [{ isElevated: false, hasFounderMembership: false, unopenedNewWsInviteId: null },        false, 'no-gate'],
+    [{ isElevated: false, hasFounderMembership: false, unopenedNewWsInviteId: 42 },          true,  'new-ws-invite'],   // FIX-1 ①: người 0 membership + có lời mời ⇒ mở
+    [{ isElevated: false, hasFounderMembership: true,  unopenedNewWsInviteId: null },        true,  'founder-membership'],
+    [{ isElevated: true,  hasFounderMembership: false, unopenedNewWsInviteId: null },        true,  'system'],
+    [{ isElevated: false, hasFounderMembership: false, unopenedNewWsInviteId: 0 },           false, 'no-gate'],         // id=0 không hợp lệ
     [null,                                                                                 false, 'no-gate'],         // input null hỏng-đóng
   ];
   let bad = 0;

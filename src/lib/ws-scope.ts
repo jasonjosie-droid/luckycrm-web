@@ -12,7 +12,7 @@ import { runWithWorkspace } from './ws-context';
 
 // HF-WS-SOURCE (D109·D110 · 2026-08-17) + D464 (Block 2a · cross-tenant removal):
 // 3 cửa dưới đây tiêu thụ workspace hiệu dụng qua nguồn DUY NHẤT
-// `resolveEffectiveWorkspaceId` — nay áp cho CẢ elevated (isSystem): không còn
+// `resolveEffectiveWorkspaceId` — nay áp cho CẢ elevated (isElevated): không còn
 // nhánh SYSTEM chạy cross-workspace (runAsSystem) hay fallback system-root. Phiên
 // KHÔNG có workspace hiệu dụng ⇒ block-all khi ĐỌC, THROW khi GHI.
 

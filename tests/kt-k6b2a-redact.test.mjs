@@ -72,7 +72,7 @@ const MEMBERS_FULL = [
 // ── Ca ① · caller LEADER · dòng FOUNDER KHÔNG có trong output (D75) ───
 {
   const out = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: ['commission', 'totalPay', 'tools_menu'] },
+    caller: { role: 'LEADER', isElevated: false, granted: ['commission', 'totalPay', 'tools_menu'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -93,7 +93,7 @@ const MEMBERS_FULL = [
 // ── Ca ② · caller SYSTEM · thấy MỌI dòng kể cả FOUNDER (D75 Mastermind) ─
 {
   const out = redact({
-    caller: { role: 'STAFF', isSystem: true, granted: [] },  // granted rỗng — SYSTEM bypass
+    caller: { role: 'STAFF', isElevated: true, granted: [] },  // granted rỗng — SYSTEM bypass
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -116,7 +116,7 @@ const MEMBERS_FULL = [
 {
   // caller có 'commission', KHÔNG có 'fund'
   const out = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
+    caller: { role: 'LEADER', isElevated: false, granted: ['commission'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -141,7 +141,7 @@ const MEMBERS_FULL = [
 // ── Ca ④ · caller có permKey X · X trong output.permKeys + cells hợp lệ (D44) ─
 {
   const out = redact({
-    caller: { role: 'FOUNDER', isSystem: false, granted: ['commission', 'totalPay', 'fund'] },
+    caller: { role: 'FOUNDER', isElevated: false, granted: ['commission', 'totalPay', 'fund'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -163,7 +163,7 @@ const MEMBERS_FULL = [
 // ── Ca ⑤ 🟥 · caller LEADER · dòng LEADER khác NGANG bậc · ẨN (D181) ──
 {
   const out = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
+    caller: { role: 'LEADER', isElevated: false, granted: ['commission'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -202,7 +202,7 @@ const MEMBERS_FULL = [
     ]},
   ];
   const out = redact({
-    caller: { role: 'FOUNDER', isSystem: false, granted: ['commission', 'FAKE_KEY_XYZ'] },
+    caller: { role: 'FOUNDER', isElevated: false, granted: ['commission', 'FAKE_KEY_XYZ'] },
     members: rogueMembers,
     permKeys: PERM_KEYS,  // registry — CHỈ có 'commission', KHÔNG có 'FAKE_KEY_XYZ'
   });
@@ -227,7 +227,7 @@ const MEMBERS_FULL = [
   let out;
   try {
     out = redact({
-      caller: { role: 'LEADER', isSystem: false, granted: [] },
+      caller: { role: 'LEADER', isElevated: false, granted: [] },
       members: [],
       permKeys: PERM_KEYS,
     });
@@ -243,7 +243,7 @@ const MEMBERS_FULL = [
 
   // M-K phụ: members đầy đủ + caller.granted rỗng ⇒ vẫn permKeys rỗng
   const out2 = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: [] },
+    caller: { role: 'LEADER', isElevated: false, granted: [] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -261,7 +261,7 @@ const MEMBERS_FULL = [
     { userId: 102, role: 'STAFF', grants: [] },       // hợp lệ
   ];
   const out = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
+    caller: { role: 'LEADER', isElevated: false, granted: ['commission'] },
     members: rogueRoleMembers,
     permKeys: PERM_KEYS,
   });
@@ -285,7 +285,7 @@ const MEMBERS_FULL = [
 //   được đóng (Mastermind bỏ tick FOUNDER ⇒ xoá hàng ⇒ quyền mất).
 {
   const out = redact({
-    caller: { role: 'STAFF', isSystem: true, granted: [] },  // SYSTEM để thấy Alice
+    caller: { role: 'STAFF', isElevated: true, granted: [] },  // SYSTEM để thấy Alice
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -313,7 +313,7 @@ const MEMBERS_FULL = [
 //   Mới (V6): source từ grantedBy: có giá trị ⇒ 'grant' (cấp tay · D44 label).
 {
   const out = redact({
-    caller: { role: 'STAFF', isSystem: true, granted: [] },
+    caller: { role: 'STAFF', isElevated: true, granted: [] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-23T19:18:22+07:00",
-  "gitSha": "bb9a9fa0",
+  "generatedAt": "2026-09-23T22:03:19+07:00",
+  "gitSha": "ddb20677",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
@@ -108,7 +108,7 @@
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "82c38e68"
+      "hash": "6ff502a1"
     },
     {
       "href": "/analytics-hub/expense",
@@ -118,12 +118,12 @@
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "730c1d82"
+      "hash": "644a366f"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "863e8641"
+      "hash": "1d971355"
     },
     {
       "href": "/analytics-hub/total-ads",
@@ -148,12 +148,12 @@
     {
       "href": "/audit-log",
       "file": "src/app/(dash)/audit-log/page.tsx",
-      "hash": "436c4548"
+      "hash": "645911c0"
     },
     {
       "href": "/backups",
       "file": "src/app/(dash)/backups/page.tsx",
-      "hash": "c69a03ad"
+      "hash": "5e5d58b8"
     },
     {
       "href": "/bid-calculator",
@@ -168,12 +168,12 @@
     {
       "href": "/cid-risk",
       "file": "src/app/(dash)/cid-risk/page.tsx",
-      "hash": "141a0b53"
+      "hash": "06bedb54"
     },
     {
       "href": "/commission",
       "file": "src/app/(dash)/commission/page.tsx",
-      "hash": "ffdf6ad1"
+      "hash": "c00c963d"
     },
     {
       "href": "/dashboard",
@@ -188,7 +188,7 @@
     {
       "href": "/devices",
       "file": "src/app/(dash)/devices/page.tsx",
-      "hash": "c8f7e45b"
+      "hash": "44ae3bc6"
     },
     {
       "href": "/employees",
@@ -198,7 +198,7 @@
     {
       "href": "/employees/activity",
       "file": "src/app/(dash)/employees/activity/page.tsx",
-      "hash": "9fc4e6c5"
+      "hash": "9ab764fc"
     },
     {
       "href": "/employees/leaderboard",
@@ -208,7 +208,7 @@
     {
       "href": "/employees/tasks",
       "file": "src/app/(dash)/employees/tasks/page.tsx",
-      "hash": "50258323"
+      "hash": "7270bab6"
     },
     {
       "href": "/expenses",
@@ -228,7 +228,7 @@
     {
       "href": "/help/money",
       "file": "src/app/(dash)/help/money/page.tsx",
-      "hash": "835cc79c"
+      "hash": "b231f209"
     },
     {
       "href": "/import",
@@ -248,7 +248,7 @@
     {
       "href": "/limbo",
       "file": "src/app/limbo/page.tsx",
-      "hash": "69a40d70"
+      "hash": "e5b08324"
     },
     {
       "href": "/login",
@@ -258,7 +258,7 @@
     {
       "href": "/management",
       "file": "src/app/(dash)/management/page.tsx",
-      "hash": "6b02a119"
+      "hash": "845535fb"
     },
     {
       "href": "/notifications",
@@ -268,7 +268,7 @@
     {
       "href": "/onboarding/create-workspace",
       "file": "src/app/onboarding/create-workspace/page.tsx",
-      "hash": "37ab7b87"
+      "hash": "1b16e0c6"
     },
     {
       "href": "/page.tsx",
@@ -303,7 +303,7 @@
     {
       "href": "/settings",
       "file": "src/app/(dash)/settings/page.tsx",
-      "hash": "ed500b86"
+      "hash": "9cb99dac"
     },
     {
       "href": "/settings/ai-keys",
@@ -323,7 +323,7 @@
     {
       "href": "/settings/debug-playbook",
       "file": "src/app/(dash)/settings/debug-playbook/page.tsx",
-      "hash": "061169f9"
+      "hash": "5ea78bd0"
     },
     {
       "href": "/settings/discovery-schedule",
@@ -333,32 +333,32 @@
     {
       "href": "/settings/enrichment-providers",
       "file": "src/app/(dash)/settings/enrichment-providers/page.tsx",
-      "hash": "f82e957f"
+      "hash": "968a25bc"
     },
     {
       "href": "/settings/feature-access",
       "file": "src/app/(dash)/settings/feature-access/page.tsx",
-      "hash": "4a21b1b4"
+      "hash": "e40d178a"
     },
     {
       "href": "/settings/founder-powers",
       "file": "src/app/(dash)/settings/founder-powers/page.tsx",
-      "hash": "a71ada32"
+      "hash": "d888733a"
     },
     {
       "href": "/settings/identity-reveal",
       "file": "src/app/(dash)/settings/identity-reveal/page.tsx",
-      "hash": "6500c7e0"
+      "hash": "0acaa8f3"
     },
     {
       "href": "/settings/mail-resources",
       "file": "src/app/(dash)/settings/mail-resources/page.tsx",
-      "hash": "81f1809d"
+      "hash": "32814ee0"
     },
     {
       "href": "/settings/pandora",
       "file": "src/app/(dash)/settings/pandora/page.tsx",
-      "hash": "a7beec5c"
+      "hash": "8954dd5c"
     },
     {
       "href": "/settings/permissions",
@@ -388,12 +388,12 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "fd47a1fd"
+      "hash": "48ee39db"
     },
     {
       "href": "/treasury/reconciliation",
       "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-      "hash": "70d81811"
+      "hash": "6fcb3db7"
     },
     {
       "href": "/users",
@@ -413,7 +413,7 @@
     {
       "href": "/workspaces",
       "file": "src/app/(dash)/workspaces/page.tsx",
-      "hash": "a1308649"
+      "hash": "3699e9f4"
     }
   ],
   "apiRoutes": [
@@ -503,7 +503,7 @@
     {
       "path": "/api/admin/feature-grants",
       "file": "src/app/api/admin/feature-grants/route.ts",
-      "hash": "465c40a8",
+      "hash": "118df320",
       "methods": [
         "GET",
         "POST"
@@ -512,7 +512,7 @@
     {
       "path": "/api/admin/founder-powers",
       "file": "src/app/api/admin/founder-powers/route.ts",
-      "hash": "f10cee92",
+      "hash": "661475cf",
       "methods": [
         "GET",
         "POST"
@@ -608,7 +608,7 @@
     {
       "path": "/api/affiliate-offers/[id]/generate-code",
       "file": "src/app/api/affiliate-offers/[id]/generate-code/route.ts",
-      "hash": "154836af",
+      "hash": "6465031d",
       "methods": [
         "POST"
       ]
@@ -750,7 +750,7 @@
     {
       "path": "/api/ai/keys/probe",
       "file": "src/app/api/ai/keys/probe/route.ts",
-      "hash": "d3bbeeda",
+      "hash": "147d037e",
       "methods": [
         "GET"
       ]
@@ -784,7 +784,7 @@
     {
       "path": "/api/alerts/[id]/action",
       "file": "src/app/api/alerts/[id]/action/route.ts",
-      "hash": "6292aa89",
+      "hash": "a28534db",
       "methods": [
         "POST"
       ]
@@ -792,7 +792,7 @@
     {
       "path": "/api/alerts/run",
       "file": "src/app/api/alerts/run/route.ts",
-      "hash": "b79bbd3a",
+      "hash": "48306248",
       "methods": [
         "POST"
       ]
@@ -808,7 +808,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "041b322e",
+      "hash": "faa1dd25",
       "methods": [
         "GET",
         "POST"
@@ -817,7 +817,7 @@
     {
       "path": "/api/anomaly-scan",
       "file": "src/app/api/anomaly-scan/route.ts",
-      "hash": "333b3750",
+      "hash": "ffdf87eb",
       "methods": [
         "POST"
       ]
@@ -857,7 +857,7 @@
     {
       "path": "/api/api-keys",
       "file": "src/app/api/api-keys/route.ts",
-      "hash": "ff666835",
+      "hash": "c336b3c4",
       "methods": [
         "GET",
         "POST"
@@ -866,7 +866,7 @@
     {
       "path": "/api/api-keys/[id]",
       "file": "src/app/api/api-keys/[id]/route.ts",
-      "hash": "fdf22900",
+      "hash": "850adcc8",
       "methods": [
         "DELETE"
       ]
@@ -908,7 +908,7 @@
     {
       "path": "/api/audit-log",
       "file": "src/app/api/audit-log/route.ts",
-      "hash": "df6ec5f3",
+      "hash": "9b1e8934",
       "methods": [
         "GET"
       ]
@@ -924,7 +924,7 @@
     {
       "path": "/api/auth/login",
       "file": "src/app/api/auth/login/route.ts",
-      "hash": "29123f2f",
+      "hash": "df789b7b",
       "methods": [
         "POST"
       ]
@@ -956,7 +956,7 @@
     {
       "path": "/api/auth/verify-2fa",
       "file": "src/app/api/auth/verify-2fa/route.ts",
-      "hash": "807f21b4",
+      "hash": "cee05a0c",
       "methods": [
         "POST"
       ]
@@ -964,7 +964,7 @@
     {
       "path": "/api/auth/verify-otp",
       "file": "src/app/api/auth/verify-otp/route.ts",
-      "hash": "a97453ae",
+      "hash": "2f41fe70",
       "methods": [
         "POST"
       ]
@@ -972,7 +972,7 @@
     {
       "path": "/api/backups",
       "file": "src/app/api/backups/route.ts",
-      "hash": "09022d02",
+      "hash": "9c71a1af",
       "methods": [
         "GET",
         "POST"
@@ -981,7 +981,7 @@
     {
       "path": "/api/backups/[name]",
       "file": "src/app/api/backups/[name]/route.ts",
-      "hash": "e6d66d21",
+      "hash": "f66fb131",
       "methods": [
         "GET",
         "DELETE"
@@ -990,7 +990,7 @@
     {
       "path": "/api/backups/[name]/restore-hint",
       "file": "src/app/api/backups/[name]/restore-hint/route.ts",
-      "hash": "ea08aa9e",
+      "hash": "29d676a7",
       "methods": [
         "GET"
       ]
@@ -998,7 +998,7 @@
     {
       "path": "/api/badges",
       "file": "src/app/api/badges/route.ts",
-      "hash": "c6c0a132",
+      "hash": "60ad36ad",
       "methods": [
         "GET",
         "POST"
@@ -1152,7 +1152,7 @@
     {
       "path": "/api/crawler-tokens",
       "file": "src/app/api/crawler-tokens/route.ts",
-      "hash": "9be97376",
+      "hash": "967c71e8",
       "methods": [
         "GET",
         "POST",
@@ -1288,7 +1288,7 @@
     {
       "path": "/api/devices/[id]/command",
       "file": "src/app/api/devices/[id]/command/route.ts",
-      "hash": "80ca5e80",
+      "hash": "2e30de61",
       "methods": [
         "POST"
       ]
@@ -1296,7 +1296,7 @@
     {
       "path": "/api/devices/[id]/commands",
       "file": "src/app/api/devices/[id]/commands/route.ts",
-      "hash": "636cb908",
+      "hash": "71b6ba87",
       "methods": [
         "GET"
       ]
@@ -1372,7 +1372,7 @@
     {
       "path": "/api/enrichment/keys/probe",
       "file": "src/app/api/enrichment/keys/probe/route.ts",
-      "hash": "7e2823e6",
+      "hash": "787268f3",
       "methods": [
         "GET"
       ]
@@ -1398,7 +1398,7 @@
     {
       "path": "/api/events/stream",
       "file": "src/app/api/events/stream/route.ts",
-      "hash": "0ea5b9c4",
+      "hash": "68d88c21",
       "methods": [
         "GET"
       ]
@@ -1406,7 +1406,7 @@
     {
       "path": "/api/export/accounts",
       "file": "src/app/api/export/accounts/route.ts",
-      "hash": "356ddc28",
+      "hash": "82a6e035",
       "methods": [
         "GET"
       ]
@@ -1414,7 +1414,7 @@
     {
       "path": "/api/export/alerts",
       "file": "src/app/api/export/alerts/route.ts",
-      "hash": "ed561c44",
+      "hash": "27eaa263",
       "methods": [
         "GET"
       ]
@@ -1422,7 +1422,7 @@
     {
       "path": "/api/export/audit-log",
       "file": "src/app/api/export/audit-log/route.ts",
-      "hash": "053607f3",
+      "hash": "ac23262a",
       "methods": [
         "GET"
       ]
@@ -1430,7 +1430,7 @@
     {
       "path": "/api/export/campaigns",
       "file": "src/app/api/export/campaigns/route.ts",
-      "hash": "5969926d",
+      "hash": "1eaf2965",
       "methods": [
         "GET"
       ]
@@ -1438,7 +1438,7 @@
     {
       "path": "/api/export/employees",
       "file": "src/app/api/export/employees/route.ts",
-      "hash": "203d7994",
+      "hash": "d77fef4e",
       "methods": [
         "GET"
       ]
@@ -1511,7 +1511,7 @@
     {
       "path": "/api/health",
       "file": "src/app/api/health/route.ts",
-      "hash": "2693966c",
+      "hash": "6c1e9e34",
       "methods": [
         "GET"
       ]
@@ -1527,7 +1527,7 @@
     {
       "path": "/api/invites/[code]",
       "file": "src/app/api/invites/[code]/route.ts",
-      "hash": "8d4170fa",
+      "hash": "6f269d45",
       "methods": [
         "GET",
         "DELETE"
@@ -1561,7 +1561,7 @@
     {
       "path": "/api/lpp-tokens/[id]",
       "file": "src/app/api/lpp-tokens/[id]/route.ts",
-      "hash": "e0c9362a",
+      "hash": "154e1486",
       "methods": [
         "DELETE"
       ]
@@ -1569,7 +1569,7 @@
     {
       "path": "/api/lpp/2fa-code",
       "file": "src/app/api/lpp/2fa-code/route.ts",
-      "hash": "6d3a543f",
+      "hash": "19a005f3",
       "methods": [
         "POST",
         "OPTIONS"
@@ -1621,7 +1621,7 @@
     {
       "path": "/api/mail-resources",
       "file": "src/app/api/mail-resources/route.ts",
-      "hash": "997c08b9",
+      "hash": "5b6f594e",
       "methods": [
         "GET",
         "POST"
@@ -1640,7 +1640,7 @@
     {
       "path": "/api/mail-resources/[id]/assignments",
       "file": "src/app/api/mail-resources/[id]/assignments/route.ts",
-      "hash": "607ffc5b",
+      "hash": "4738e524",
       "methods": [
         "POST",
         "DELETE"
@@ -1649,7 +1649,7 @@
     {
       "path": "/api/mail-resources/import",
       "file": "src/app/api/mail-resources/import/route.ts",
-      "hash": "7357567a",
+      "hash": "32cc503c",
       "methods": [
         "POST"
       ]
@@ -1657,7 +1657,7 @@
     {
       "path": "/api/management/activity",
       "file": "src/app/api/management/activity/route.ts",
-      "hash": "f4fb8fed",
+      "hash": "f4761c99",
       "methods": [
         "GET"
       ]
@@ -1665,7 +1665,7 @@
     {
       "path": "/api/management/digest",
       "file": "src/app/api/management/digest/route.ts",
-      "hash": "de5963c8",
+      "hash": "89022455",
       "methods": [
         "GET",
         "POST"
@@ -1765,7 +1765,7 @@
     {
       "path": "/api/pandora/atlas",
       "file": "src/app/api/pandora/atlas/route.ts",
-      "hash": "78767eb1",
+      "hash": "6f25c9f6",
       "methods": [
         "GET"
       ]
@@ -1773,7 +1773,7 @@
     {
       "path": "/api/pandora/drafts",
       "file": "src/app/api/pandora/drafts/route.ts",
-      "hash": "48b018fd",
+      "hash": "d2af5473",
       "methods": [
         "GET",
         "PUT",
@@ -1783,7 +1783,7 @@
     {
       "path": "/api/pandora/sealed",
       "file": "src/app/api/pandora/sealed/route.ts",
-      "hash": "57b0c762",
+      "hash": "3bf475f9",
       "methods": [
         "GET",
         "PUT",
@@ -1835,7 +1835,7 @@
     {
       "path": "/api/permissions",
       "file": "src/app/api/permissions/route.ts",
-      "hash": "b146fe98",
+      "hash": "f4d88259",
       "methods": [
         "GET",
         "POST",
@@ -1853,7 +1853,7 @@
     {
       "path": "/api/proxy-pool",
       "file": "src/app/api/proxy-pool/route.ts",
-      "hash": "3725f129",
+      "hash": "7b6f9de3",
       "methods": [
         "GET",
         "POST",
@@ -1914,7 +1914,7 @@
     {
       "path": "/api/schedule",
       "file": "src/app/api/schedule/route.ts",
-      "hash": "dde2a746",
+      "hash": "afba4bea",
       "methods": [
         "GET",
         "POST"
@@ -1931,7 +1931,7 @@
     {
       "path": "/api/settings/identity-reveal",
       "file": "src/app/api/settings/identity-reveal/route.ts",
-      "hash": "5dd4b69c",
+      "hash": "2975b43f",
       "methods": [
         "GET",
         "POST",
@@ -1941,7 +1941,7 @@
     {
       "path": "/api/settings/view-mode",
       "file": "src/app/api/settings/view-mode/route.ts",
-      "hash": "0d4c8ad2",
+      "hash": "6488de7e",
       "methods": [
         "POST"
       ]
@@ -1985,7 +1985,7 @@
     {
       "path": "/api/storage-stats",
       "file": "src/app/api/storage-stats/route.ts",
-      "hash": "b8e632a3",
+      "hash": "ca3da23b",
       "methods": [
         "GET"
       ]
@@ -2011,7 +2011,7 @@
     {
       "path": "/api/telegram",
       "file": "src/app/api/telegram/route.ts",
-      "hash": "c3e37825",
+      "hash": "09e3f679",
       "methods": [
         "GET",
         "POST"
@@ -2029,7 +2029,7 @@
     {
       "path": "/api/telegram/test",
       "file": "src/app/api/telegram/test/route.ts",
-      "hash": "7ffd0ba0",
+      "hash": "74a2f124",
       "methods": [
         "POST"
       ]
@@ -2045,7 +2045,7 @@
     {
       "path": "/api/traffic-batches",
       "file": "src/app/api/traffic-batches/route.ts",
-      "hash": "4970abff",
+      "hash": "91f4f0ad",
       "methods": [
         "GET",
         "POST",
@@ -2125,7 +2125,7 @@
     {
       "path": "/api/treasury/custody/[id]",
       "file": "src/app/api/treasury/custody/[id]/route.ts",
-      "hash": "2b49ade6",
+      "hash": "54cfb9f8",
       "methods": [
         "DELETE"
       ]
@@ -2133,7 +2133,7 @@
     {
       "path": "/api/treasury/expense",
       "file": "src/app/api/treasury/expense/route.ts",
-      "hash": "63eb0582",
+      "hash": "43a47051",
       "methods": [
         "GET",
         "POST"
@@ -2142,7 +2142,7 @@
     {
       "path": "/api/treasury/expense/[id]",
       "file": "src/app/api/treasury/expense/[id]/route.ts",
-      "hash": "58966851",
+      "hash": "7265af39",
       "methods": [
         "DELETE"
       ]
@@ -2159,7 +2159,7 @@
     {
       "path": "/api/treasury/fund/[id]",
       "file": "src/app/api/treasury/fund/[id]/route.ts",
-      "hash": "a7767b8c",
+      "hash": "b6ec0c61",
       "methods": [
         "DELETE"
       ]
@@ -2176,7 +2176,7 @@
     {
       "path": "/api/treasury/profit-split/[id]",
       "file": "src/app/api/treasury/profit-split/[id]/route.ts",
-      "hash": "aa82e2ee",
+      "hash": "2fe23f6b",
       "methods": [
         "PATCH",
         "DELETE"
@@ -2202,7 +2202,7 @@
     {
       "path": "/api/treasury/topup/[id]",
       "file": "src/app/api/treasury/topup/[id]/route.ts",
-      "hash": "c3db204c",
+      "hash": "ae8858d1",
       "methods": [
         "PATCH",
         "DELETE"
@@ -2247,7 +2247,7 @@
     {
       "path": "/api/users/[id]",
       "file": "src/app/api/users/[id]/route.ts",
-      "hash": "6b817986",
+      "hash": "dcbbd4bb",
       "methods": [
         "PUT",
         "DELETE"
@@ -2341,7 +2341,7 @@
     {
       "path": "/api/workspaces",
       "file": "src/app/api/workspaces/route.ts",
-      "hash": "6d4729ad",
+      "hash": "384ab9f0",
       "methods": [
         "GET",
         "POST"
@@ -2350,7 +2350,7 @@
     {
       "path": "/api/workspaces/[id]/invites",
       "file": "src/app/api/workspaces/[id]/invites/route.ts",
-      "hash": "02bb320b",
+      "hash": "3d98e872",
       "methods": [
         "GET",
         "POST"
@@ -2359,7 +2359,7 @@
     {
       "path": "/api/workspaces/[id]/lpp-tokens",
       "file": "src/app/api/workspaces/[id]/lpp-tokens/route.ts",
-      "hash": "732ee3fa",
+      "hash": "84301483",
       "methods": [
         "GET",
         "POST"
@@ -2368,7 +2368,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "51971e6d",
+      "hash": "6e4e4f13",
       "methods": [
         "GET",
         "POST",
@@ -2379,7 +2379,7 @@
     {
       "path": "/api/workspaces/switch",
       "file": "src/app/api/workspaces/switch/route.ts",
-      "hash": "40f95cbf",
+      "hash": "13805d68",
       "methods": [
         "POST"
       ]
@@ -2917,357 +2917,357 @@
       "href": "/dashboard",
       "label": "Dashboard",
       "section": "overview",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/alerts",
       "label": "Alerts",
       "section": "overview",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/affiliate-offers",
       "label": "Affiliate Offers",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/affiliate-profiles",
       "label": "Affiliate Profiles",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/affiliate-accounts",
       "label": "Affiliate Accounts",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/accounts",
       "label": "Accounts",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/cid-risk",
       "label": "CID Risk",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/profile-review",
       "label": "Profile Review",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/import",
       "label": "Import JSON",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/commission",
       "label": "Commissions",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/bid-calculator",
       "label": "Bid Calculator",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/revenue-planner",
       "label": "Revenue Planner",
       "section": "operations",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/analytics-hub",
       "label": "Analytics Hub",
       "section": "finance",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/treasury/fund",
       "label": "Fund",
       "section": "finance",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/treasury/reconciliation",
       "label": "Reconciliation",
       "section": "finance",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/expenses",
       "label": "Expenses",
       "section": "finance",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/reports",
       "label": "Scheduled Reports",
       "section": "finance",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/help/money",
       "label": "Money Guide",
       "section": "finance",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/ads-scanner",
       "label": "Ads Scanner",
       "section": "tools",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/traffic-analysis",
       "label": "Traffic Analysis",
       "section": "tools",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/affiliate-programs",
       "label": "Affiliate Programs",
       "section": "tools",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/spy-hub",
       "label": "SpyHub",
       "section": "tools",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/campaigns/bulk-generator",
       "label": "Bulk Campaign",
       "section": "tools",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings/discovery-schedule",
       "label": "Discovery Schedule",
       "section": "tools",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/employees",
       "label": "Employees",
       "section": "team",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/kpi",
       "label": "KPI",
       "section": "team",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/attendance",
       "label": "Attendance",
       "section": "team",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/payroll",
       "label": "Payroll",
       "section": "team",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/gamification",
       "label": "Gamification",
       "section": "team",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/departments",
       "label": "Departments",
       "section": "team",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/management",
       "label": "Activity Log",
       "section": "team",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/users",
       "label": "Users",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/workspaces",
       "label": "Workspaces",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings/feature-access",
       "label": "Feature Access",
       "section": "admin",
-      "systemOnly": true,
+      "elevatedOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/audit-log",
       "label": "Audit Log",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/api-keys",
       "label": "API Keys",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/webhooks",
       "label": "Webhooks",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/backups",
       "label": "Backups",
       "section": "admin",
-      "systemOnly": true,
+      "elevatedOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/notifications",
       "label": "Notifications",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings",
       "label": "Settings",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/extension-guide",
       "label": "Extension Guide",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/telegram",
       "label": "Telegram",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings/crawler-tokens",
       "label": "Crawler Tokens",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/security",
       "label": "Security",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/devices",
       "label": "Devices",
       "section": "admin",
-      "systemOnly": true,
+      "elevatedOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/settings/founder-powers",
       "label": "Founder Powers",
       "section": "admin",
-      "systemOnly": true,
+      "elevatedOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/settings/permissions",
       "label": "Permission Console",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": true
     },
     {
       "href": "/settings/catalog",
       "label": "Catalog",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     },
     {
       "href": "/settings/pandora",
       "label": "Pandora",
       "section": "admin",
-      "systemOnly": true,
+      "elevatedOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/settings/debug-playbook",
       "label": "Debug Playbook",
       "section": "admin",
-      "systemOnly": true,
+      "elevatedOnly": true,
       "leaderOnly": false
     },
     {
       "href": "/settings/mail-resources",
       "label": "Mail Resources",
       "section": "admin",
-      "systemOnly": false,
+      "elevatedOnly": false,
       "leaderOnly": false
     }
   ],
@@ -3275,7 +3275,7 @@
     {
       "path": "src/lib/access.ts",
       "loc": 207,
-      "hash": "70b91ce0"
+      "hash": "6307d7a4"
     },
     {
       "path": "src/lib/access/crawler-gate.ts",
@@ -3315,7 +3315,7 @@
     {
       "path": "src/lib/affiliate-profile/handover.ts",
       "loc": 226,
-      "hash": "05db8db4"
+      "hash": "f431a47c"
     },
     {
       "path": "src/lib/ai/analyze.ts",
@@ -3390,7 +3390,7 @@
     {
       "path": "src/lib/alerts/crawl-events.ts",
       "loc": 53,
-      "hash": "a4f5156e"
+      "hash": "41182469"
     },
     {
       "path": "src/lib/alerts/engine.ts",
@@ -3460,7 +3460,7 @@
     {
       "path": "src/lib/analytics/xlsx-export.ts",
       "loc": 87,
-      "hash": "74a9d7e3"
+      "hash": "6893f971"
     },
     {
       "path": "src/lib/anomaly.ts",
@@ -3540,22 +3540,22 @@
     {
       "path": "src/lib/audit.ts",
       "loc": 78,
-      "hash": "d9163c75"
+      "hash": "d6d34ea0"
     },
     {
       "path": "src/lib/audit/mastermind-events.ts",
       "loc": 31,
-      "hash": "f5a0b879"
+      "hash": "2c2b1982"
     },
     {
       "path": "src/lib/auth-contract.ts",
       "loc": 283,
-      "hash": "ef9bb0ca"
+      "hash": "416e5be3"
     },
     {
       "path": "src/lib/auth.ts",
       "loc": 231,
-      "hash": "24a3a116"
+      "hash": "10c47560"
     },
     {
       "path": "src/lib/avatar-hash.ts",
@@ -3620,7 +3620,7 @@
     {
       "path": "src/lib/close-book/can-clear-close-book-lock.ts",
       "loc": 84,
-      "hash": "a4d1677a"
+      "hash": "f037be8b"
     },
     {
       "path": "src/lib/close-book/period-writer.ts",
@@ -3890,7 +3890,7 @@
     {
       "path": "src/lib/effective-workspace-lookup.ts",
       "loc": 71,
-      "hash": "57377b75"
+      "hash": "f4f655ff"
     },
     {
       "path": "src/lib/email.ts",
@@ -3955,7 +3955,7 @@
     {
       "path": "src/lib/entitlements.ts",
       "loc": 68,
-      "hash": "8bb6f52d"
+      "hash": "ef571da0"
     },
     {
       "path": "src/lib/event-bus.ts",
@@ -3985,12 +3985,12 @@
     {
       "path": "src/lib/founder-powers-server.ts",
       "loc": 57,
-      "hash": "759281c2"
+      "hash": "b4f42f9d"
     },
     {
       "path": "src/lib/founder-powers.ts",
       "loc": 41,
-      "hash": "dbfdfc26"
+      "hash": "b62983c2"
     },
     {
       "path": "src/lib/gamification.ts",
@@ -4040,7 +4040,7 @@
     {
       "path": "src/lib/mail-resource-acl.ts",
       "loc": 78,
-      "hash": "6e5e5417"
+      "hash": "dac39c2c"
     },
     {
       "path": "src/lib/money-risk.ts",
@@ -4110,7 +4110,7 @@
     {
       "path": "src/lib/offers/scanner-picker.ts",
       "loc": 100,
-      "hash": "4dacaf07"
+      "hash": "30d6430d"
     },
     {
       "path": "src/lib/otp.ts",
@@ -4145,7 +4145,7 @@
     {
       "path": "src/lib/pandora/types.ts",
       "loc": 66,
-      "hash": "76ae4888"
+      "hash": "40dc1567"
     },
     {
       "path": "src/lib/parsers/affiliate-network.ts",
@@ -4195,7 +4195,7 @@
     {
       "path": "src/lib/permissions/server.ts",
       "loc": 155,
-      "hash": "706e8155"
+      "hash": "3f4b9461"
     },
     {
       "path": "src/lib/prisma-serialized.ts",
@@ -4225,7 +4225,7 @@
     {
       "path": "src/lib/rbac-gate.ts",
       "loc": 196,
-      "hash": "d122231a"
+      "hash": "3316faf3"
     },
     {
       "path": "src/lib/report-engine.ts",
@@ -4355,7 +4355,7 @@
     {
       "path": "src/lib/view-mode.ts",
       "loc": 30,
-      "hash": "e8ffc5e8"
+      "hash": "4ee0a446"
     },
     {
       "path": "src/lib/webhook-boot.ts",
@@ -4370,7 +4370,7 @@
     {
       "path": "src/lib/widget-data.ts",
       "loc": 177,
-      "hash": "1620932f"
+      "hash": "32b5588d"
     },
     {
       "path": "src/lib/widgets.ts",
@@ -4380,7 +4380,7 @@
     {
       "path": "src/lib/workspace.ts",
       "loc": 84,
-      "hash": "b86576c4"
+      "hash": "6698dac7"
     },
     {
       "path": "src/lib/ws-context.ts",
@@ -4390,7 +4390,7 @@
     {
       "path": "src/lib/ws-scope.ts",
       "loc": 48,
-      "hash": "f5f32b79"
+      "hash": "f2f7056c"
     }
   ],
   "lppFiles": [
@@ -17854,7 +17854,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@14"
+        "helper:checkElevatedApi@14"
       ],
       "inlineSignals": []
     },
@@ -17869,7 +17869,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@14"
+        "helper:checkElevatedApi@14"
       ],
       "inlineSignals": []
     },
@@ -18468,7 +18468,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@11"
+        "helper:checkElevatedApi@11"
       ],
       "inlineSignals": []
     },
@@ -18517,7 +18517,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@12"
+        "helper:checkElevatedApi@12"
       ],
       "inlineSignals": []
     },
@@ -18693,7 +18693,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@9"
+        "helper:checkElevatedApi@9"
       ],
       "inlineSignals": []
     },
@@ -18792,7 +18792,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@8"
+        "helper:checkElevatedApi@8"
       ],
       "inlineSignals": []
     },
@@ -18807,7 +18807,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@10"
+        "helper:checkElevatedApi@10"
       ],
       "inlineSignals": []
     },
@@ -18822,7 +18822,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@10"
+        "helper:checkElevatedApi@10"
       ],
       "inlineSignals": []
     },
@@ -18853,7 +18853,7 @@
       ],
       "evidence": [
         "helper:requireSession@10",
-        "helper:checkSystemApi@20"
+        "helper:checkElevatedApi@20"
       ],
       "inlineSignals": []
     },
@@ -19493,7 +19493,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@12"
+        "helper:checkElevatedApi@12"
       ],
       "inlineSignals": []
     },
@@ -19508,7 +19508,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@8"
+        "helper:checkElevatedApi@8"
       ],
       "inlineSignals": []
     },
@@ -19767,7 +19767,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@27"
+        "helper:checkElevatedApi@27"
       ],
       "inlineSignals": []
     },
@@ -19931,7 +19931,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@11"
+        "helper:checkElevatedApi@11"
       ],
       "inlineSignals": []
     },
@@ -20410,7 +20410,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@13"
+        "helper:checkElevatedApi@13"
       ],
       "inlineSignals": []
     },
@@ -20425,7 +20425,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@22"
+        "helper:checkElevatedApi@22"
       ],
       "inlineSignals": []
     },
@@ -20440,7 +20440,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@35"
+        "helper:checkElevatedApi@35"
       ],
       "inlineSignals": []
     },
@@ -20752,7 +20752,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkSystemApi@16"
+        "helper:checkElevatedApi@16"
       ],
       "inlineSignals": []
     },
