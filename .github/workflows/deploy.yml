@@ -150,6 +150,11 @@ jobs:
           host: ${{ secrets.DROPLET_HOST }}
           username: root
           key: ${{ secrets.DROPLET_SSH_KEY }}
+          # command_timeout raised from the appleboy default 10m: the droplet
+          # `docker compose pull` can run past 10m on a slow registry pull
+          # (observed looping "Downloading 40.89MB" at Block 2a + its follow-up),
+          # tripping the step timeout even though the pull is still progressing.
+          command_timeout: '30m'
           script: |
             set -euo pipefail
             cd /opt/luckycrm
