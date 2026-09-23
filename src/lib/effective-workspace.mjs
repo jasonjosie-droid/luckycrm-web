@@ -44,22 +44,22 @@
 export function pickEffectiveWorkspace(inputs) {
   const { isElevated, cookieWsId, memberships, hiddenSlug } = inputs;
 
-  // Nhánh SYSTEM (D464 · Block 2a): elevated được scope vào workspace nó THỰC
-  // SỰ là member — cookie thô/giả KHÔNG còn cấp sight sang tenant khác.
-  // Validate cookie theo membership y như non-SYSTEM (cookie-match → ws đó;
-  // else membership mặc định; else null), NHƯNG giữ wsRole 'SYSTEM' bất biến
-  // (role-tier hasWsRole/founder-powers là Block 2b · chỉ bypass wsId
-  // cross-tenant bị gỡ ở đây). KHÔNG lọc hiddenSlug ở nhánh này — số phận
-  // system-root là Task C (gắn §1-G), không phải chokepoint này.
+  // Nhánh elevated (D464 · Block 2a + D458 · Block 2b): elevated được scope vào
+  // workspace nó THỰC SỰ là member — cookie thô/giả KHÔNG còn cấp sight sang
+  // tenant khác. Validate cookie theo membership y như non-elevated (cookie-match
+  // → ws đó; else membership mặc định; else null). wsRole nay là VAI THẬT của
+  // membership (D458 · Block 2b: KHÔNG còn stamp 'SYSTEM' — không có tier trên
+  // FOUNDER; năng lực elevated gác riêng bằng session.isElevated). KHÔNG lọc
+  // hiddenSlug ở nhánh này — số phận system-root là Task C (gắn §1-G).
   if (isElevated) {
     if (cookieWsId != null) {
       const match = memberships.find((m) => m.workspace.id === cookieWsId);
-      if (match) return { wsId: match.workspace.id, wsRole: 'SYSTEM' };
+      if (match) return { wsId: match.workspace.id, wsRole: match.role };
     }
     const preferred = memberships.find((m) => m.isDefault) || memberships[0];
     return preferred
-      ? { wsId: preferred.workspace.id, wsRole: 'SYSTEM' }
-      : { wsId: null, wsRole: 'SYSTEM' };
+      ? { wsId: preferred.workspace.id, wsRole: preferred.role }
+      : { wsId: null, wsRole: null };
   }
 
   // Nhánh non-SYSTEM: LỌC hiddenSlug TRƯỚC khi match hoặc fallback (D110).

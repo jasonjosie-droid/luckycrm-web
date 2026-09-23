@@ -141,15 +141,15 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { items: items.map((t) => ({ ...t, dueDate: t.dueDate ?? null })) };
     }
     case 'list-overdue-tasks': {
-      // P2.b.3 hotfix: Task model chưa có workspaceId (defer P2.c). Non-SYSTEM
-      // chỉ thấy overdue tasks assigned cho chính mình; SYSTEM thấy all.
-      let scopeFilter: Record<string, unknown>;
-      if (session.isElevated) {
-        scopeFilter = {};
-      } else {
-        const empId = await getActiveEmployeeId(session);
-        scopeFilter = empId ? { assignedEmployeeId: empId } : { id: -1 };
-      }
+      // P2.b.3 hotfix: Task model chưa có workspaceId (defer P2.c). MỌI vai —
+      // kể cả elevated — chỉ thấy overdue tasks assigned cho CHÍNH MÌNH.
+      // 🟥 D464 (Block 2b · residue closure): elevated KHÔNG còn scopeFilter `{}`
+      // (thấy toàn bộ task xuyên tenant) — Task unscopeable theo workspace, nên
+      // scope theo employee của mình là scope cross-tenant-safe duy nhất. NỢ: một
+      // cột workspace cho Task sẽ cho phép admin-elevated thấy task toàn workspace
+      // (giống nợ 2a stat-devices-online · RULING 3).
+      const empId = await getActiveEmployeeId(session);
+      const scopeFilter: Record<string, unknown> = empId ? { assignedEmployeeId: empId } : { id: -1 };
       const items = await prisma.task.findMany({
         where: { AND: [{ status: { in: ['OPEN', 'IN_PROGRESS'] }, dueDate: { lt: new Date() } }, scopeFilter] },
         orderBy: { dueDate: 'asc' }, take: 10,

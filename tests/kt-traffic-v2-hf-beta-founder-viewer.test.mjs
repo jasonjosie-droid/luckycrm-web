@@ -75,9 +75,8 @@ assert(
   'M7 · page.tsx passes viewerRoleForOwn prop to client',
 );
 assert(
-  /session\.isElevated\s*\?\s*['"]SYSTEM['"]\s*:\s*\(?eff\.wsRole/.test(pageSrc)
-    || /const viewerRoleForOwn\s*=\s*session\.isElevated/.test(pageSrc),
-  'M8 · page.tsx derives viewerRoleForOwn from session.isElevated + eff.wsRole',
+  /const viewerRoleForOwn\s*=\s*eff\.wsRole/.test(pageSrc),
+  'M8 · page.tsx derives viewerRoleForOwn from eff.wsRole (D458 Block 2b: vai thật, không coerce SYSTEM cho elevated)',
 );
 
 console.log(`\n  ${pass} pass / ${fail} fail`);

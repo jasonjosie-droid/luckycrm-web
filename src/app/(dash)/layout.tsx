@@ -28,7 +28,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
   const grantedToolPermKeys = grantedPerms.filter((k) => toolPermKeySet.has(k));
   return (
     <DashChrome
-      session={{ name: session.name, role: workspace?.role ?? (session.isElevated ? 'SYSTEM' : session.role), isElevated: session.isElevated }}
+      session={{ name: session.name, role: workspace?.role ?? session.role, isElevated: session.isElevated }}
       workspace={workspace ? { id: workspace.id, name: workspace.name } : null}
       grantedHrefs={grantedHrefs}
       grantedToolPermKeys={grantedToolPermKeys}

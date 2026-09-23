@@ -63,8 +63,9 @@ export const resolveEffectiveWorkspaceId = cache(
         hiddenSlug: SYSTEM_ROOT_SLUG,
       });
     } catch {
-      // Deny fail-safe. Giữ wsRole 'SYSTEM' cho elevated (role-tier bất biến).
-      return { wsId: null, wsRole: isElevated ? 'SYSTEM' : null };
+      // Deny fail-safe — không giải được workspace ⇒ không có wsRole (kể cả
+      // elevated · D458 Block 2b: không còn wsRole 'SYSTEM').
+      return { wsId: null, wsRole: null };
     }
   },
 );

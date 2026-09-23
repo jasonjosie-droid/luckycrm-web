@@ -17,7 +17,7 @@ export const runtime = 'nodejs';
 
 // D464 (Block 2a): removed the isElevated cross-ws bypass — an elevated session
 // manages members only in a workspace it holds a real LEADER+ membership in.
-// (Role-tier SYSTEM:9 semantics stay in the shared helpers — Block 2b.)
+// (D458 · Block 2b: elevated passes shared helpers by real membership rank; no SYSTEM tier.)
 async function resolveManagerRole(userId: number, workspaceId: number): Promise<{ ok: true; role: string } | { ok: false }> {
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
   if (!m || !hasAtLeast(m.role, 'LEADER')) return { ok: false };

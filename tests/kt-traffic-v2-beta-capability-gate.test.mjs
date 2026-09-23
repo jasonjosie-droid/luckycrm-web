@@ -89,8 +89,8 @@ assert(
   canOwnEnrichmentKey('STAFF') === false
     && canOwnEnrichmentKey('LEADER') === true
     && canOwnEnrichmentKey('FOUNDER') === true
-    && canOwnEnrichmentKey('SYSTEM') === true,
-  'M9 · canOwnEnrichmentKey · STAFF=false · LEADER/FOUNDER/SYSTEM=true',
+    && canOwnEnrichmentKey('SYSTEM') === false,
+  'M9 · canOwnEnrichmentKey · STAFF=false · LEADER/FOUNDER=true · SYSTEM=false (D458 Block 2b: SYSTEM gỡ khỏi rank · elevated own-key qua vai FOUNDER thật)',
 );
 assert(
   canGrantEnrichmentKey('SYSTEM') === false

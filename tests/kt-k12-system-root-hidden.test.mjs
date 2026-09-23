@@ -163,14 +163,14 @@ console.log('\n▪ (a6) D464 · pickEffectiveWorkspace: elevated cookie validate
     `(a6) elevated + cookie ws-99 (không member) ⇒ rơi về default membership ws-2, KHÔNG phải 99 (thấy ${spoof.wsId})`,
   );
   assert(
-    spoof.wsRole === 'SYSTEM',
-    `(a6) elevated giữ wsRole 'SYSTEM' (role-tier = Block 2b · thấy ${spoof.wsRole})`,
+    spoof.wsRole === 'FOUNDER',
+    `(a6) D458 Block 2b: elevated dùng VAI THẬT của membership (ws-2 default = FOUNDER), KHÔNG stamp 'SYSTEM' (thấy ${spoof.wsRole})`,
   );
-  // Cookie trỏ ws 3 — user LÀ member ⇒ dùng đúng ws đó.
+  // Cookie trỏ ws 3 — user LÀ member ⇒ dùng đúng ws đó với VAI THẬT ở ws đó.
   const match = pickEffectiveWorkspace({ isElevated: true, cookieWsId: 3, memberships, hiddenSlug: HIDDEN });
   assert(
-    match.wsId === 3 && match.wsRole === 'SYSTEM',
-    `(a6) elevated + cookie ws-3 (là member) ⇒ scope đúng ws-3 (thấy ${match.wsId})`,
+    match.wsId === 3 && match.wsRole === 'LEADER',
+    `(a6) elevated + cookie ws-3 (là member, vai LEADER) ⇒ scope ws-3 với wsRole=LEADER thật (thấy ${match.wsId}/${match.wsRole})`,
   );
   // Không có membership ⇒ wsId null (block), KHÔNG trả cookie thô.
   const none = pickEffectiveWorkspace({ isElevated: true, cookieWsId: 99, memberships: [], hiddenSlug: HIDDEN });

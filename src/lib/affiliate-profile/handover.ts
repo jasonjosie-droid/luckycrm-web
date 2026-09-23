@@ -18,13 +18,13 @@ import type { Session } from '@/lib/auth';
 type TxClient = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'>;
 
 // Ladder ordering used purely for downward-only handover check (D410).
-// Not a duplicate of role-rank.mjs — matches its ordering but adds SYSTEM at
-// the top for completeness (SYSTEM handover paths are Mastermind-only anyway).
+// Not a duplicate of role-rank.mjs — matches its ordering. D458 (Block 2b):
+// no tier above FOUNDER; an elevated caller bypasses this rank check via the
+// `session.isElevated` capability flag below, not via a 'SYSTEM' role.
 const ROLE_RANK: Record<string, number> = {
   STAFF: 1,
   LEADER: 2,
   FOUNDER: 3,
-  SYSTEM: 4,
 };
 
 function rankOf(role: string): number {

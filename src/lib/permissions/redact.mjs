@@ -53,12 +53,13 @@ export function redact(input) {
     // D75 + D181: caller CHỈ thấy dòng bậc THẤP HƠN HẲN mình — LEADER không
     // còn thấy dòng LEADER khác (D181 đảo nghĩa ca ⑤ β2a: LEADER-thấy-LEADER
     // vô nghĩa sau §HF-DELEG-LADDER vì mọi ô của dòng đó là ô-không-cấp-được,
-    // mà D62 chốt ẨN chứ không khoá). SYSTEM đi qua chính hàm (`ROLE_RANK
-    // .SYSTEM=9` > mọi bậc ⇒ D75 giữ nguyên). Bậc lạ ⇒ bỏ (fail-safe ·
-    // `canDelegateToRole` trả false — khuôn `hasAtLeastRank` V1b). Dùng
-    // CHÍNH hàm V1 của §HF-DELEG-LADDER — CẤM điều kiện thứ hai song song
-    // (D169 · một nguồn sự thật).
-    if (!canDelegateToRole(caller.isElevated ? 'SYSTEM' : caller.role, m.role)) continue;
+    // mà D62 chốt ẨN chứ không khoá). Bậc lạ ⇒ bỏ (fail-safe · `canDelegateToRole`
+    // trả false — khuôn `hasAtLeastRank` V1b). Dùng CHÍNH hàm V1 của
+    // §HF-DELEG-LADDER cho phần RANK — CẤM điều kiện thứ hai song song (D169).
+    // 🟥 D458 (Block 2b): elevated là NĂNG LỰC admin (thấy toàn ma trận · former
+    // Mastermind power), gác bằng `caller.isElevated` — KHÔNG phải rank trên
+    // FOUNDER. Song hành với LỌC Ô L47 (cả hai dùng caller.isElevated).
+    if (!(caller.isElevated || canDelegateToRole(caller.role, m.role))) continue;
 
     // Cấp được (D44) là IMPLICIT ở đây: nếu k ∈ visibleKeys thì caller cấp
     // được (vì visible ⇔ caller có). β2b UI vẽ dựa vào entry tồn tại của

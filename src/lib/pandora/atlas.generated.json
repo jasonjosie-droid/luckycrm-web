@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-23T22:03:19+07:00",
-  "gitSha": "ddb20677",
+  "generatedAt": "2026-09-23T23:26:24+07:00",
+  "gitSha": "e27ffede",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
@@ -333,7 +333,7 @@
     {
       "href": "/settings/enrichment-providers",
       "file": "src/app/(dash)/settings/enrichment-providers/page.tsx",
-      "hash": "968a25bc"
+      "hash": "d296301d"
     },
     {
       "href": "/settings/feature-access",
@@ -750,7 +750,7 @@
     {
       "path": "/api/ai/keys/probe",
       "file": "src/app/api/ai/keys/probe/route.ts",
-      "hash": "147d037e",
+      "hash": "347b0676",
       "methods": [
         "GET"
       ]
@@ -1372,7 +1372,7 @@
     {
       "path": "/api/enrichment/keys/probe",
       "file": "src/app/api/enrichment/keys/probe/route.ts",
-      "hash": "787268f3",
+      "hash": "822f4534",
       "methods": [
         "GET"
       ]
@@ -1835,7 +1835,7 @@
     {
       "path": "/api/permissions",
       "file": "src/app/api/permissions/route.ts",
-      "hash": "f4d88259",
+      "hash": "5d466b22",
       "methods": [
         "GET",
         "POST",
@@ -2350,7 +2350,7 @@
     {
       "path": "/api/workspaces/[id]/invites",
       "file": "src/app/api/workspaces/[id]/invites/route.ts",
-      "hash": "3d98e872",
+      "hash": "5a85c77a",
       "methods": [
         "GET",
         "POST"
@@ -2359,7 +2359,7 @@
     {
       "path": "/api/workspaces/[id]/lpp-tokens",
       "file": "src/app/api/workspaces/[id]/lpp-tokens/route.ts",
-      "hash": "84301483",
+      "hash": "04f7a74e",
       "methods": [
         "GET",
         "POST"
@@ -2368,7 +2368,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "6e4e4f13",
+      "hash": "e40b708c",
       "methods": [
         "GET",
         "POST",
@@ -3284,8 +3284,8 @@
     },
     {
       "path": "src/lib/access/extract-domains-gate.ts",
-      "loc": 87,
-      "hash": "f39daadb"
+      "loc": 88,
+      "hash": "2f36b86b"
     },
     {
       "path": "src/lib/activity/emit.ts",
@@ -3315,7 +3315,7 @@
     {
       "path": "src/lib/affiliate-profile/handover.ts",
       "loc": 226,
-      "hash": "f431a47c"
+      "hash": "0e1b571d"
     },
     {
       "path": "src/lib/ai/analyze.ts",
@@ -3554,8 +3554,8 @@
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 231,
-      "hash": "10c47560"
+      "loc": 238,
+      "hash": "d207b3e5"
     },
     {
       "path": "src/lib/avatar-hash.ts",
@@ -3889,8 +3889,8 @@
     },
     {
       "path": "src/lib/effective-workspace-lookup.ts",
-      "loc": 71,
-      "hash": "f4f655ff"
+      "loc": 72,
+      "hash": "fb5e1b42"
     },
     {
       "path": "src/lib/email.ts",
@@ -4370,7 +4370,7 @@
     {
       "path": "src/lib/widget-data.ts",
       "loc": 177,
-      "hash": "32b5588d"
+      "hash": "0d4f5481"
     },
     {
       "path": "src/lib/widgets.ts",
@@ -20530,7 +20530,7 @@
         "role"
       ],
       "evidence": [
-        "helper:checkApiRole@169"
+        "helper:checkApiRole@171"
       ],
       "inlineSignals": [
         {
@@ -20539,15 +20539,15 @@
         },
         {
           "signal": "getEffectiveRole",
-          "line": 173
+          "line": 175
         },
         {
           "signal": "getEffectiveRole",
-          "line": 266
+          "line": 259
         },
         {
           "signal": "getEffectiveRole",
-          "line": 341
+          "line": 334
         }
       ]
     },

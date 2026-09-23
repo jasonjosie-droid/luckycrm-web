@@ -284,15 +284,17 @@ const membershipSysFirst = [
   );
 }
 
-// §c2 · cookie=system-root · isElevated=TRUE ⇒ TRẢ system-root (giữ nguyên
-// hành vi Mastermind · D45 · D97 — Mastermind vốn để nhìn xuyên nhóm).
+// §c2 · cookie=system-root · isElevated=TRUE ⇒ scope vào membership THẬT với
+// VAI THẬT (D458 · Block 2b: KHÔNG còn stamp wsRole 'SYSTEM'; elevated được
+// validate cookie theo membership y như non-elevated — cookie=1 là membership
+// hợp lệ ⇒ ws-1 với vai thật FOUNDER). Số phận system-root visibility = §1-G.
 {
   const r = pickEffectiveWorkspace({
     isElevated: true, cookieWsId: 1, memberships: membershipSysCk, hiddenSlug: HIDDEN,
   });
   assert(
-    r.wsId === 1 && r.wsRole === 'SYSTEM',
-    `§c2 cookie=1 (system-root) + isElevated=true ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: 1/SYSTEM)`,
+    r.wsId === 1 && r.wsRole === 'FOUNDER',
+    `§c2 cookie=1 (system-root) + isElevated=true ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: 1/FOUNDER · vai thật, no SYSTEM stamp)`,
   );
 }
 
@@ -332,15 +334,16 @@ const membershipSysFirst = [
   );
 }
 
-// §c6 · Ca biên: cookie rỗng + isElevated=true ⇒ trả {null, 'SYSTEM'} (nhất
-// quán hành vi cũ getEffectiveRole isElevated nhánh — không tra membership).
+// §c6 · Ca biên: cookie rỗng + isElevated=true + 0 membership ⇒ {null, null}
+// (D458 · Block 2b: elevated KHÔNG còn wsRole 'SYSTEM' · deny fail-safe khi
+// không giải được workspace — không có membership ⇒ không có vai).
 {
   const r = pickEffectiveWorkspace({
     isElevated: true, cookieWsId: null, memberships: [], hiddenSlug: HIDDEN,
   });
   assert(
-    r.wsId === null && r.wsRole === 'SYSTEM',
-    `§c6 isElevated=true · cookie=null · 0 membership ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: null/SYSTEM)`,
+    r.wsId === null && r.wsRole === null,
+    `§c6 isElevated=true · cookie=null · 0 membership ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: null/null · no SYSTEM stamp)`,
   );
 }
 

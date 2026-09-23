@@ -15,7 +15,8 @@ export const dynamic = 'force-dynamic';
 export default async function Page() {
   const session = await requireSession();
   const eff = await getEffectiveRole(session);
-  const viewerRoleForOwn = session.isElevated ? 'SYSTEM' : (eff.wsRole ?? '');
+  // D458 (Block 2b): elevated's real effective role drives ownership — no synthetic 'SYSTEM'.
+  const viewerRoleForOwn = eff.wsRole ?? '';
   const canOwn = canOwnEnrichmentKey(viewerRoleForOwn);
   return <EnrichmentProvidersClient canOwn={canOwn} viewerRoleForOwn={viewerRoleForOwn} />;
 }

@@ -35,7 +35,7 @@ export function canWrite(role: string) { return hasAtLeastRank(role, 'STAFF'); }
 export function canManageUsers(role: string) { return hasAtLeastRank(role, 'LEADER'); }
 export function canViewAudit(role: string) { return hasAtLeastRank(role, 'LEADER'); }
 export function isFounder(role: string) { return role === 'FOUNDER'; }
-export function hasAtLeast(role: string, min: Role | 'SYSTEM') { return hasAtLeastRank(role, min); }
+export function hasAtLeast(role: string, min: Role) { return hasAtLeastRank(role, min); }
 // D464 (Block 2a): `canBypassWorkspace` REMOVED — no code may bypass workspace
 // scoping. Elevated sessions are scoped to their own membership like everyone
 // (cross-tenant sight is gone). Role-tier semantics stay via wsRole:'SYSTEM' (2b).
@@ -58,16 +58,18 @@ export const getEffectiveRole = cache(
 );
 
 // Effective-role permission gate. Use this instead of hasAtLeast(session.role, …).
-// Elevated bypass; no active-workspace role → deny (fail-safe).
+// No active-workspace role → deny (fail-safe).
+//
+// 🟥 D458 (Block 2b): the `if (session.isElevated) return true` god-mode bypass is
+// REMOVED — an elevated Founder passes role checks by its REAL effective rank
+// (FOUNDER via the resolver), never a rank above FOUNDER. Elevated-only powers are
+// gated separately by `requireElevated`/`checkElevatedApi` (a capability, not a rank).
 //
 // PERF-01β · V1 · React cache() dedupe TRONG cùng RSC render tree. Cache key
 // = (session, min) — reference-equal cho session (1 request = 1 object) + string
-// equality cho min ⇒ N call `hasWsRole(sess, 'LEADER')` = 1 lookup. Nội bộ
-// getEffectiveRole đã cache ở α, nhưng bản thân hasWsRole còn overhead nhánh
-// isElevated + hasAtLeast; wrap ở đây tránh cả overhead đó khi caller lặp args.
+// equality cho min ⇒ N call `hasWsRole(sess, 'LEADER')` = 1 lookup.
 export const hasWsRole = cache(
   async (session: Session, min: Role): Promise<boolean> => {
-    if (session.isElevated) return true;
     const { wsRole } = await getEffectiveRole(session);
     return wsRole ? hasAtLeast(wsRole, min) : false;
   },
@@ -145,9 +147,15 @@ export async function checkApiRole(min: Role): Promise<Session | Response> {
 // K14z-γ-1b · V1 · D168 · nhà chung URL-scoped (§5 ARCHITECTURE_CONTRACT).
 // Handler chạy dưới /api/workspaces/[id]/* nhận wsId TỪ URL param, không phải
 // từ effective workspace của session. Cửa phải kiểm session có Membership tại
-// wsId ĐÓ với role ≥ min. Elevated bypass (K13 · D45). Response 401/403 opaque
-// khuôn checkApiRole. Wrap cache() dedupe intra-request (α V1) — args (number,
-// Role) primitive nên reference/value equality tự động.
+// wsId ĐÓ với role ≥ min. Response 401/403 opaque khuôn checkApiRole. Wrap
+// cache() dedupe intra-request (α V1) — args (number, Role) primitive nên
+// reference/value equality tự động.
+//
+// 🟥 D464 (Block 2b · residue closure): the `if (s.isElevated) return s` bypass is
+// REMOVED — a URL-supplied [id] + a membership-skip = enumerable cross-tenant
+// access (D464 GUARD: any elevated path across a workspace boundary ⇒ FIX). An
+// elevated session must hold a real membership at wsIdFromUrl with role ≥ min,
+// exactly like hasWsRole. Own-ws elevated ops still pass (real FOUNDER rank).
 export const checkApiRoleForWorkspace = cache(async (
   wsIdFromUrl: number,
   min: Role,
@@ -158,7 +166,6 @@ export const checkApiRoleForWorkspace = cache(async (
       status: 401, headers: { 'Content-Type': 'application/json' },
     });
   }
-  if (s.isElevated) return s;
   const m = await prisma.membership.findUnique({
     where: { userId_workspaceId: { userId: s.sub, workspaceId: wsIdFromUrl } },
   });

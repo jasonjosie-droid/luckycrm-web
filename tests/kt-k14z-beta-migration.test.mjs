@@ -135,8 +135,10 @@ assert(hasAtLeastRank('STAFF', 'LEADER') === false, '(d) STAFF fail LEADER (403 
 // FOUNDER migration (admin/currencies POST/PATCH/DELETE) — 3 handler dùng FOUNDER.
 assert(hasAtLeastRank('LEADER', 'FOUNDER') === false, '(d) LEADER fail FOUNDER (admin/currencies write)');
 assert(hasAtLeastRank('FOUNDER', 'FOUNDER') === true, '(d) FOUNDER pass FOUNDER');
-// SYSTEM bypass (checkApiRole bên trong hasWsRole: `if (session.isElevated) return true`)
-assert(hasAtLeastRank('SYSTEM', 'FOUNDER') === true, '(d) SYSTEM bypass FOUNDER');
+// D458 (Block 2b): SYSTEM gỡ khỏi ROLE_RANK — hasAtLeastRank('SYSTEM', …) = false.
+// hasWsRole KHÔNG còn `if (session.isElevated) return true`; elevated pass bằng
+// VAI THẬT (FOUNDER). Năng lực elevated gác riêng qua requireElevated.
+assert(hasAtLeastRank('SYSTEM', 'FOUNDER') === false, '(d) SYSTEM không còn là rank (D458)');
 
 // ── SUMMARY
 console.log(`\n▶ kt/K14z-β TOTAL: ${pass} pass · ${fail} fail`);

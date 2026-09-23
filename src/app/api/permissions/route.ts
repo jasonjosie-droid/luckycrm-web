@@ -123,10 +123,12 @@ async function checkTargetLadder(
     };
   }
 
-  // Ladder theo bậc (D180 · D179/L36 · §3.3) — SYSTEM đi qua chính hàm nhờ
-  // `ROLE_RANK.SYSTEM=9` (D75 tự nhiên). Bậc lạ ⇒ TỪ CHỐI (fail-safe).
-  const callerRoleForDelegation = session.isElevated ? 'SYSTEM' : (wsRole ?? '');
-  if (!canDelegateToRole(callerRoleForDelegation, targetMembership.role)) {
+  // Ladder theo bậc (D180 · D179/L36 · §3.3). D458 (Block 2b): RANK dùng VAI
+  // THẬT (FOUNDER) — không còn coerce 'SYSTEM', không có tier trên FOUNDER. Bậc
+  // lạ ⇒ TỪ CHỐI (fail-safe). 🟥 elevated là NĂNG LỰC admin (uỷ quyền rộng ·
+  // former Mastermind power), gác bằng session.isElevated, KHÔNG phải rank.
+  const callerRoleForDelegation = wsRole ?? '';
+  if (!(session.isElevated || canDelegateToRole(callerRoleForDelegation, targetMembership.role))) {
     return {
       ok: false,
       resp: NextResponse.json(
@@ -205,32 +207,23 @@ export async function GET() {
     grantsByUser.set(g.userId, arr);
   }
 
-  // §2.3 · Vai THẬT của caller — SYSTEM (trạng thái nâng quyền tạm D68) hoặc
-  // wsRole thô. Máy chủ phân giải DANH TÍNH từ phiên — callerRoleReal CẤM
-  // caller-supplied. Bậc lạ ⇒ STAFF fail-safe (khuôn hasAtLeastRank V1b ·
-  // route đã chặn STAFF qua checkApiRole 'LEADER', bảo hiểm chồng).
-  const callerRoleReal: 'STAFF' | 'LEADER' | 'FOUNDER' | 'SYSTEM' =
-    session.isElevated
-      ? 'SYSTEM'
-      : wsRole === 'STAFF' || wsRole === 'LEADER' || wsRole === 'FOUNDER'
-        ? wsRole
-        : 'STAFF';
+  // §2.3 · Vai THẬT của caller = wsRole hiệu dụng (máy chủ phân giải DANH TÍNH
+  // từ phiên — CẤM caller-supplied). Bậc lạ ⇒ STAFF fail-safe (khuôn
+  // hasAtLeastRank V1b · route đã chặn STAFF qua checkApiRole 'LEADER').
+  // D458 (Block 2b): KHÔNG còn coerce 'SYSTEM' — elevated là FOUNDER theo vai
+  // thật; năng lực elevated gác riêng qua caller.isElevated (redact L47/L61).
+  const callerRoleReal: 'STAFF' | 'LEADER' | 'FOUNDER' =
+    wsRole === 'STAFF' || wsRole === 'LEADER' || wsRole === 'FOUNDER'
+      ? wsRole
+      : 'STAFF';
 
-  // Coerce callerRoleReal ⇒ (isElevated, role) cho redact input. redact.mjs L61
-  // (D75) + L47 (D62) short-circuit qua `caller.isElevated`; khi isElevated=true,
-  // `caller.role` chỉ là placeholder (không đọc).
-  const isSystemCaller = callerRoleReal === 'SYSTEM';
-  const roleForRedact: 'STAFF' | 'LEADER' | 'FOUNDER' = isSystemCaller
-    ? 'FOUNDER' // placeholder · isElevated=true short-circuits trong redact
-    : (callerRoleReal as 'STAFF' | 'LEADER' | 'FOUNDER');
-
-  // Siết qua redact hàm thuần (D175 · D62 · D75 · D44).
-  // NextResponse.json(...) nhận `redacted.*` — KHÔNG nhận thẳng memberships.map
-  // (khoá liên kết đối số · khuôn M8-CHÉO/P2i-ĐỐI-SỐ từ β1-FIX-1/2).
+  // Siết qua redact hàm thuần (D175 · D62 · D75 · D44). caller.isElevated =
+  // cờ nâng quyền THẬT của phiên (redact.mjs L47 mở toàn metric · L61 uỷ quyền
+  // theo vai thật). NextResponse.json(...) nhận `redacted.*`.
   const redacted = redact({
     caller: {
-      role: roleForRedact,
-      isElevated: isSystemCaller,
+      role: callerRoleReal,
+      isElevated: !!session.isElevated,
       granted: callerGranted,
     },
     members: memberships.map((m) => ({
