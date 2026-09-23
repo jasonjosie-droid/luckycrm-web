@@ -9,11 +9,11 @@ export const dynamic = 'force-dynamic';
 export default async function WebhooksPage() {
   const session = await requireRole('FOUNDER');
   const ws = await scopeWorkspaceId(session);
-  const webhookWhere = ws === undefined ? {} : { workspaceId: ws };
+  const webhookWhere = { workspaceId: ws };
   const [webhooks, recentDeliveries] = await Promise.all([
     prisma.webhook.findMany({ where: webhookWhere, orderBy: { createdAt: 'desc' } }),
     prisma.webhookDelivery.findMany({
-      where: ws === undefined ? {} : { webhook: { workspaceId: ws } },
+      where: { webhook: { workspaceId: ws } },
       orderBy: { deliveredAt: 'desc' }, take: 30,
       include: { webhook: { select: { name: true } } },
     }),

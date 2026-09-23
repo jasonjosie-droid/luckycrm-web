@@ -15,7 +15,7 @@ export async function GET() {
   const session = await requireSession();
   const ws = await scopeWorkspaceId(session);
   const items = await prisma.scheduledReport.findMany({
-    where: ws === undefined ? {} : { workspaceId: ws === -1 ? -1 : ws },
+    where: { workspaceId: ws },
     orderBy: { createdAt: 'asc' },
   });
   return NextResponse.json({ ok: true, items });

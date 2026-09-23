@@ -18,7 +18,7 @@ export async function GET() {
   // go-live-3f X4: ApiKey.workspaceId NOT NULL (P2.D). Scope by active ws.
   const ws = await scopeWorkspaceId(session);
   const keys = await prisma.apiKey.findMany({
-    where: ws === undefined ? {} : { workspaceId: ws },
+    where: { workspaceId: ws },
     orderBy: { createdAt: 'desc' },
     select: { id: true, name: true, prefix: true, scopes: true, status: true, lastUsedAt: true, lastUsedIp: true, expiresAt: true, createdAt: true },
   });

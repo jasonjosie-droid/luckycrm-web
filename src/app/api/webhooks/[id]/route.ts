@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 // audit-batch-2 B2.a: verify webhook thuộc caller's workspace.
 async function findVisible(session: Session, id: number) {
   const ws = await scopeWorkspaceId(session);
-  const where = ws === undefined ? { id } : { AND: [{ id }, { workspaceId: ws }] };
+  const where = { AND: [{ id }, { workspaceId: ws }] };
   return prisma.webhook.findFirst({ where });
 }
 

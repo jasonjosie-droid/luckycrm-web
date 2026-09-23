@@ -14,7 +14,7 @@ export default async function TelegramPage() {
   const session = await requireSession();
   const ws = await scopeWorkspaceId(session);
   const configsWhere: { workspaceId?: number } =
-    ws === undefined || ws === -1 ? { workspaceId: -1 } : { workspaceId: ws };
+    ws === -1 ? { workspaceId: -1 } : { workspaceId: ws };
   // H4 fix: never ship raw botToken into a Client Component prop (would land in
   // the browser HTML/RSC payload). Mask before passing.
   const configs = (await prisma.telegramConfig.findMany({ where: configsWhere, orderBy: { createdAt: 'asc' } })).map(maskTelegramRow);

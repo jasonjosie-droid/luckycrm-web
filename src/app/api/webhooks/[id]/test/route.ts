@@ -16,10 +16,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const wid = Number(id);
   // audit-batch-2 B2.a: verify webhook thuộc caller's workspace.
   const ws = await scopeWorkspaceId(session);
-  if (ws !== undefined) {
-    const w = await prisma.webhook.findFirst({ where: { AND: [{ id: wid }, { workspaceId: ws }] }, select: { id: true } });
-    if (!w) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  }
+  const w = await prisma.webhook.findFirst({ where: { AND: [{ id: wid }, { workspaceId: ws }] }, select: { id: true } });
+  if (!w) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   const result = await deliverTestWebhook(wid);
   await audit(session, { action: 'WEBHOOK.TEST', target: 'webhook', targetId: id, meta: result, ip: ipFromRequest(req) });
   return NextResponse.json(result);

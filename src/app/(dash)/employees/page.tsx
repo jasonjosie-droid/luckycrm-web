@@ -13,12 +13,12 @@ export default async function EmployeesPage() {
   const ws = await scopeWorkspaceId(session);
   const [employees, departments] = await Promise.all([
     prisma.employee.findMany({
-      where: ws === undefined ? {} : { workspaceId: ws },
+      where: { workspaceId: ws },
       orderBy: { createdAt: 'asc' },
       include: { _count: { select: { accounts: true, loginEmails: true } }, department: { select: { name: true, code: true } } },
     }),
     prisma.department.findMany({
-      where: { status: 'ACTIVE', ...(ws === undefined ? {} : { workspaceId: ws }) },
+      where: { status: 'ACTIVE', workspaceId: ws },
       select: { id: true, name: true, code: true },
       orderBy: { code: 'asc' },
     }),

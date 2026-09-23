@@ -36,16 +36,14 @@ export async function POST(req: Request) {
   const employeeId = Number(body.employeeId);
   // audit-wave-1 F-13: verify BOTH card + employee thuộc caller's workspace.
   const ws = await scopeWorkspaceId(session);
-  if (ws !== undefined) {
-    const card = await prisma.prepaidCard.findFirst({
-      where: { AND: [{ id: cardId }, { workspaceId: ws }] },
-      select: { id: true },
-    });
-    if (!card) return NextResponse.json({ ok: false, error: 'card-not-visible' }, { status: 400 });
-    const empFilter = await visibleEmployeesFilter(session);
-    const emp = await prisma.employee.findFirst({ where: { AND: [{ id: employeeId }, empFilter] }, select: { id: true } });
-    if (!emp) return NextResponse.json({ ok: false, error: 'employee-not-visible' }, { status: 400 });
-  }
+  const card = await prisma.prepaidCard.findFirst({
+    where: { AND: [{ id: cardId }, { workspaceId: ws }] },
+    select: { id: true },
+  });
+  if (!card) return NextResponse.json({ ok: false, error: 'card-not-visible' }, { status: 400 });
+  const empFilter = await visibleEmployeesFilter(session);
+  const emp = await prisma.employee.findFirst({ where: { AND: [{ id: employeeId }, empFilter] }, select: { id: true } });
+  if (!emp) return NextResponse.json({ ok: false, error: 'employee-not-visible' }, { status: 400 });
   const created = await assignmentRepo.create({
     cardId,
     employeeId,

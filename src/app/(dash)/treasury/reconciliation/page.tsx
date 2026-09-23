@@ -105,22 +105,9 @@ export default async function ReconciliationPage(
   const ws = await scopeWorkspaceId(session);
   const writeWsId = await writeWorkspaceId(session);
 
-  // RULE-2 · SYSTEM view=all (ws === undefined) ⇒ empty state, KHÔNG gộp chéo.
-  // Prompt §K9a V2 "Chạy PER WORKSPACE · (h) của nhóm A không bù trừ nhóm B".
-  if (ws === undefined && session.isSystem) {
-    return (
-      <div className="max-w-3xl mx-auto py-sp-10 px-sp-2">
-        <h1 className="text-2xl font-strong text-primary mb-3">Đối soát ký quỹ</h1>
-        <div className="rounded-box border border-decorative bg-surface-panel p-6">
-          <p className="text-secondary">
-            Phương trình đóng 8 số hạng (D32 · §K.2) chạy <b>per workspace</b>. Ở chế độ
-            SYSTEM view=all số của một nhóm sẽ bù trừ nhóm khác — vi phạm RULE-2.
-            Chọn một workspace ở nút chọn workspace (góc trên bên phải) để mở đối soát của nhóm đó.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  // D464 (Block 2a): removed the dead `ws === undefined && session.isSystem`
+  // empty-state branch — scopeWorkspaceId no longer returns undefined (elevated
+  // now resolves to its own ws or the -1 block sentinel handled just below).
   if (ws === -1) {
     // scopeWorkspaceId fail-safe → không thấy dữ liệu, tránh render bảng rỗng gây hiểu nhầm.
     return (
@@ -145,7 +132,7 @@ export default async function ReconciliationPage(
   // ─── Đợt nạp trong kỳ · outflowVnd (Σ topupSourceToVnd) + (f) sumFeeVnd ─
   const topupsInPeriod = await prisma.campaignTopup.findMany({
     where: {
-      ...(ws !== undefined ? { workspaceId: ws } : {}),
+      workspaceId: ws,
       date: { gte: from, lte: to },
     },
     include: { currencyRef: { select: { id: true, code: true, decimals: true } } },
@@ -172,7 +159,7 @@ export default async function ReconciliationPage(
   // ─── (a)(b)(c) Custody snapshots ≤ toMonth · pick latest per (kind × name × currency) ─
   const custodyRaw = await prisma.custodyBalanceSnapshot.findMany({
     where: {
-      ...(ws !== undefined ? { workspaceId: ws } : {}),
+      workspaceId: ws,
       periodKey: { lte: toMonth },
     },
     include: { currency: { select: { id: true, code: true, decimals: true } } },
@@ -208,7 +195,7 @@ export default async function ReconciliationPage(
     // giá vốn TRUNG BÌNH đã mua).
     const rows = await prisma.campaignTopup.findMany({
       where: {
-        ...(ws !== undefined ? { workspaceId: ws } : {}),
+        workspaceId: ws,
         currency: code,
         amountSource: { not: null },
         rateVndPerUnit: { not: null },
@@ -331,7 +318,7 @@ export default async function ReconciliationPage(
   // `currencyRateMap` (giá vốn workspace kỳ cuối · D30a · CẤM Wise-frozen).
   const transfersInPeriod = await prisma.treasuryTransfer.findMany({
     where: {
-      ...(ws !== undefined ? { workspaceId: ws } : {}),
+      workspaceId: ws,
       date: {
         gte: new Date(`${from}T00:00:00Z`),
         lte: new Date(`${to}T23:59:59.999Z`),
@@ -394,12 +381,12 @@ export default async function ReconciliationPage(
 
   // K9b · TreasuryAccount + TreasuryTransfer cho 2 tab (nhịp 2 · D32).
   const treasuryAccountsRaw = await prisma.treasuryAccount.findMany({
-    where: { ...(ws !== undefined ? { workspaceId: ws } : {}) },
+    where: { workspaceId: ws },
     orderBy: [{ active: 'desc' }, { kind: 'asc' }, { name: 'asc' }],
   });
   const treasuryTransfersRaw = await prisma.treasuryTransfer.findMany({
     where: {
-      ...(ws !== undefined ? { workspaceId: ws } : {}),
+      workspaceId: ws,
       date: {
         gte: new Date(`${from}T00:00:00Z`),
         lte: new Date(`${to}T23:59:59.999Z`),

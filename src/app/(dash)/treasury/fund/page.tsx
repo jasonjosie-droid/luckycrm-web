@@ -131,7 +131,7 @@ export default async function FundPage(
     expenseRepo.list({ category: 'Rút quỹ', workspaceId: ws }),
     prisma.expense.findMany({
       where: {
-        ...(ws !== undefined ? { workspaceId: ws } : {}),
+        workspaceId: ws,
         NOT: { category: 'Rút quỹ' },
       },
       orderBy: { date: 'desc' },
@@ -173,7 +173,7 @@ export default async function FundPage(
     // cảnh báo (chưa bán = float · CẤM quy đổi · D31).
     prisma.commissionEntry.findMany({
       where: {
-        ...(ws !== undefined ? { workspaceId: ws } : {}),
+        workspaceId: ws,
         earnedMonth: { gte: fromMonth, lte: toMonth },
       },
       select: { id: true, currency: true, grossAmount: true, saleRateVnd: true, soldAt: true },
@@ -211,7 +211,7 @@ export default async function FundPage(
   }
   const otherExpenseInPeriod = await prisma.expense.findMany({
     where: {
-      ...(ws !== undefined ? { workspaceId: ws } : {}),
+      workspaceId: ws,
       date: { gte: from, lte: to },
       NOT: { category: 'Rút quỹ' },
     },

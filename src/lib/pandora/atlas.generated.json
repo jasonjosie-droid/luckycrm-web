@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-23T15:45:00+07:00",
-  "gitSha": "07b345c1",
+  "generatedAt": "2026-09-23T19:18:22+07:00",
+  "gitSha": "bb9a9fa0",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
@@ -138,7 +138,7 @@
     {
       "href": "/api-keys",
       "file": "src/app/(dash)/api-keys/page.tsx",
-      "hash": "81c01418"
+      "hash": "1a41715a"
     },
     {
       "href": "/attendance",
@@ -173,7 +173,7 @@
     {
       "href": "/commission",
       "file": "src/app/(dash)/commission/page.tsx",
-      "hash": "01ad756e"
+      "hash": "ffdf6ad1"
     },
     {
       "href": "/dashboard",
@@ -193,7 +193,7 @@
     {
       "href": "/employees",
       "file": "src/app/(dash)/employees/page.tsx",
-      "hash": "5f767d84"
+      "hash": "af7c045e"
     },
     {
       "href": "/employees/activity",
@@ -213,7 +213,7 @@
     {
       "href": "/expenses",
       "file": "src/app/(dash)/expenses/page.tsx",
-      "hash": "e6d9d5a9"
+      "hash": "27951069"
     },
     {
       "href": "/extension-guide",
@@ -353,7 +353,7 @@
     {
       "href": "/settings/mail-resources",
       "file": "src/app/(dash)/settings/mail-resources/page.tsx",
-      "hash": "a8554846"
+      "hash": "81f1809d"
     },
     {
       "href": "/settings/pandora",
@@ -378,7 +378,7 @@
     {
       "href": "/telegram",
       "file": "src/app/(dash)/telegram/page.tsx",
-      "hash": "e2890f93"
+      "hash": "f3a16733"
     },
     {
       "href": "/traffic-analysis",
@@ -388,12 +388,12 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "1d69300a"
+      "hash": "fd47a1fd"
     },
     {
       "href": "/treasury/reconciliation",
       "file": "src/app/(dash)/treasury/reconciliation/page.tsx",
-      "hash": "4e98dfda"
+      "hash": "70d81811"
     },
     {
       "href": "/users",
@@ -408,7 +408,7 @@
     {
       "href": "/webhooks",
       "file": "src/app/(dash)/webhooks/page.tsx",
-      "hash": "c40e9005"
+      "hash": "3db0c164"
     },
     {
       "href": "/workspaces",
@@ -608,7 +608,7 @@
     {
       "path": "/api/affiliate-offers/[id]/generate-code",
       "file": "src/app/api/affiliate-offers/[id]/generate-code/route.ts",
-      "hash": "1761f299",
+      "hash": "154836af",
       "methods": [
         "POST"
       ]
@@ -857,7 +857,7 @@
     {
       "path": "/api/api-keys",
       "file": "src/app/api/api-keys/route.ts",
-      "hash": "4402463b",
+      "hash": "ff666835",
       "methods": [
         "GET",
         "POST"
@@ -866,7 +866,7 @@
     {
       "path": "/api/api-keys/[id]",
       "file": "src/app/api/api-keys/[id]/route.ts",
-      "hash": "be05aeba",
+      "hash": "fdf22900",
       "methods": [
         "DELETE"
       ]
@@ -1346,7 +1346,7 @@
     {
       "path": "/api/enrichment/apply-to-offer",
       "file": "src/app/api/enrichment/apply-to-offer/route.ts",
-      "hash": "23875ba4",
+      "hash": "a38806b6",
       "methods": [
         "POST"
       ]
@@ -1640,7 +1640,7 @@
     {
       "path": "/api/mail-resources/[id]/assignments",
       "file": "src/app/api/mail-resources/[id]/assignments/route.ts",
-      "hash": "2df79f8c",
+      "hash": "607ffc5b",
       "methods": [
         "POST",
         "DELETE"
@@ -1707,7 +1707,7 @@
     {
       "path": "/api/offers",
       "file": "src/app/api/offers/route.ts",
-      "hash": "037b01ca",
+      "hash": "cbe1a8e5",
       "methods": [
         "GET",
         "POST"
@@ -1716,7 +1716,7 @@
     {
       "path": "/api/offers/[id]",
       "file": "src/app/api/offers/[id]/route.ts",
-      "hash": "d91f8172",
+      "hash": "17fdbd75",
       "methods": [
         "PATCH"
       ]
@@ -1724,7 +1724,7 @@
     {
       "path": "/api/offers/[id]/enrich",
       "file": "src/app/api/offers/[id]/enrich/route.ts",
-      "hash": "2ce9e1c0",
+      "hash": "80494f9a",
       "methods": [
         "GET"
       ]
@@ -1732,7 +1732,7 @@
     {
       "path": "/api/offers/[id]/enrich-apply",
       "file": "src/app/api/offers/[id]/enrich-apply/route.ts",
-      "hash": "e750e60b",
+      "hash": "4a77f606",
       "methods": [
         "POST"
       ]
@@ -1740,7 +1740,7 @@
     {
       "path": "/api/offers/[id]/participations",
       "file": "src/app/api/offers/[id]/participations/route.ts",
-      "hash": "bee17591",
+      "hash": "c90b85eb",
       "methods": [
         "GET",
         "POST"
@@ -1864,7 +1864,7 @@
     {
       "path": "/api/reports",
       "file": "src/app/api/reports/route.ts",
-      "hash": "17f326ec",
+      "hash": "163313e8",
       "methods": [
         "GET",
         "POST"
@@ -1873,7 +1873,7 @@
     {
       "path": "/api/reports/[id]",
       "file": "src/app/api/reports/[id]/route.ts",
-      "hash": "0e322955",
+      "hash": "67f138ce",
       "methods": [
         "PUT",
         "DELETE"
@@ -2011,7 +2011,7 @@
     {
       "path": "/api/telegram",
       "file": "src/app/api/telegram/route.ts",
-      "hash": "875b28a4",
+      "hash": "c3e37825",
       "methods": [
         "GET",
         "POST"
@@ -2020,7 +2020,7 @@
     {
       "path": "/api/telegram/[id]",
       "file": "src/app/api/telegram/[id]/route.ts",
-      "hash": "e6380997",
+      "hash": "4d5e70a8",
       "methods": [
         "PUT",
         "DELETE"
@@ -2029,7 +2029,7 @@
     {
       "path": "/api/telegram/test",
       "file": "src/app/api/telegram/test/route.ts",
-      "hash": "519d40ab",
+      "hash": "7ffd0ba0",
       "methods": [
         "POST"
       ]
@@ -2098,7 +2098,7 @@
     {
       "path": "/api/treasury/assignments",
       "file": "src/app/api/treasury/assignments/route.ts",
-      "hash": "4911b872",
+      "hash": "82d683da",
       "methods": [
         "GET",
         "POST"
@@ -2116,7 +2116,7 @@
     {
       "path": "/api/treasury/custody",
       "file": "src/app/api/treasury/custody/route.ts",
-      "hash": "8cd5745c",
+      "hash": "6a144946",
       "methods": [
         "GET",
         "POST"
@@ -2314,7 +2314,7 @@
     {
       "path": "/api/webhooks",
       "file": "src/app/api/webhooks/route.ts",
-      "hash": "4450173a",
+      "hash": "1b0d1813",
       "methods": [
         "GET",
         "POST"
@@ -2323,7 +2323,7 @@
     {
       "path": "/api/webhooks/[id]",
       "file": "src/app/api/webhooks/[id]/route.ts",
-      "hash": "50daabcd",
+      "hash": "7e64afe3",
       "methods": [
         "GET",
         "PUT",
@@ -2333,7 +2333,7 @@
     {
       "path": "/api/webhooks/[id]/test",
       "file": "src/app/api/webhooks/[id]/test/route.ts",
-      "hash": "7fef3ad2",
+      "hash": "af83663e",
       "methods": [
         "POST"
       ]
@@ -4084,8 +4084,8 @@
     },
     {
       "path": "src/lib/offers/blacklist-check.ts",
-      "loc": 107,
-      "hash": "415b09be"
+      "loc": 105,
+      "hash": "003de9aa"
     },
     {
       "path": "src/lib/offers/constants.ts",
@@ -4099,8 +4099,8 @@
     },
     {
       "path": "src/lib/offers/list.ts",
-      "loc": 161,
-      "hash": "282b1def"
+      "loc": 159,
+      "hash": "cf57b524"
     },
     {
       "path": "src/lib/offers/mask.ts",
@@ -4389,8 +4389,8 @@
     },
     {
       "path": "src/lib/ws-scope.ts",
-      "loc": 47,
-      "hash": "b78d2b05"
+      "loc": 48,
+      "hash": "f5f32b79"
     }
   ],
   "lppFiles": [
@@ -20395,7 +20395,7 @@
       "evidence": [
         "helper:requireSession@33",
         "helper:scopeWorkspaceId@43",
-        "helper:checkApiRole@63"
+        "helper:checkApiRole@61"
       ],
       "inlineSignals": []
     },

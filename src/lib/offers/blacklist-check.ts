@@ -43,9 +43,7 @@ export async function checkBlacklistedDomains(
 
   const normSet = new Set(pairs.map((p) => p.norm));
   const ws = await scopeWorkspaceId(session);
-  const wsClause = ws === undefined
-    ? {}
-    : { workspaceId: ws === -1 ? -1 : ws };
+  const wsClause = { workspaceId: ws };
 
   // Query TẤT CẢ offer BLACKLISTED trong ws — bảng nhỏ (spec: 38 offer prod),
   // filter theo normalized domain in-memory rẻ hơn LOWER() SQL cho tập nhỏ.

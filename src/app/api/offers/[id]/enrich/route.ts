@@ -24,9 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   }
   // Visibility: offer thuộc workspace hiện tại.
   const ws = await scopeWorkspaceId(session);
-  const wsClause = ws === undefined
-    ? {}
-    : { workspaceId: ws === -1 ? -1 : ws };
+  const wsClause = { workspaceId: ws };
   const check = await prisma.affiliateOffer.findFirst({
     where: { AND: [{ id: offerId }, wsClause] },
     select: { id: true },

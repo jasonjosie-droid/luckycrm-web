@@ -10,7 +10,7 @@ export default async function ApiKeysPage() {
   // P-B.3 fix: explicit workspace filter (no ALS dependency). Was fully unscoped.
   const ws = await scopeWorkspaceId(session);
   const keys = await prisma.apiKey.findMany({
-    where: ws === undefined ? {} : { workspaceId: ws },
+    where: { workspaceId: ws },
     orderBy: { createdAt: 'desc' },
     select: { id: true, name: true, prefix: true, scopes: true, status: true, lastUsedAt: true, lastUsedIp: true, expiresAt: true, createdAt: true },
   });

@@ -64,9 +64,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   // Visibility: offer phải thuộc workspace hiện tại (SYSTEM bypass).
   const ws = await scopeWorkspaceId(session);
-  const wsClause = ws === undefined
-    ? {}
-    : { workspaceId: ws === -1 ? -1 : ws };
+  const wsClause = { workspaceId: ws };
   const existing = await prisma.affiliateOffer.findFirst({
     where: { AND: [{ id: offerId }, wsClause] },
     select: {

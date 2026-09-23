@@ -14,7 +14,7 @@ async function findVisibleReport(session: Session, id: number) {
   const report = await prisma.scheduledReport.findUnique({ where: { id } });
   if (!report) return null;
   const ws = await scopeWorkspaceId(session);
-  if (ws === undefined || ws === -1) return null;
+  if (ws === -1) return null;
   return report.workspaceId === ws ? report : null;
 }
 

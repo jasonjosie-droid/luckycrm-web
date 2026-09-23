@@ -33,9 +33,7 @@ export async function POST(
   // LEADER's scopeWorkspaceId returns a positive id (or -1 if no membership,
   // in which case the findFirst below returns null and we surface 404).
   const ws = await scopeWorkspaceId(session);
-  const wsClause: Record<string, unknown> = ws === undefined
-    ? {}
-    : { workspaceId: ws === -1 ? -1 : ws };
+  const wsClause: Record<string, unknown> = { workspaceId: ws };
 
   const existing = await prisma.affiliateOffer.findFirst({
     where: { AND: [{ id: offerId }, wsClause] },

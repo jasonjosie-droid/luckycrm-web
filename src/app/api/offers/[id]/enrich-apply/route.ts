@@ -52,9 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Visibility + fetch existing values TRONG 1 lượt.
   const ws = await scopeWorkspaceId(session);
-  const wsClause = ws === undefined
-    ? {}
-    : { workspaceId: ws === -1 ? -1 : ws };
+  const wsClause = { workspaceId: ws };
   const existing = await prisma.affiliateOffer.findFirst({
     where: { AND: [{ id: offerId }, wsClause] },
     select: {
