@@ -1,4 +1,4 @@
-# Auth Contract — 14 năng lực public (SINH RA · D148 §5 · CẤM gõ tay)
+# Auth Contract — 13 năng lực public (SINH RA · D148 §5 · CẤM gõ tay)
 
 > Nguồn: `src/lib/auth-contract.ts` · Sinh bằng: `node scripts/gen-contract.mjs --source auth`
 > Cập nhật: chỉnh `AUTH_CONTRACTS` trong `.ts` rồi chạy lại lệnh trên. **CẤM sửa tay file này.**
@@ -20,7 +20,6 @@
 | 11 | Kiểm vai >= STAFF (được ghi dữ liệu · pure) | `canWrite(role: string) => boolean` · `src/lib/auth.ts` | server: none · client: none | boolean · ok: true (STAFF+) · fail: false (< STAFF) | 200 · false returned (role < STAFF) | (pure — no lock) | M2/M2 |
 | 12 | Kiểm vai >= LEADER (quản lý người trong WS · pure) | `canManageUsers(role: string) => boolean` · `src/lib/auth.ts` | server: none · client: none | boolean · ok: true (LEADER+) · fail: false (< LEADER) | 200 · false returned (role < LEADER) | (pure — no lock) | M2/M2 |
 | 13 | Kiểm vai >= LEADER (xem audit log · pure) | `canViewAudit(role: string) => boolean` · `src/lib/auth.ts` | server: none · client: none | boolean · ok: true (LEADER+) · fail: false (< LEADER) | 200 · false returned (role < LEADER) | (pure — no lock) | M2/M2 |
-| 14 | Kiểm session.isSystem = true (bỏ qua tầng WS · pure · P-D elevation-aware) | `canBypassWorkspace(session: Pick<Session, "isSystem">) => boolean` · `src/lib/auth.ts` | server: none · client: none | boolean · ok: true (session.isSystem) · fail: false | 200 · false returned (session.isSystem falsy (elevation hết hạn ⇒ getSession auto-downgrade thành false)) | (pure — no lock) | M2/M2 |
 
 ## Câu THỪA KẾ (D148 §7)
 

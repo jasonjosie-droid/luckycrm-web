@@ -13,14 +13,14 @@ export async function GET() {
   // audit-wave-3 F-33: mirror SSR /users page — scope by workspace membership.
   // Non-SYSTEM: only users linked to an employee in active ws + workspace members.
   const [empFilter] = await Promise.all([visibleEmployeesFilter(session)]);
-  const usersWhere = session.isSystem
-    ? {}
-    : {
-        OR: [
-          { employees: { some: empFilter } },
-          { memberships: { some: { workspaceId: activeWs ?? -1 } } },
-        ],
-      };
+  // D464 (Block 2a): EVERY session — incl. elevated — sees only users tied to its
+  // OWN workspace (via Employee/Membership); no cross-tenant all-users list.
+  const usersWhere = {
+    OR: [
+      { employees: { some: empFilter } },
+      { memberships: { some: { workspaceId: activeWs ?? -1 } } },
+    ],
+  };
   // go-live-3f X1c: User 1:N Employee. Expose linked Employee id for active ws only.
   const rawUsers = await prisma.user.findMany({
     where: usersWhere,

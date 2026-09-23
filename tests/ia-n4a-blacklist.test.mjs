@@ -157,10 +157,11 @@ assert(
   /export\s+async\s+function\s+checkBlacklistedDomains\s*\(/.test(checkerSrc),
   '(c-4b) export checkBlacklistedDomains (plural)',
 );
-// (c-5) Scope theo workspace — scopeWorkspaceId import + isSystem branch.
+// (c-5) D464 (Block 2a): scope theo workspace qua scopeWorkspaceId — KHÔNG còn
+// nhánh SYSTEM bypass (elevated scoped như mọi người · resolver đã validate).
 assert(
-  /scopeWorkspaceId/.test(checkerSrc) && /isSystem/.test(checkerSrc),
-  '(c-5) blacklist-check scope theo workspace + SYSTEM bypass',
+  /scopeWorkspaceId/.test(checkerSrc) && !/isSystem/.test(checkerSrc),
+  '(c-5) blacklist-check scope theo workspace · KHÔNG còn SYSTEM bypass (D464)',
 );
 
 // ═════════════════════════════════════════════════════════════════════════

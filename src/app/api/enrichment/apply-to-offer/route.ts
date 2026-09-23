@@ -90,7 +90,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'invalid-body', hint: 'offerId invalid' }, { status: 400 });
   }
 
-  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+  const ws = await scopeWorkspaceId(session);
   const wsClause = ws === undefined ? {} : { workspaceId: ws === -1 ? -1 : ws };
 
   const existing = await prisma.affiliateOffer.findFirst({

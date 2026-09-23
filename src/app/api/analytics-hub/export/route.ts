@@ -128,8 +128,9 @@ async function fetchRowsForTab(
 
   const filter = await visibleAccountsFilter(session);
   const visibleCids = await visibleCidList(session);
-  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
-  const activeWs = session.isSystem ? null : (await resolveEffectiveWorkspaceId(session)).wsId;
+  // HF-WS-SOURCE (D110b) + D464 (Block 2a): elevated cũng qua resolver đã
+  // validate membership — không còn nhánh SYSTEM null (all-tenant export).
+  const activeWs = (await resolveEffectiveWorkspaceId(session)).wsId;
 
   switch (tab) {
     case 'commission': {
@@ -208,7 +209,8 @@ async function fetchRowsForTab(
       const rows = await prisma.expense.findMany({
         where: {
           date: { gte: range.from, lte: range.to },
-          ...(activeWs ? { workspaceId: activeWs } : {}),
+          // D464 (Block 2a): no active ws ⇒ block (never {} = all-tenant export).
+          workspaceId: activeWs ?? -1,
           ...(parsed.category ? { category: parsed.category } : {}),
         },
         select: {

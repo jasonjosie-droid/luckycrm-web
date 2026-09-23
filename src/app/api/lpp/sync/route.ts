@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { resolveLppToken, getSystemRootWorkspaceId, touchLppTokenTelemetry } from '@/lib/lpp-auth';
+import { resolveLppToken, touchLppTokenTelemetry } from '@/lib/lpp-auth';
 import { ipFromHeaders, rateLimitCheck } from '@/lib/rate-limit';
 import { upsertEnvelope, type Envelope } from '@/lib/sync-upsert';
 
@@ -24,14 +24,19 @@ export async function POST(req: Request) {
   try { body = await req.json(); } catch { return NextResponse.json({ ok: false, error: 'invalid-json' }, { status: 400 }); }
 
   const lpp = await resolveLppToken(req);
-  const opaque = !lpp.authenticated;
-  const workspaceId = lpp.authenticated ? lpp.workspaceId : await getSystemRootWorkspaceId();
-  const userIdTag: number | 'opaque' = lpp.authenticated ? lpp.userId : 'opaque';
-  // P-R3: tag CREATE-only ownerUserId for authenticated syncs (opaque → undefined,
-  // account stays owner-less in SYSTEM_ROOT until a real token claims the CID).
-  const ownerUserId: number | undefined = lpp.authenticated ? lpp.userId : undefined;
-  const sourceTag = lpp.authenticated ? 'lpp-v2' : `lpp-opaque-${lpp.reason}`;
-  if (lpp.authenticated) touchLppTokenTelemetry(lpp.tokenId, ipKey);
+  // D459/D464 (Block 2a · de-stealth): an untokened / invalid LPP write is
+  // REJECTED with 401 — no more silent SYSTEM_ROOT "opaque" dump (that dump
+  // target has been removed). A valid Bearer is mandatory.
+  if (!lpp.authenticated) {
+    return NextResponse.json({ ok: false, error: 'unauthorized', reason: lpp.reason }, { status: 401 });
+  }
+  const opaque = false;
+  const workspaceId = lpp.workspaceId;
+  const userIdTag: number = lpp.userId;
+  // P-R3: tag CREATE-only ownerUserId for the authenticated sync.
+  const ownerUserId: number = lpp.userId;
+  const sourceTag = 'lpp-v2';
+  touchLppTokenTelemetry(lpp.tokenId, ipKey);
 
   try {
     const result = await upsertEnvelope(body, { workspaceId, ownerUserId, opaque });

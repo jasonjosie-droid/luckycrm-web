@@ -64,11 +64,12 @@ export const resolveActiveWorkspace = cache(
     if (cookieId) {
       const match = memberships.find((m) => m.workspace.id === cookieId);
       if (match) return { id: match.workspace.id, name: match.workspace.name, slug: match.workspace.slug, role: match.role };
-      // SYSTEM bypass: cookie points to workspace user is not member of — allow with synthetic SYSTEM role.
-      if (session.isSystem) {
-        const ws = await prisma.workspace.findUnique({ where: { id: cookieId } });
-        if (ws) return { id: ws.id, name: ws.name, slug: ws.slug, role: 'SYSTEM' };
-      }
+      // D464 (Block 2a · cross-tenant removal): removed the SYSTEM cookie-bypass
+      // that resolved an elevated session into ANY workspace (synthetic 'SYSTEM'
+      // role) without a membership — that was cross-tenant sight. Elevated now
+      // falls through to its own validated membership below, like everyone else.
+      // (Role-tier semantics keep flowing through wsRole:'SYSTEM' in
+      // effective-workspace-lookup — Block 2b.)
     }
     if (memberships.length === 0) return null;
     const preferred = memberships.find((m) => m.isDefault) || memberships[0];

@@ -24,7 +24,6 @@ import {
   canWrite,
   canManageUsers,
   canViewAudit,
-  canBypassWorkspace,
 } from './auth';
 // V2 γ-2b · type SHARED — extract từ γ-2a (RULE-3 · bản 2/3 dùng chung).
 // Re-export cho backward compat: γ-2a consumer đang `import type { ContractEntry } from '@/lib/auth-contract'`.
@@ -275,22 +274,9 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     locks: [],
     m: { server: 'M2', client: 'M2' },
   },
-  {
-    want: 'Kiểm session.isSystem = true (bỏ qua tầng WS · pure · P-D elevation-aware)',
-    callee: {
-      module: 'src/lib/auth.ts',
-      symbol: 'canBypassWorkspace',
-      signature: '(session: Pick<Session, "isSystem">) => boolean',
-      ref: canBypassWorkspace,
-    },
-    identity: { server: 'none', client: 'none' },
-    returns: { type: 'boolean', okShape: 'true (session.isSystem)', failShape: 'false' },
-    refuses: [{ when: 'session.isSystem falsy (elevation hết hạn ⇒ getSession auto-downgrade thành false)', status: 200, error: 'false returned' }],
-    locks: [],
-    m: { server: 'M2', client: 'M2' },
-  },
 ] as const;
 
-// M1 (V4 test hành vi) nghiệm AUTH_CONTRACTS.length === 14 runtime. Compile-time
-// literal-length assert bỏ qua vì type `readonly ContractEntry[]` không narrow length
-// tới literal 14 (cần retype thành tuple — phình interface không đáng cho 1 assertion).
+// M1 (V4 test hành vi) nghiệm AUTH_CONTRACTS.length === 13 runtime (D464 Block 2a
+// removed `canBypassWorkspace`). Compile-time literal-length assert bỏ qua vì type
+// `readonly ContractEntry[]` không narrow length tới literal (cần retype thành
+// tuple — phình interface không đáng cho 1 assertion).

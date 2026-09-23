@@ -13,7 +13,6 @@ import { getEffectiveRole, type Session } from '../auth';
 import { hasPermission } from '../permissions/server';
 import { resolveActiveWorkspace } from '../workspace';
 import { getViewMode, type ViewMode } from '../view-mode';
-import { getSystemRootWorkspaceId } from '../lpp-auth';
 import { visibleAccountsFilter, visibleEmployeesFilter } from '../access';
 import { computeRoiTerms, aggregateByGateway, num } from './compute-metrics';
 import { computeBudgetFromNetCost } from './budget-terms.mjs';
@@ -148,18 +147,19 @@ function coerceRole(raw: string | null): DashboardRole {
   return 'STAFF';
 }
 
-async function resolveWorkspaceIds(session: Session, viewMode: ViewMode, activeWs: number | null): Promise<number[]> {
-  if (session.isSystem) {
-    if (viewMode === 'all') return []; // sentinel · empty means "no filter"
-    const root = await getSystemRootWorkspaceId();
-    return root ? [root] : [];
-  }
-  return activeWs ? [activeWs] : [];
+// D464 (Block 2a): elevated scopes to its own validated active workspace like
+// everyone — no SYSTEM all-tenant ([]) / system-root branch. No active ws =
+// block-all sentinel [-1] (NEVER [] — an empty array means "no filter" = ALL
+// tenants in wsFilter below).
+function resolveWorkspaceIds(activeWs: number | null): number[] {
+  return activeWs ? [activeWs] : [-1];
 }
 
 // Compose a Prisma workspaceId filter for tables whose reveal semantics are
-// workspace-owned (Commission/Expense/Offer/Program/DailyRollup*). Empty array
-// (from SYSTEM viewmode='all') resolves to no scoping.
+// workspace-owned (Commission/Expense/Offer/Program/DailyRollup*). D464 (Block
+// 2a): resolveWorkspaceIds no longer emits an empty array — every session
+// resolves to [wsId] or the block sentinel [-1]; the empty→no-scoping path is a
+// defensive fallback only.
 function wsFilter(ctx: Ctx): { workspaceId: { in: number[] } } | Record<string, never> {
   return ctx.workspaceIds.length ? { workspaceId: { in: ctx.workspaceIds } } : {};
 }
@@ -181,8 +181,11 @@ async function buildContext(
   // NHẤT giờ là resolveActiveWorkspace: chỉ trả null khi user thực sự không
   // có membership nào (đúng ý đồ gốc "403 tường minh khi bị thu hồi quyền").
   // Xem tests/workspace-resolution-parity.test.mjs — parity guard §5.
-  const active = session.isSystem ? null : await resolveActiveWorkspace(session);
-  if (!session.isSystem && !active) throw new MembershipInactiveError();
+  // D464 (Block 2a): elevated also resolves through the membership-validated
+  // resolveActiveWorkspace — no cross-tenant cookie bypass. No active ws (incl.
+  // an elevated session with no membership) ⇒ MembershipInactiveError → 403/limbo.
+  const active = await resolveActiveWorkspace(session);
+  if (!active) throw new MembershipInactiveError();
   const activeWs = active?.id ?? null;
 
   const { wsRole } = await getEffectiveRole(session);
@@ -200,7 +203,7 @@ async function buildContext(
   // riêng qua `ex` segment (bump c7→c8) — cùng khuôn `ta` HF-1 V4.
   const expenseVisible = await hasPermission(session, 'expense');
   const viewMode = await getViewMode(session);
-  const workspaceIds = await resolveWorkspaceIds(session, viewMode, activeWs);
+  const workspaceIds = resolveWorkspaceIds(activeWs);
 
   // Pre-resolve reveal-aware filters here — they call cookies() internally.
   // Doing this outside the cache boundary keeps the cached function pure.

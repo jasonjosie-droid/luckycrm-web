@@ -121,18 +121,19 @@ for (const [key, def] of Object.entries(CONTRACT_SOURCES)) {
 
   // ─── Source-specific assertions ─────────────────────────────────────────
   if (key === 'auth') {
-    check(`[auth] S1 · 14 symbol import từ ./auth`, () => {
+    check(`[auth] S1 · 13 symbol import từ ./auth`, () => {
       const importBlock = raw.match(/import\s*\{([\s\S]*?)\}\s*from\s*['"`]\.\/auth['"`]/);
       assert(importBlock, 'không tìm thấy import từ ./auth');
       const imported = importBlock[1]
         .split(',')
         .map((s) => s.trim().replace(/\s+as\s+.+$/, ''))
         .filter(Boolean);
+      // D464 (Block 2a): canBypassWorkspace REMOVED (14 → 13 symbols).
       const expected = [
         'requireSession', 'requireRole', 'checkApiRole', 'checkApiRoleForWorkspace',
         'requireSystem', 'checkSystemApi',
         'getSession', 'getEffectiveRole', 'hasWsRole',
-        'hasAtLeast', 'canWrite', 'canManageUsers', 'canViewAudit', 'canBypassWorkspace',
+        'hasAtLeast', 'canWrite', 'canManageUsers', 'canViewAudit',
       ];
       for (const sym of expected) {
         assert(imported.includes(sym), `symbol ${sym} không được import từ ./auth`);

@@ -6,7 +6,6 @@ import { emitEvent } from './event-bus';
 import { fetchWiseRate } from './util/wise-currency';
 import { invalidateDashboardBroad } from './dashboard/cache-invalidator';
 import { classifyFee, isKnownLabel } from './fees-taxonomy';
-import { SYSTEM_ROOT_SLUG } from './lpp-token';
 // §CHOT-SO · PHA 2 (2026-08-26 · D271·D273·D203). decideCloseBookPeriodAction
 // là hàm THUẦN (.mjs+.d.mts) — quyết định LOCK/UNLOCK/null. writeCloseBookPeriodAction
 // là cửa I/O — pre-check + SQL. Tách file để test import trực tiếp helper thật
@@ -719,11 +718,10 @@ export async function upsertEnvelope(body: Envelope, opts: { skipDevice?: boolea
       if (opts.workspaceId != null) {
         createData.workspaceId = opts.workspaceId;
       } else {
-        // Fallback: attempt to look up SYSTEM_ROOT id at runtime.
-        // This branch executes only when caller forgets to pass workspaceId.
-        const root = await prisma.workspace.findUnique({ where: { slug: SYSTEM_ROOT_SLUG }, select: { id: true } });
-        if (!root) throw new Error('workspaceId required and SYSTEM_ROOT not seeded');
-        createData.workspaceId = root.id;
+        // D464 (Block 2a): a new CID with no workspaceId is a caller bug — fail
+        // LOUD. No more silent root-workspace fallback (that dump target is removed;
+        // the LPP endpoints now reject untokened writes with 401 upstream).
+        throw new Error('workspaceId required for a new CID — no default-workspace fallback (D464)');
       }
       // P-R3: ownerUserId set on CREATE only (like workspaceId). Re-sync of a known
       // CID preserves the original owner — update block below never touches it.

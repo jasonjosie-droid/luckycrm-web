@@ -12,14 +12,14 @@ export default async function UsersPage() {
   // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
   const [empFilter, effectiveWs] = await Promise.all([visibleEmployeesFilter(session), resolveEffectiveWorkspaceId(session)]);
   const activeWs = effectiveWs.wsId;
-  const usersWhere = session.isSystem
-    ? {}
-    : {
-        OR: [
-          { employees: { some: empFilter } },
-          { memberships: { some: { workspaceId: activeWs ?? -1 } } },
-        ],
-      };
+  // D464 (Block 2a): EVERY session — incl. elevated — sees only users tied to its
+  // OWN workspace (via Employee/Membership); no cross-tenant all-users list.
+  const usersWhere = {
+    OR: [
+      { employees: { some: empFilter } },
+      { memberships: { some: { workspaceId: activeWs ?? -1 } } },
+    ],
+  };
   const [rawUsers, employees] = await Promise.all([
     prisma.user.findMany({
       where: usersWhere,

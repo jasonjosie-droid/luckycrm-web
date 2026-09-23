@@ -40,7 +40,7 @@ export async function GET(req: Request) {
   // offer khi nhập commission). Không chia sẻ logic với listOffers vì shape
   // khác + không cần 4 tab.
   if (forPicker) {
-    const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+    const ws = await scopeWorkspaceId(session);
     const wsClause: Record<string, unknown> = ws === undefined
       ? {}
       : { workspaceId: ws === -1 ? -1 : ws };

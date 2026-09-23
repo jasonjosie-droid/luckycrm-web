@@ -46,8 +46,10 @@ export default async function ExpensePage({ searchParams }: PgProps) {
   catch (e) { if (e instanceof MembershipInactiveError) redirect('/limbo'); throw e; }
 
   const range = resolveTimeframe(tf);
-  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
-  const activeWs = session.isSystem ? null : (await resolveEffectiveWorkspaceId(session)).wsId;
+  // HF-WS-SOURCE (D110b) + D464 (Block 2a): elevated cũng qua resolver đã
+  // validate membership — không còn nhánh SYSTEM null (all-tenant). (Trang đã
+  // chặn no-membership qua fetchDashboardData → MembershipInactiveError phía trên.)
+  const activeWs = (await resolveEffectiveWorkspaceId(session)).wsId;
 
   const { col, order } = resolveSort('expense', parsed.sort, parsed.order);
   const where = {

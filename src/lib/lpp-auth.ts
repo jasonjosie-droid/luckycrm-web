@@ -1,6 +1,5 @@
-import { cache } from 'react';
 import { prisma } from './db';
-import { extractBearerToken, hashLppToken, SYSTEM_ROOT_SLUG } from './lpp-token';
+import { extractBearerToken, hashLppToken } from './lpp-token';
 
 // P1e.2 (2026-08-03): Shared LppToken resolver used by /api/lpp/* endpoints.
 // Returns either { authenticated: true, ... } or { authenticated: false, reason }.
@@ -25,14 +24,10 @@ export async function resolveLppToken(req: Request): Promise<LppTokenResolved> {
   return { authenticated: true, userId: token.userId, workspaceId: token.workspaceId, tokenId: token.id };
 }
 
-// PERF-01β · V1 · Không args ⇒ React cache() dedupe hoàn hảo trong 1 request.
-// fetch-data.ts dashboard orchestrator gọi khi isSystem+viewMode='all'; nhiều
-// RSC render trong cùng request chia sẻ 1 lần workspace.findUnique.
-export const getSystemRootWorkspaceId = cache(async (): Promise<number> => {
-  const root = await prisma.workspace.findUnique({ where: { slug: SYSTEM_ROOT_SLUG }, select: { id: true } });
-  if (!root) throw new Error('SYSTEM_ROOT workspace not seeded');
-  return root.id;
-});
+// D464 (Block 2a): `getSystemRootWorkspaceId` REMOVED — no code resolves the
+// SYSTEM_ROOT workspace any more (cross-tenant scoping + the untokened-write dump
+// target are gone). The `system-root` slug survives only as the hidden-slug for
+// the workspace-visibility filter (Task C · pending the §1-G data call).
 
 export function touchLppTokenTelemetry(tokenId: number, ip: string) {
   return prisma.lppToken.update({

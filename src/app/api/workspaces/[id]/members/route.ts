@@ -15,8 +15,10 @@ import {
 
 export const runtime = 'nodejs';
 
-async function resolveManagerRole(userId: number, workspaceId: number, isSystem: boolean | undefined): Promise<{ ok: true; role: string } | { ok: false }> {
-  if (isSystem) return { ok: true, role: 'FOUNDER' }; // K13 · isSystem bypass — coi như FOUNDER cho helper thang mời.
+// D464 (Block 2a): removed the isSystem cross-ws bypass — an elevated session
+// manages members only in a workspace it holds a real LEADER+ membership in.
+// (Role-tier SYSTEM:9 semantics stay in the shared helpers — Block 2b.)
+async function resolveManagerRole(userId: number, workspaceId: number): Promise<{ ok: true; role: string } | { ok: false }> {
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
   if (!m || !hasAtLeast(m.role, 'LEADER')) return { ok: false };
   return { ok: true, role: m.role };
@@ -30,8 +32,9 @@ async function resolveManagerRole(userId: number, workspaceId: number, isSystem:
 // migrate. STAFF + m.canViewTeam=true là opt-in per membership hợp lệ; prepend
 // gate LEADER+ sẽ REGRESSION quyền C5. Verdict giữ `helper-under-labeled`,
 // exemption `R-canViewTeam-STAFF-opt-in@2026-08-20` (K14_AUDIT_EXEMPTIONS.json).
-async function assertCanViewMembers(userId: number, workspaceId: number, isSystem: boolean | undefined): Promise<boolean> {
-  if (isSystem) return true;
+async function assertCanViewMembers(userId: number, workspaceId: number): Promise<boolean> {
+  // D464 (Block 2a): removed the isSystem cross-ws bypass — an elevated session
+  // views a roster only where it holds a real membership (LEADER+ or canViewTeam).
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
   if (!m) return false;
   if (hasAtLeast(m.role, 'LEADER')) return true;
@@ -42,7 +45,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
-  if (!(await assertCanViewMembers(session.sub, workspaceId, session.isSystem))) {
+  if (!(await assertCanViewMembers(session.sub, workspaceId))) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   const members = await prisma.membership.findMany({
@@ -50,7 +53,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     include: { user: { select: { id: true, email: true, name: true, role: true, status: true } } },
     orderBy: { createdAt: 'asc' },
   });
-  const manager = await resolveManagerRole(session.sub, workspaceId, session.isSystem);
+  const manager = await resolveManagerRole(session.sub, workspaceId);
   // K13 · V6 — expose vai người xem trong ws để client lọc <option> theo canInviteRole.
   return NextResponse.json({ ok: true, items: members, canManage: manager.ok, myRoleInWs: manager.ok ? manager.role : null });
 }
@@ -62,7 +65,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const guard = await checkApiRoleForWorkspace(workspaceId, 'LEADER');
   if (guard instanceof Response) return guard;
   const session = guard;
-  const manager = await resolveManagerRole(session.sub, workspaceId, session.isSystem);
+  const manager = await resolveManagerRole(session.sub, workspaceId);
   if (!manager.ok) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
 
   const body = await req.json().catch(() => ({}));
@@ -107,7 +110,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const session = guard;
   const { userId } = await req.json().catch(() => ({}));
   if (!userId) return NextResponse.json({ ok: false, error: 'userId-required' }, { status: 400 });
-  const manager = await resolveManagerRole(session.sub, workspaceId, session.isSystem);
+  const manager = await resolveManagerRole(session.sub, workspaceId);
   if (!manager.ok) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
   if (userId === session.sub) return NextResponse.json({ ok: false, error: 'cannot-remove-self' }, { status: 400 });
   // go-live-3f X2c: FounderPowerGrant gate — member.remove is DANGER.
@@ -130,7 +133,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const session = guard;
   const { userId, canViewTeam, role, jobTitleId } = await req.json().catch(() => ({}));
   if (!userId) return NextResponse.json({ ok: false, error: 'userId-required' }, { status: 400 });
-  const manager = await resolveManagerRole(session.sub, workspaceId, session.isSystem);
+  const manager = await resolveManagerRole(session.sub, workspaceId);
   if (!manager.ok) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
 
   const data: { canViewTeam?: boolean; role?: string; jobTitleId?: number | null } = {};

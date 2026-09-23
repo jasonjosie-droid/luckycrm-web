@@ -22,9 +22,10 @@ export const runtime = 'nodejs';
 const WRITE_MIN: Role = 'FOUNDER'; // D114 · D40 · D85
 
 // K14z-γ-1b · V4 · D168 · thay requireFounderPlus local bằng checkApiRole('FOUNDER').
-// SYSTEM bypass đã trong hasWsRole nội bộ checkApiRole (auth.ts:65-71). Sau gate
-// vẫn cần writeWorkspaceId cho scope repo query — active ws của session (SYSTEM
-// fallback getSystemRootWorkspaceId, non-SYSTEM lấy effective ws).
+// SYSTEM role-tier bypass vẫn trong hasWsRole nội bộ checkApiRole (Block 2b). Sau
+// gate vẫn cần writeWorkspaceId cho scope repo query — active ws hiệu dụng của
+// session (D464 · Block 2a: elevated cũng lấy effective ws đã validate, KHÔNG còn
+// fallback system-root; writeWorkspaceId THROW nếu không có active ws).
 
 export async function GET(req: Request) {
   const guard = await checkApiRole('FOUNDER');

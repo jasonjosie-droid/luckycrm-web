@@ -36,7 +36,9 @@ export function canManageUsers(role: string) { return hasAtLeastRank(role, 'LEAD
 export function canViewAudit(role: string) { return hasAtLeastRank(role, 'LEADER'); }
 export function isFounder(role: string) { return role === 'FOUNDER'; }
 export function hasAtLeast(role: string, min: Role | 'SYSTEM') { return hasAtLeastRank(role, min); }
-export function canBypassWorkspace(session: Pick<Session, 'isSystem'>) { return !!session.isSystem; }
+// D464 (Block 2a): `canBypassWorkspace` REMOVED — no code may bypass workspace
+// scoping. Elevated sessions are scoped to their own membership like everyone
+// (cross-tenant sight is gone). Role-tier semantics stay via wsRole:'SYSTEM' (2b).
 
 // ── P-R1 (2026-08-02) · HF-WS-SOURCE (D109·D110 · 2026-08-17): effective workspace role
 // RBAC source of truth = Membership.role for the ACTIVE workspace (decision R-D1).

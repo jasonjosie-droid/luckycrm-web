@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireSession, canBypassWorkspace } from '@/lib/auth';
+import { requireSession } from '@/lib/auth';
 import { listMemberships, writeWorkspaceCookie } from '@/lib/workspace';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { FEATURE_KEYS } from '@/lib/features';
@@ -16,7 +16,7 @@ function slugify(s: string): string {
 
 export async function GET() {
   const session = await requireSession();
-  const isSystem = canBypassWorkspace(session);
+  const isSystem = session.isSystem === true; // drives only visibility filter — 2b
   // K12 · D97 (2026-08-16): `system-root` chỉ hiện khi đã kích hoạt SYSTEM.
   // Lọc ở SERVER — không lọc phía client thì payload vẫn đi qua dây (mở
   // devtools là thấy tên "System"). Ẩn triệt để bằng cơ chế, không may mắn.
@@ -26,9 +26,9 @@ export async function GET() {
     (m) => m.workspace.slug,
     { isSystem, hiddenSlug: SYSTEM_ROOT_SLUG },
   );
-  const all = isSystem
-    ? await prisma.workspace.findMany({ orderBy: { createdAt: 'asc' }, include: { _count: { select: { memberships: true } } } })
-    : [];
+  // D464 (Block 2a · cross-tenant removal): removed the SYSTEM all-workspaces
+  // list — an elevated session no longer enumerates every tenant's workspace.
+  const all: never[] = [];
   return NextResponse.json({ ok: true, memberships, all });
 }
 

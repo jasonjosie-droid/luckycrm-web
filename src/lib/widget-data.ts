@@ -58,14 +58,12 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { total, active };
     }
     case 'stat-devices-online': {
-      // ExtensionDevice không có workspaceId (defer P2.c) — SYSTEM only.
-      if (!session.isSystem) return { total: 0, active: 0, restricted: true };
-      const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-      const [total, active] = await Promise.all([
-        prisma.extensionDevice.count(),
-        prisma.extensionDevice.count({ where: { lastSeenAt: { gte: since } } }),
-      ]);
-      return { total, active };
+      // D464 (Block 2a): ExtensionDevice has NO workspace linkage — it cannot be
+      // scoped to a tenant, so a global count is inherently cross-tenant sight.
+      // Restricted for everyone (no cross-tenant leak) until a per-workspace device
+      // model exists. 🟥 Surfaced to Master (data-model wall · like list-recent-syncs,
+      // but SyncLog had cid to scope by; ExtensionDevice has nothing).
+      return { total: 0, active: 0, restricted: true };
     }
     case 'chart-spend-7d': {
       // 🟡 NỢ (2026-08-11 khối S) — `CampaignDailyMetric.cost/clicks` là SNAPSHOT
@@ -160,9 +158,14 @@ export async function fetchWidgetData(widgetId: string, session: Session) {
       return { items: items.map((t) => ({ id: t.id, title: t.title, priority: t.priority, dueDate: t.dueDate ?? null, assignee: t.assignedEmployee?.name || null })) };
     }
     case 'list-recent-syncs': {
-      // Sync activity is cross-tenant sensitive → SYSTEM only.
+      // Capability: this widget is elevated-only (Block 2b · logged).
       if (!session.isSystem) return { items: [], restricted: true };
+      // D464 (Block 2a): scope to the session's OWN-workspace CIDs — no cross-tenant
+      // sync log. SyncLog has no workspaceId column, so scope via visible CIDs
+      // (access.ts · membership-validated). Batch rows with cid=null are excluded.
+      const cids = await visibleCidList(session);
       const items = await prisma.syncLog.findMany({
+        where: { cid: { in: cids ?? [] } },
         orderBy: { startedAt: 'desc' }, take: 10,
         select: { id: true, deviceId: true, cid: true, source: true, status: true, recordsReceived: true, startedAt: true },
       });

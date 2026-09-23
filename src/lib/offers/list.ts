@@ -94,7 +94,7 @@ export async function listOffers(
   const { tab, q } = opts;
   const take = opts.take ?? 500;
 
-  const ws = session.isSystem ? undefined : await scopeWorkspaceId(session);
+  const ws = await scopeWorkspaceId(session);
   const wsClause: Record<string, unknown> = ws === undefined
     ? {}
     : { workspaceId: ws === -1 ? -1 : ws };

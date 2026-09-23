@@ -1,15 +1,15 @@
-// K12 · ẨN `system-root` KHỎI CHẾ ĐỘ FOUNDER (2026-08-16 · D97).
+// K12 · ẨN `system-root` KHỎI MỌI SESSION (2026-08-16 · D97 · D464 Block 2a).
 //
-// Vấn đề: nút chọn workspace lấy membership của chính user; hôm nay Founder
-// khác KHÔNG là thành viên `system-root` nên không thấy — nhưng đó là MAY MẮN,
-// KHÔNG PHẢI CƠ CHẾ. Thêm nhầm 1 người vào system-root ⇒ rò thật, không gì
-// chặn. Và với Jason, thấy workspace "System" khi đang ở chế độ Founder là
-// NHOÈ RANH GIỚI D68 (D45 · D46).
+// Vấn đề gốc: nút chọn workspace lấy membership của chính user; Founder khác
+// KHÔNG là thành viên `system-root` nên không thấy — nhưng đó là MAY MẮN.
 //
-// K12 bảo vệ bằng CƠ CHẾ: `system-root` chỉ hiện khi `isSystem=true`.
+// 🟥 D464 (Block 2a · cross-tenant removal) ĐẢO vế cross-tenant của D45: trước
+// đây `system-root` HIỆN khi `isSystem=true` (Mastermind nhìn xuyên nhóm). NAY
+// elevated KHÔNG còn nhìn xuyên — `system-root` ẨN cho MỌI session, và cookie
+// của elevated được VALIDATE theo membership (không spoof được sang tenant khác).
 //
 // Guard 4 nhóm:
-//   (a) HÀNH VI trên `.mjs` thật (luật 8d) — helper lọc + 4 ca kịch bản.
+//   (a) HÀNH VI trên `.mjs` thật (luật 8d) — helper lọc + kịch bản + cookie-validate.
 //   (b) ÂM: không component nào tự lọc `system-root` như LỚP BẢO VỆ DUY NHẤT
 //       — lọc phía client thì payload vẫn đi qua dây (mở devtools là thấy).
 //   (c) ÂM: chuỗi 'system-root' không gõ lại trong src/ ngoài `lpp-token.ts`,
@@ -28,6 +28,7 @@ import {
   isWorkspaceVisible,
   filterVisibleWorkspaces,
 } from '../src/lib/workspace-visibility.mjs';
+import { pickEffectiveWorkspace } from '../src/lib/effective-workspace.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -71,7 +72,8 @@ console.log('\n▪ (a) HÀNH VI · helper thuần .mjs · 4 kịch bản');
   );
 }
 
-// (a2) isSystem=true ⇒ danh sách CÓ system-root + đầy đủ mọi workspace.
+// (a2) D464 (Block 2a): isSystem=true ⇒ system-root LỌC như mọi người — elevated
+// KHÔNG CÒN nhìn xuyên nhóm (cross-tenant sight removed).
 {
   const memberships = [
     { workspace: { id: 1, slug: HIDDEN, name: 'System' }, role: 'FOUNDER', isDefault: false },
@@ -83,12 +85,12 @@ console.log('\n▪ (a) HÀNH VI · helper thuần .mjs · 4 kịch bản');
   });
   const slugs = visible.map((m) => m.workspace.slug).sort();
   assert(
-    slugs.includes(HIDDEN),
-    `(a2) SYSTEM mode: bảng chọn CHỨA '${HIDDEN}' (D45 · Mastermind nhìn xuyên)`,
+    !slugs.includes(HIDDEN),
+    `(a2) D464: elevated mode KHÔNG còn thấy '${HIDDEN}' (cross-tenant sight removed · thấy ${JSON.stringify(slugs)})`,
   );
   assert(
-    slugs.length === 3,
-    `(a2) SYSTEM mode: giữ NGUYÊN đủ 3 workspace (thấy ${slugs.length})`,
+    slugs.length === 2 && slugs[0] === 'ck-team' && slugs[1] === 'group-b',
+    `(a2) D464: elevated mode chỉ giữ 2 workspace thật, đúng slug (thấy ${slugs.length})`,
   );
 }
 
@@ -136,13 +138,47 @@ assert(
   `(a5) isWorkspaceVisible('${HIDDEN}', !isSystem) === false`,
 );
 assert(
-  isWorkspaceVisible(HIDDEN, { isSystem: true, hiddenSlug: HIDDEN }) === true,
-  `(a5) isWorkspaceVisible('${HIDDEN}', isSystem) === true`,
+  isWorkspaceVisible(HIDDEN, { isSystem: true, hiddenSlug: HIDDEN }) === false,
+  `(a5) D464: isWorkspaceVisible('${HIDDEN}', isSystem) === false — elevated KHÔNG còn nhìn xuyên`,
 );
 assert(
   isWorkspaceVisible('ck-team', { isSystem: false, hiddenSlug: HIDDEN }) === true,
   `(a5) isWorkspaceVisible('ck-team', !isSystem) === true (không ảnh hưởng workspace khác)`,
 );
+
+// ─── (a6) D464 · AFFIRMATIVE — elevated cookie VALIDATE theo membership ──────
+// Đây là lỗ cross-tenant chính đã sửa: elevated set cookie sang ws KHÔNG phải
+// member ⇒ resolver KHÔNG được trả ws đó; phải rơi về membership mặc định (hoặc
+// null nếu không có membership). wsRole giữ 'SYSTEM' (role-tier = Block 2b).
+console.log('\n▪ (a6) D464 · pickEffectiveWorkspace: elevated cookie validate theo membership');
+{
+  const memberships = [
+    { workspace: { id: 2, slug: 'ck-team' }, role: 'FOUNDER', isDefault: true },
+    { workspace: { id: 3, slug: 'group-b' }, role: 'LEADER', isDefault: false },
+  ];
+  // Cookie trỏ ws 99 — user KHÔNG là member.
+  const spoof = pickEffectiveWorkspace({ isSystem: true, cookieWsId: 99, memberships, hiddenSlug: HIDDEN });
+  assert(
+    spoof.wsId === 2,
+    `(a6) elevated + cookie ws-99 (không member) ⇒ rơi về default membership ws-2, KHÔNG phải 99 (thấy ${spoof.wsId})`,
+  );
+  assert(
+    spoof.wsRole === 'SYSTEM',
+    `(a6) elevated giữ wsRole 'SYSTEM' (role-tier = Block 2b · thấy ${spoof.wsRole})`,
+  );
+  // Cookie trỏ ws 3 — user LÀ member ⇒ dùng đúng ws đó.
+  const match = pickEffectiveWorkspace({ isSystem: true, cookieWsId: 3, memberships, hiddenSlug: HIDDEN });
+  assert(
+    match.wsId === 3 && match.wsRole === 'SYSTEM',
+    `(a6) elevated + cookie ws-3 (là member) ⇒ scope đúng ws-3 (thấy ${match.wsId})`,
+  );
+  // Không có membership ⇒ wsId null (block), KHÔNG trả cookie thô.
+  const none = pickEffectiveWorkspace({ isSystem: true, cookieWsId: 99, memberships: [], hiddenSlug: HIDDEN });
+  assert(
+    none.wsId === null,
+    `(a6) elevated + 0 membership ⇒ wsId null (block-all), KHÔNG trả cookie thô 99 (thấy ${none.wsId})`,
+  );
+}
 
 // ─── (b) ÂM: KHÔNG lọc phía CLIENT như lớp bảo vệ duy nhất ───────────────────
 console.log('\n▪ (b) ÂM · không component client tự lọc system-root (lọc client = giả bảo mật)');

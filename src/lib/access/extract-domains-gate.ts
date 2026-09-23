@@ -4,12 +4,15 @@
 // but original checkCrawlApiRole('trigger') = LEADER+ chặn STAFF khỏi extract. Contradicts spirit.
 //
 // Rule:
-//   SYSTEM | FOUNDER | LEADER → allowed (workspace-wide)
-//   STAFF                     → allowed only for advertisers whose creatives have landingDomain
-//                               in AffiliateOffer WHERE workspaceId=session.ws AND assignedEmployeeId=self.
-//   else                      → deny
+//   FOUNDER | LEADER (member of wsId) → allowed (workspace-wide)
+//   STAFF                             → allowed only for advertisers whose creatives have landingDomain
+//                                       in AffiliateOffer WHERE workspaceId=session.ws AND assignedEmployeeId=self.
+//   else                             → deny
 //
-// K5 anchor: khuôn 3-branch from src/lib/access.ts:58-87 roleBasedFilter.
+// D464 (Block 2a): removed the SYSTEM cross-ws bypass — an elevated session is
+// gated by its REAL membership in wsId like everyone (no all-workspace trigger
+// without membership). Role-tier SYSTEM:9 semantics stay in hasAtLeast — Block 2b.
+// K5 anchor: khuôn 3-branch from src/lib/access.ts roleBasedFilter.
 
 import { prisma } from '@/lib/db';
 import { hasAtLeast } from '@/lib/auth';
@@ -30,7 +33,8 @@ export async function checkExtractDomainsRole(
   wsId: number,
   advertiserIds: string[] | null | undefined,
 ): Promise<ExtractGateResult> {
-  if (session.isSystem) return { ok: true, scope: 'workspace' };
+  // D464 (Block 2a): no SYSTEM bypass — elevated is gated by its real membership
+  // in wsId below (FOUNDER/LEADER member → workspace scope; non-member → forbidden).
 
   // Resolve effective role for the active workspace.
   const membership = await prisma.membership.findFirst({

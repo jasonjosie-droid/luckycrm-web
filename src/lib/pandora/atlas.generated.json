@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-22T04:49:25+07:00",
-  "gitSha": "6477db1c",
+  "generatedAt": "2026-09-23T15:45:00+07:00",
+  "gitSha": "07b345c1",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 314,
-    "edges": 1503,
+    "edges": 1487,
     "gates": 315,
     "unmappedSources": 0,
     "duplicateSymbols": 128,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3877,
+    "totalLoadEdge": 3829,
     "totalLoadGate": 384,
-    "totalLoadTotal": 4261,
+    "totalLoadTotal": 4213,
     "playbookBasenameConflict": 0,
     "found": 715,
     "scanned": 715,
@@ -63,7 +63,7 @@
     {
       "href": "/affiliate-offers/[id]",
       "file": "src/app/(dash)/affiliate-offers/[id]/page.tsx",
-      "hash": "1308aa7c"
+      "hash": "964f3371"
     },
     {
       "href": "/affiliate-offers/new",
@@ -113,7 +113,7 @@
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "2f68a3a9"
+      "hash": "d23ac000"
     },
     {
       "href": "/analytics-hub/net-profit",
@@ -198,7 +198,7 @@
     {
       "href": "/employees/activity",
       "file": "src/app/(dash)/employees/activity/page.tsx",
-      "hash": "2391d509"
+      "hash": "9fc4e6c5"
     },
     {
       "href": "/employees/leaderboard",
@@ -378,7 +378,7 @@
     {
       "href": "/telegram",
       "file": "src/app/(dash)/telegram/page.tsx",
-      "hash": "3e69d24c"
+      "hash": "e2890f93"
     },
     {
       "href": "/traffic-analysis",
@@ -398,7 +398,7 @@
     {
       "href": "/users",
       "file": "src/app/(dash)/users/page.tsx",
-      "hash": "a4f945bf"
+      "hash": "ccd2300c"
     },
     {
       "href": "/verify",
@@ -413,7 +413,7 @@
     {
       "href": "/workspaces",
       "file": "src/app/(dash)/workspaces/page.tsx",
-      "hash": "9f073a8c"
+      "hash": "a1308649"
     }
   ],
   "apiRoutes": [
@@ -608,7 +608,7 @@
     {
       "path": "/api/affiliate-offers/[id]/generate-code",
       "file": "src/app/api/affiliate-offers/[id]/generate-code/route.ts",
-      "hash": "043db9ed",
+      "hash": "1761f299",
       "methods": [
         "POST"
       ]
@@ -808,7 +808,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "2ddf2ade",
+      "hash": "041b322e",
       "methods": [
         "GET",
         "POST"
@@ -1346,7 +1346,7 @@
     {
       "path": "/api/enrichment/apply-to-offer",
       "file": "src/app/api/enrichment/apply-to-offer/route.ts",
-      "hash": "276b22a0",
+      "hash": "23875ba4",
       "methods": [
         "POST"
       ]
@@ -1398,7 +1398,7 @@
     {
       "path": "/api/events/stream",
       "file": "src/app/api/events/stream/route.ts",
-      "hash": "b7e4cdb4",
+      "hash": "0ea5b9c4",
       "methods": [
         "GET"
       ]
@@ -1586,7 +1586,7 @@
     {
       "path": "/api/lpp/statement-history",
       "file": "src/app/api/lpp/statement-history/route.ts",
-      "hash": "2edfd1db",
+      "hash": "f62dedd0",
       "methods": [
         "POST",
         "OPTIONS"
@@ -1603,7 +1603,7 @@
     {
       "path": "/api/lpp/sync",
       "file": "src/app/api/lpp/sync/route.ts",
-      "hash": "1e51419a",
+      "hash": "258c4e73",
       "methods": [
         "POST",
         "OPTIONS"
@@ -1612,7 +1612,7 @@
     {
       "path": "/api/lpp/sync/deep-sync",
       "file": "src/app/api/lpp/sync/deep-sync/route.ts",
-      "hash": "cc79c3c0",
+      "hash": "b9f263c3",
       "methods": [
         "POST",
         "OPTIONS"
@@ -1707,7 +1707,7 @@
     {
       "path": "/api/offers",
       "file": "src/app/api/offers/route.ts",
-      "hash": "776031d9",
+      "hash": "037b01ca",
       "methods": [
         "GET",
         "POST"
@@ -1716,7 +1716,7 @@
     {
       "path": "/api/offers/[id]",
       "file": "src/app/api/offers/[id]/route.ts",
-      "hash": "59789ba8",
+      "hash": "d91f8172",
       "methods": [
         "PATCH"
       ]
@@ -1724,7 +1724,7 @@
     {
       "path": "/api/offers/[id]/enrich",
       "file": "src/app/api/offers/[id]/enrich/route.ts",
-      "hash": "ff71a792",
+      "hash": "2ce9e1c0",
       "methods": [
         "GET"
       ]
@@ -1732,7 +1732,7 @@
     {
       "path": "/api/offers/[id]/enrich-apply",
       "file": "src/app/api/offers/[id]/enrich-apply/route.ts",
-      "hash": "47f37439",
+      "hash": "e750e60b",
       "methods": [
         "POST"
       ]
@@ -1740,7 +1740,7 @@
     {
       "path": "/api/offers/[id]/participations",
       "file": "src/app/api/offers/[id]/participations/route.ts",
-      "hash": "3af651f2",
+      "hash": "bee17591",
       "methods": [
         "GET",
         "POST"
@@ -1873,7 +1873,7 @@
     {
       "path": "/api/reports/[id]",
       "file": "src/app/api/reports/[id]/route.ts",
-      "hash": "c2f44878",
+      "hash": "0e322955",
       "methods": [
         "PUT",
         "DELETE"
@@ -2020,7 +2020,7 @@
     {
       "path": "/api/telegram/[id]",
       "file": "src/app/api/telegram/[id]/route.ts",
-      "hash": "e478d5cd",
+      "hash": "e6380997",
       "methods": [
         "PUT",
         "DELETE"
@@ -2167,7 +2167,7 @@
     {
       "path": "/api/treasury/profit-split",
       "file": "src/app/api/treasury/profit-split/route.ts",
-      "hash": "a6e7e495",
+      "hash": "11b99cea",
       "methods": [
         "GET",
         "POST"
@@ -2176,7 +2176,7 @@
     {
       "path": "/api/treasury/profit-split/[id]",
       "file": "src/app/api/treasury/profit-split/[id]/route.ts",
-      "hash": "72cf7e2a",
+      "hash": "aa82e2ee",
       "methods": [
         "PATCH",
         "DELETE"
@@ -2239,7 +2239,7 @@
     {
       "path": "/api/users",
       "file": "src/app/api/users/route.ts",
-      "hash": "6d7c27e2",
+      "hash": "8a979f15",
       "methods": [
         "GET"
       ]
@@ -2341,7 +2341,7 @@
     {
       "path": "/api/workspaces",
       "file": "src/app/api/workspaces/route.ts",
-      "hash": "e7689e18",
+      "hash": "6d4729ad",
       "methods": [
         "GET",
         "POST"
@@ -2350,7 +2350,7 @@
     {
       "path": "/api/workspaces/[id]/invites",
       "file": "src/app/api/workspaces/[id]/invites/route.ts",
-      "hash": "e12ddc48",
+      "hash": "02bb320b",
       "methods": [
         "GET",
         "POST"
@@ -2368,7 +2368,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "5914903c",
+      "hash": "51971e6d",
       "methods": [
         "GET",
         "POST",
@@ -2379,7 +2379,7 @@
     {
       "path": "/api/workspaces/switch",
       "file": "src/app/api/workspaces/switch/route.ts",
-      "hash": "38f4c075",
+      "hash": "40f95cbf",
       "methods": [
         "POST"
       ]
@@ -3274,8 +3274,8 @@
   "libs": [
     {
       "path": "src/lib/access.ts",
-      "loc": 220,
-      "hash": "0a7cc8b0"
+      "loc": 207,
+      "hash": "70b91ce0"
     },
     {
       "path": "src/lib/access/crawler-gate.ts",
@@ -3284,8 +3284,8 @@
     },
     {
       "path": "src/lib/access/extract-domains-gate.ts",
-      "loc": 83,
-      "hash": "8199e191"
+      "loc": 87,
+      "hash": "f39daadb"
     },
     {
       "path": "src/lib/activity/emit.ts",
@@ -3549,13 +3549,13 @@
     },
     {
       "path": "src/lib/auth-contract.ts",
-      "loc": 297,
-      "hash": "123e657d"
+      "loc": 283,
+      "hash": "ef9bb0ca"
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 229,
-      "hash": "6ede76cb"
+      "loc": 231,
+      "hash": "24a3a116"
     },
     {
       "path": "src/lib/avatar-hash.ts",
@@ -3629,8 +3629,8 @@
     },
     {
       "path": "src/lib/cockpit/fetch-data.ts",
-      "loc": 775,
-      "hash": "8cc03110"
+      "loc": 774,
+      "hash": "38356e97"
     },
     {
       "path": "src/lib/cockpit/mask.ts",
@@ -3649,8 +3649,8 @@
     },
     {
       "path": "src/lib/cockpit/unresolved-detail.ts",
-      "loc": 123,
-      "hash": "438a28cd"
+      "loc": 118,
+      "hash": "e120fcbf"
     },
     {
       "path": "src/lib/color-hash.ts",
@@ -3849,8 +3849,8 @@
     },
     {
       "path": "src/lib/dashboard/fetch-data.ts",
-      "loc": 1597,
-      "hash": "103c12d3"
+      "loc": 1600,
+      "hash": "76f658e3"
     },
     {
       "path": "src/lib/dashboard/scale-ngang.ts",
@@ -3889,8 +3889,8 @@
     },
     {
       "path": "src/lib/effective-workspace-lookup.ts",
-      "loc": 72,
-      "hash": "7d366ad4"
+      "loc": 71,
+      "hash": "57377b75"
     },
     {
       "path": "src/lib/email.ts",
@@ -4029,8 +4029,8 @@
     },
     {
       "path": "src/lib/lpp-auth.ts",
-      "loc": 43,
-      "hash": "01d673b3"
+      "loc": 38,
+      "hash": "aaf09c00"
     },
     {
       "path": "src/lib/lpp-token.ts",
@@ -4039,8 +4039,8 @@
     },
     {
       "path": "src/lib/mail-resource-acl.ts",
-      "loc": 79,
-      "hash": "113e8075"
+      "loc": 78,
+      "hash": "6e5e5417"
     },
     {
       "path": "src/lib/money-risk.ts",
@@ -4085,7 +4085,7 @@
     {
       "path": "src/lib/offers/blacklist-check.ts",
       "loc": 107,
-      "hash": "2d228aad"
+      "hash": "415b09be"
     },
     {
       "path": "src/lib/offers/constants.ts",
@@ -4100,7 +4100,7 @@
     {
       "path": "src/lib/offers/list.ts",
       "loc": 161,
-      "hash": "fe1c3b74"
+      "hash": "282b1def"
     },
     {
       "path": "src/lib/offers/mask.ts",
@@ -4269,8 +4269,8 @@
     },
     {
       "path": "src/lib/sync-upsert.ts",
-      "loc": 1702,
-      "hash": "dfa7bc98"
+      "loc": 1700,
+      "hash": "fb525789"
     },
     {
       "path": "src/lib/tasks/plan-counts.ts",
@@ -4369,8 +4369,8 @@
     },
     {
       "path": "src/lib/widget-data.ts",
-      "loc": 174,
-      "hash": "0510a269"
+      "loc": 177,
+      "hash": "1620932f"
     },
     {
       "path": "src/lib/widgets.ts",
@@ -4379,8 +4379,8 @@
     },
     {
       "path": "src/lib/workspace.ts",
-      "loc": 83,
-      "hash": "055364b5"
+      "loc": 84,
+      "hash": "b86576c4"
     },
     {
       "path": "src/lib/ws-context.ts",
@@ -4389,8 +4389,8 @@
     },
     {
       "path": "src/lib/ws-scope.ts",
-      "loc": 57,
-      "hash": "a7b11499"
+      "loc": 47,
+      "hash": "b78d2b05"
     }
   ],
   "lppFiles": [
@@ -7916,13 +7916,6 @@
       "kind": "db"
     },
     {
-      "from": "/workspaces",
-      "fromType": "page",
-      "to": "Workspace",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
       "from": "scripts/backfill-affiliate-offer-id.mjs",
       "fromType": "script",
       "to": "AffiliateOffer",
@@ -8742,13 +8735,6 @@
       "kind": "db"
     },
     {
-      "from": "src/lib/lpp-auth.ts",
-      "fromType": "lib",
-      "to": "Workspace",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
       "from": "src/lib/mail-resource-acl.ts",
       "fromType": "lib",
       "to": "Employee",
@@ -9197,13 +9183,6 @@
       "kind": "db"
     },
     {
-      "from": "src/lib/sync-upsert.ts",
-      "fromType": "lib",
-      "to": "Workspace",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
       "from": "src/lib/tasks/plan-counts.ts",
       "fromType": "lib",
       "to": "Task",
@@ -9451,13 +9430,6 @@
     {
       "from": "src/lib/widget-data.ts",
       "fromType": "lib",
-      "to": "ExtensionDevice",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
-      "from": "src/lib/widget-data.ts",
-      "fromType": "lib",
       "to": "GoogleAdsAccount",
       "toType": "model",
       "kind": "db"
@@ -9480,13 +9452,6 @@
       "from": "src/lib/workspace.ts",
       "fromType": "lib",
       "to": "Membership",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
-      "from": "src/lib/workspace.ts",
-      "fromType": "lib",
-      "to": "Workspace",
       "toType": "model",
       "kind": "db"
     },
@@ -11020,13 +10985,6 @@
     {
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
-      "to": "src/lib/lpp-auth.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/affiliate-offers/[id]",
-      "fromType": "page",
       "to": "src/lib/offers/attribution.ts",
       "toType": "lib",
       "kind": "import"
@@ -11049,13 +11007,6 @@
       "from": "/affiliate-offers/[id]",
       "fromType": "page",
       "to": "src/lib/offers/mask.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/affiliate-offers/[id]",
-      "fromType": "page",
-      "to": "src/lib/view-mode.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -15079,21 +15030,7 @@
     {
       "from": "src/lib/access.ts",
       "fromType": "lib",
-      "to": "src/lib/lpp-auth.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/access.ts",
-      "fromType": "lib",
       "to": "src/lib/permissions/server.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/access.ts",
-      "fromType": "lib",
-      "to": "src/lib/view-mode.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -15944,13 +15881,6 @@
     {
       "from": "src/lib/cockpit/fetch-data.ts",
       "fromType": "lib",
-      "to": "src/lib/lpp-auth.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/cockpit/fetch-data.ts",
-      "fromType": "lib",
       "to": "src/lib/permissions/server.ts",
       "toType": "lib",
       "kind": "import"
@@ -16053,20 +15983,6 @@
       "from": "src/lib/cockpit/unresolved-detail.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/cockpit/unresolved-detail.ts",
-      "fromType": "lib",
-      "to": "src/lib/lpp-auth.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/cockpit/unresolved-detail.ts",
-      "fromType": "lib",
-      "to": "src/lib/view-mode.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -16551,13 +16467,6 @@
       "from": "src/lib/dashboard/fetch-data.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/dashboard/fetch-data.ts",
-      "fromType": "lib",
-      "to": "src/lib/lpp-auth.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -17502,13 +17411,6 @@
     {
       "from": "src/lib/sync-upsert.ts",
       "fromType": "lib",
-      "to": "src/lib/lpp-token.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/sync-upsert.ts",
-      "fromType": "lib",
       "to": "src/lib/util/wise-currency.ts",
       "toType": "lib",
       "kind": "import"
@@ -17768,20 +17670,6 @@
       "from": "src/lib/ws-scope.ts",
       "fromType": "lib",
       "to": "src/lib/effective-workspace-lookup.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/ws-scope.ts",
-      "fromType": "lib",
-      "to": "src/lib/lpp-auth.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/ws-scope.ts",
-      "fromType": "lib",
-      "to": "src/lib/view-mode.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -18609,7 +18497,7 @@
         "ws"
       ],
       "evidence": [
-        "helper:resolveEffectiveWorkspaceId@132"
+        "helper:resolveEffectiveWorkspaceId@133"
       ],
       "inlineSignals": [
         {
@@ -21036,8 +20924,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:scopeWorkspaceId@17",
-        "helper:checkApiRole@23"
+        "helper:scopeWorkspaceId@18",
+        "helper:checkApiRole@24"
       ],
       "inlineSignals": []
     },
@@ -21702,7 +21590,7 @@
         "ws"
       ],
       "evidence": [
-        "helper:checkApiRoleForWorkspace@24"
+        "helper:checkApiRoleForWorkspace@26"
       ],
       "inlineSignals": []
     },
@@ -21732,8 +21620,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:checkApiRoleForWorkspace@29",
-        "helper:requireSession@42"
+        "helper:checkApiRoleForWorkspace@31",
+        "helper:requireSession@45"
       ],
       "inlineSignals": []
     },
@@ -21945,24 +21833,24 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@83"
+        "helper:requireSession@81"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 86
+          "line": 84
         },
         {
           "signal": "page-redirect-gate",
-          "line": 99
+          "line": 95
         },
         {
           "signal": "page-redirect-gate",
-          "line": 106
+          "line": 101
         },
         {
           "signal": "page-redirect-gate",
-          "line": 119
+          "line": 114
         }
       ]
     },
@@ -22123,7 +22011,7 @@
       ],
       "evidence": [
         "helper:requireSession@26",
-        "helper:resolveEffectiveWorkspaceId@50"
+        "helper:resolveEffectiveWorkspaceId@52"
       ],
       "inlineSignals": [
         {
@@ -22136,7 +22024,7 @@
         },
         {
           "signal": "page-redirect-gate",
-          "line": 85
+          "line": 87
         }
       ]
     },
@@ -22413,8 +22301,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:resolveEffectiveWorkspaceId@40",
-        "helper:requireSession@50"
+        "helper:resolveEffectiveWorkspaceId@38",
+        "helper:requireSession@48"
       ],
       "inlineSignals": []
     },
@@ -22972,7 +22860,7 @@
       ],
       "evidence": [
         "helper:requireSession@14",
-        "helper:scopeWorkspaceId@17"
+        "helper:scopeWorkspaceId@15"
       ],
       "inlineSignals": []
     },
@@ -27540,11 +27428,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 468
+            "line": 465
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1060
+            "line": 1063
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27642,11 +27530,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 181
+            "line": 178
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 224
+            "line": 227
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -27659,7 +27547,7 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 130
+            "line": 124
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
@@ -27676,11 +27564,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 107
+            "line": 106
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 146
+            "line": 145
           },
           {
             "file": "src/lib/permissions/server.ts",
@@ -28044,11 +27932,11 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 615
+            "line": 612
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 1578
+            "line": 1581
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -28930,7 +28818,7 @@
           },
           {
             "file": "src/lib/sync-upsert.ts",
-            "line": 281
+            "line": 280
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -29047,7 +28935,7 @@
           },
           {
             "file": "src/lib/sync-upsert.ts",
-            "line": 271
+            "line": 270
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -29459,15 +29347,15 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 112
+            "line": 115
           },
           {
             "file": "src/lib/cockpit/unresolved-detail.ts",
-            "line": 44
+            "line": 42
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
-            "line": 151
+            "line": 154
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -30054,7 +29942,7 @@
         "locations": [
           {
             "file": "src/lib/cockpit/fetch-data.ts",
-            "line": 126
+            "line": 120
           },
           {
             "file": "src/lib/dashboard/fetch-data.ts",
@@ -32580,9 +32468,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3877,
+    "edge": 3829,
     "gate": 384,
-    "total": 4261
+    "total": 4213
   },
   "playbookBasenameConflict": []
 }
