@@ -27,12 +27,12 @@ type LppToken = {
 };
 
 export default function WorkspacesClient({
-  activeId, memberships, allWorkspaces = [], isSystem = false, canCreate, currentUserId,
+  activeId, memberships, allWorkspaces = [], isElevated = false, canCreate, currentUserId,
 }: {
   activeId: number | null;
   memberships: Membership[];
   allWorkspaces?: AllWorkspace[];
-  isSystem?: boolean;
+  isElevated?: boolean;
   canCreate: boolean;
   currentUserId: number;
 }) {
@@ -276,7 +276,7 @@ export default function WorkspacesClient({
           </div>
         )}
 
-        {isSystem && allWorkspaces.length > 0 && (
+        {isElevated && allWorkspaces.length > 0 && (
           <div className="card overflow-hidden mt-4">
             <div className="px-4 py-3 font-semibold text-sm" style={{ borderBottom: '1px solid var(--border-decorative)', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Icon name="verified_user" size={14} /> All workspaces (SYSTEM view) — {allWorkspaces.length}

@@ -9,9 +9,10 @@
 //   Mọi src/app/(dash)/settings/<slug>/page.tsx phải xuất hiện dưới dạng href
 //   trong nav-data.ts hoặc trong GROUPS của settings/page.tsx.
 //
-// WHITELIST ĐẢO CHIỀU:
-//   /settings/identity-reveal là hidden slug của Mastermind (D46) — PHẢI KHÔNG
-//   có lối vào nào. Ai thêm nó vào nav thì guard ĐỎ.
+// WHITELIST ĐẢO CHIỀU: (rỗng · D468 · Block 2b) — /settings/identity-reveal
+//   TRƯỚC là hidden slug của Mastermind (D46) không lối vào; NAY là entry
+//   elevated-mode (founderOnly) CÓ nav (D468 · Task C). Mọi route settings phải
+//   reachable. Ai muốn ẩn lại một route thì thêm vào whitelist kèm lý do.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -28,12 +29,7 @@ const NAV_DATA = readFileSync(resolve(CWD, 'src/components/shell/nav-data.ts'), 
 const SETTINGS_PAGE = readFileSync(resolve(CWD, 'src/app/(dash)/settings/page.tsx'), 'utf8');
 
 // WHITELIST — mỗi mục phải có comment lý do; đóng, không mở rộng thầm lặng.
-const HIDDEN_WHITELIST = /** @type {ReadonlyArray<{ href: string; reason: string }>} */ (Object.freeze([
-  {
-    href: '/settings/identity-reveal',
-    reason: 'Hidden slug của Mastermind (D46) · phải giữ nguyên tình trạng không lối vào',
-  },
-]));
+const HIDDEN_WHITELIST = /** @type {ReadonlyArray<{ href: string; reason: string }>} */ (Object.freeze([]));
 
 // 1) Liệt kê mọi <slug>/page.tsx dưới settings/ (bỏ page.tsx gốc — chính nó là hub)
 const slugs = [];

@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
 
 export async function GET() {
   const session = await requireSession();
-  if (session.isSystem) {
+  if (session.isElevated) {
     const configs = await prisma.telegramConfig.findMany({ orderBy: { createdAt: 'asc' } });
     // H4 fix: never leak raw botToken via API. Preview only.
     return NextResponse.json({ ok: true, items: configs.map(maskTelegramRow) });
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   if (!isTelegramKind(kind)) return NextResponse.json({ ok: false, error: 'invalid-kind' }, { status: 400 });
 
   // Determine workspaceId: SYSTEM can create null (global); non-SYSTEM = active ws.
-  const workspaceId: number | null = session.isSystem && body.workspaceId === null
+  const workspaceId: number | null = session.isElevated && body.workspaceId === null
     ? null
     : await writeWorkspaceId(session);
 

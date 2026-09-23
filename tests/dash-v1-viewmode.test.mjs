@@ -29,7 +29,7 @@ async function logViewModeSwitch(session, from, to, sinks) {
     action: 'system.viewmode.switch',
     target: 'view-mode',
     targetId: to,
-    meta: { from, to, isSystem: !!session.isSystem },
+    meta: { from, to, isElevated: !!session.isElevated },
   });
 }
 
@@ -44,18 +44,18 @@ function makeSinks() {
 console.log('\n▶ 1. Real switch all → mine writes audit');
 {
   const sinks = makeSinks();
-  const session = { sub: 1, email: 'root@x.io', isSystem: true };
+  const session = { sub: 1, email: 'root@x.io', isElevated: true };
   await logViewModeSwitch(session, 'all', 'mine', sinks);
   eq(sinks.auditCalls.length, 1, 'audit fired once');
   eq(sinks.auditCalls[0].entry.action, 'system.viewmode.switch', 'action name');
   eq(sinks.auditCalls[0].entry.targetId, 'mine', 'target = new mode');
-  eq(sinks.auditCalls[0].entry.meta, { from: 'all', to: 'mine', isSystem: true }, 'meta payload');
+  eq(sinks.auditCalls[0].entry.meta, { from: 'all', to: 'mine', isElevated: true }, 'meta payload');
 }
 
 console.log('\n▶ 2. No-op switch same → same skipped');
 {
   const sinks = makeSinks();
-  const session = { sub: 1, email: 'root@x.io', isSystem: true };
+  const session = { sub: 1, email: 'root@x.io', isElevated: true };
   await logViewModeSwitch(session, 'all', 'all', sinks);
   eq(sinks.auditCalls.length, 0, 'no audit on no-op');
 }
@@ -63,7 +63,7 @@ console.log('\n▶ 2. No-op switch same → same skipped');
 console.log('\n▶ 3. Switch mine → pool writes distinct event');
 {
   const sinks = makeSinks();
-  const session = { sub: 1, email: 'root@x.io', isSystem: true };
+  const session = { sub: 1, email: 'root@x.io', isElevated: true };
   await logViewModeSwitch(session, 'mine', 'pool', sinks);
   eq(sinks.auditCalls[0].entry.meta.from, 'mine', 'from = mine');
   eq(sinks.auditCalls[0].entry.meta.to, 'pool', 'to = pool');
@@ -72,10 +72,10 @@ console.log('\n▶ 3. Switch mine → pool writes distinct event');
 console.log('\n▶ 4. Non-SYSTEM session still logs (defense in depth — cookie planted case)');
 {
   const sinks = makeSinks();
-  const plainUser = { sub: 99, email: 'plain@x.io', isSystem: false };
+  const plainUser = { sub: 99, email: 'plain@x.io', isElevated: false };
   await logViewModeSwitch(plainUser, 'all', 'mine', sinks);
-  eq(sinks.auditCalls[0].entry.meta.isSystem, false, 'audit records non-elevated context');
-  // checkSystemApi 404s at the route boundary anyway, so this codepath shouldn't be
+  eq(sinks.auditCalls[0].entry.meta.isElevated, false, 'audit records non-elevated context');
+  // checkElevatedApi 404s at the route boundary anyway, so this codepath shouldn't be
   // reachable in practice — but if it ever is, we still get a durable audit trail.
 }
 
@@ -127,12 +127,12 @@ console.log('\n▶ 9. viewmode is per-request read (getViewMode is stateless)');
 console.log('\n▶ 10. Effective role SYSTEM shortcut (auth.ts::getEffectiveRole)');
 {
   function effectiveRole(session) {
-    if (session.isSystem) return 'SYSTEM';
+    if (session.isElevated) return 'SYSTEM';
     return session.wsRole ?? null;
   }
-  eq(effectiveRole({ isSystem: true, wsRole: 'MEMBER' }), 'SYSTEM', 'SYSTEM overrides ws role');
-  eq(effectiveRole({ isSystem: false, wsRole: 'FOUNDER' }), 'FOUNDER', 'ws role read');
-  eq(effectiveRole({ isSystem: false, wsRole: null }), null, 'no membership = null');
+  eq(effectiveRole({ isElevated: true, wsRole: 'MEMBER' }), 'SYSTEM', 'SYSTEM overrides ws role');
+  eq(effectiveRole({ isElevated: false, wsRole: 'FOUNDER' }), 'FOUNDER', 'ws role read');
+  eq(effectiveRole({ isElevated: false, wsRole: null }), null, 'no membership = null');
 }
 
 await Promise.resolve().then(() => {

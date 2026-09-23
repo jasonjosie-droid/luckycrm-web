@@ -1,9 +1,9 @@
 // go-live-3f X2b: admin API for FounderPowerGrant matrix. Mirror /api/admin/feature-grants.
-// System-identity only (checkSystemApi 404s otherwise).
+// System-identity only (checkElevatedApi 404s otherwise).
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { checkSystemApi } from '@/lib/auth';
+import { checkElevatedApi } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { FOUNDER_POWERS, FOUNDER_POWER_KEYS, isFounderPowerKey } from '@/lib/founder-powers';
 
@@ -11,7 +11,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const gate = await checkSystemApi();
+  const gate = await checkElevatedApi();
   if (gate instanceof Response) return gate;
 
   const [workspaces, grants] = await Promise.all([
@@ -44,7 +44,7 @@ export async function GET() {
 
 // POST { workspaceId, powerKey, granted } → grant (true) or revoke (false).
 export async function POST(req: Request) {
-  const gate = await checkSystemApi();
+  const gate = await checkElevatedApi();
   if (gate instanceof Response) return gate;
   const session = gate;
 

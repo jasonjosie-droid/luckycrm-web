@@ -69,13 +69,14 @@ const ladder = [...ROLES_LADDER];
 assert(ladder.length === 3 && ladder.every((r) => ['FOUNDER','LEADER','STAFF'].includes(r)),
   '(a) ROLES_LADDER = [FOUNDER,LEADER,STAFF] · đúng 3, đúng tên');
 const rankKeys = Object.keys(ROLE_RANK).sort();
-const expectedRankKeys = ['FOUNDER','LEADER','STAFF','SYSTEM'].sort();
+const expectedRankKeys = ['FOUNDER','LEADER','STAFF'].sort();
 assert(JSON.stringify(rankKeys) === JSON.stringify(expectedRankKeys),
-  '(a) ROLE_RANK = 4 khoá {SYSTEM,FOUNDER,LEADER,STAFF} · SYSTEM trạng thái, không nằm trong LADDER');
-assert(ROLE_RANK.SYSTEM > ROLE_RANK.FOUNDER
-    && ROLE_RANK.FOUNDER > ROLE_RANK.LEADER
+  '(a) ROLE_RANK = 3 khoá {FOUNDER,LEADER,STAFF} · D458 Block 2b: KHÔNG còn SYSTEM (no tier above FOUNDER)');
+assert(ROLE_RANK.FOUNDER > ROLE_RANK.LEADER
     && ROLE_RANK.LEADER > ROLE_RANK.STAFF,
-  '(a) Thứ tự bậc: SYSTEM > FOUNDER > LEADER > STAFF');
+  '(a) Thứ tự bậc: FOUNDER > LEADER > STAFF');
+assert(ROLE_RANK.SYSTEM === undefined,
+  '(a) 🟥 D458: ROLE_RANK.SYSTEM đã gỡ (elevated là năng lực isElevated, không phải rank)');
 
 // ── (b) ÂM · CẢ LỚP · không gate call-site nào dùng tên vai cũ ──────────
 // TUYỆT ĐỐI (§0.2 8c). Deny nới ⇒ không còn allowlist. Ai vi phạm phải sửa.
@@ -224,7 +225,7 @@ assert(hasAtLeastRank('LEADER', 'STAFF') === true,  'LEADER pass STAFF');
 assert(hasAtLeastRank('LEADER', 'FOUNDER') === false, 'LEADER fail FOUNDER');
 assert(hasAtLeastRank('FOUNDER', 'LEADER') === true, 'FOUNDER pass LEADER');
 assert(hasAtLeastRank('FOUNDER', 'FOUNDER') === true, 'FOUNDER pass FOUNDER');
-assert(hasAtLeastRank('SYSTEM', 'FOUNDER') === true, 'SYSTEM vượt FOUNDER');
+assert(hasAtLeastRank('SYSTEM', 'FOUNDER') === false, 'SYSTEM không còn là rank (D458 · elevated là năng lực, không phải bậc)');
 
 // V1b HỎNG-ĐÓNG: tên vai không nhận diện ⇒ false, không phải "rank 0 lọt qua".
 assert(hasAtLeastRank('ADMIN',   'STAFF')  === false, 'V1b · tên lạ ADMIN ⇒ false (không lọt)');
@@ -236,7 +237,7 @@ assert(hasAtLeastRank('STAFF',   'ADMIN')  === false, 'V1b · min lạ ⇒ false
 // ── (g) BEHAVIOR · key-resolver policy — bất biến cách ly SYSTEM ────────
 // CẢNH BÁO BỔ SUNG: rút gọn 2 hàm về cùng biểu thức = san phẳng chính sách.
 console.log('\n▶ kt/K11 · key-resolver policy (bất biến cách ly SYSTEM)');
-assert(canOwnAiKey('SYSTEM')   === true,  'canOwnAiKey(SYSTEM) = true · SYSTEM CÓ personal key');
+assert(canOwnAiKey('SYSTEM')   === false, 'canOwnAiKey(SYSTEM) = false (D458: SYSTEM gỡ khỏi rank · elevated own-key qua vai FOUNDER thật)');
 assert(canOwnAiKey('FOUNDER')  === true,  'canOwnAiKey(FOUNDER) = true');
 assert(canOwnAiKey('LEADER')   === true,  'canOwnAiKey(LEADER) = true');
 assert(canOwnAiKey('STAFF')    === false, 'canOwnAiKey(STAFF) = false');

@@ -11,7 +11,7 @@ export const runtime = 'nodejs';
 export async function GET() {
   const session = await requireRole('FOUNDER');
   // audit-batch-1 F-A1: apikey.manage FounderPower gate for non-SYSTEM.
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const gate = await checkFounderPowerApi('apikey.manage');
     if (gate instanceof Response) return gate;
   }
@@ -28,7 +28,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await requireRole('FOUNDER');
   // audit-batch-1 F-A1: apikey.manage FounderPower gate for non-SYSTEM.
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const gate = await checkFounderPowerApi('apikey.manage');
     if (gate instanceof Response) return gate;
   }

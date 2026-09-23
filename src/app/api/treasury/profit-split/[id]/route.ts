@@ -27,7 +27,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   const workspaceId = await writeWorkspaceId(session);
   const row = await profitSplitRepo.findById(id);
   if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
-  // D464 (Block 2a): removed the `&& !session.isSystem` cross-tenant ownership
+  // D464 (Block 2a): removed the `&& !session.isElevated` cross-tenant ownership
   // bypass — an elevated session may PATCH only rows in its OWN workspace.
   if (row.workspaceId !== workspaceId) {
     return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
@@ -62,7 +62,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const workspaceId = await writeWorkspaceId(session);
   const row = await profitSplitRepo.findById(id);
   if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
-  // D464 (Block 2a): removed the `&& !session.isSystem` cross-tenant ownership
+  // D464 (Block 2a): removed the `&& !session.isElevated` cross-tenant ownership
   // bypass — an elevated session may DELETE only rows in its OWN workspace.
   if (row.workspaceId !== workspaceId) {
     return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });

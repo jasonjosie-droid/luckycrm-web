@@ -13,7 +13,7 @@ type TableStat = { tableName: string; rowEstimate: number; sizeBytes: number; si
 export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  if (!session.isSystem && !(await hasWsRole(session, 'FOUNDER'))) {
+  if (!session.isElevated && !(await hasWsRole(session, 'FOUNDER'))) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
 

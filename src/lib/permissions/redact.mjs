@@ -44,7 +44,7 @@ export function redact(input) {
   // thuộc registry bị loại (whitelist). Kết quả = danh sách cột hiện ở output.
   // KHÔNG lộ khoá caller không có (ẨN, không khoá + tooltip · D62 nguyên văn).
   const visibleKeys = permKeys.filter(
-    (k) => registrySet.has(k) && (caller.isSystem || grantedSet.has(k)),
+    (k) => registrySet.has(k) && (caller.isElevated || grantedSet.has(k)),
   );
 
   // ── LỌC DÒNG (D75) + dựng cells ──────────────────────────────────
@@ -53,12 +53,14 @@ export function redact(input) {
     // D75 + D181: caller CHỈ thấy dòng bậc THẤP HƠN HẲN mình — LEADER không
     // còn thấy dòng LEADER khác (D181 đảo nghĩa ca ⑤ β2a: LEADER-thấy-LEADER
     // vô nghĩa sau §HF-DELEG-LADDER vì mọi ô của dòng đó là ô-không-cấp-được,
-    // mà D62 chốt ẨN chứ không khoá). SYSTEM đi qua chính hàm (`ROLE_RANK
-    // .SYSTEM=9` > mọi bậc ⇒ D75 giữ nguyên). Bậc lạ ⇒ bỏ (fail-safe ·
-    // `canDelegateToRole` trả false — khuôn `hasAtLeastRank` V1b). Dùng
-    // CHÍNH hàm V1 của §HF-DELEG-LADDER — CẤM điều kiện thứ hai song song
-    // (D169 · một nguồn sự thật).
-    if (!canDelegateToRole(caller.isSystem ? 'SYSTEM' : caller.role, m.role)) continue;
+    // mà D62 chốt ẨN chứ không khoá). Bậc lạ ⇒ bỏ (fail-safe · `canDelegateToRole`
+    // trả false — khuôn `hasAtLeastRank` V1b). Dùng CHÍNH hàm V1 của
+    // §HF-DELEG-LADDER cho phần RANK — CẤM điều kiện thứ hai song song (D169).
+    // 🟥 D458 (Block 2b · Option A STRICT): lọc DÒNG theo VAI THẬT
+    // (canDelegateToRole · caller.role) — elevated KHÔNG override rank (không có
+    // tier trên FOUNDER). Founder thấy LEADER/STAFF, KHÔNG thấy Founder khác
+    // (D75). Elevated vẫn thấy toàn Ô (L47 · all-permissions capability).
+    if (!canDelegateToRole(caller.role, m.role)) continue;
 
     // Cấp được (D44) là IMPLICIT ở đây: nếu k ∈ visibleKeys thì caller cấp
     // được (vì visible ⇔ caller có). β2b UI vẽ dựa vào entry tồn tại của

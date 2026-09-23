@@ -40,7 +40,7 @@ export default async function MailResourcesPage() {
     }),
   ]);
 
-  const canWrite = session.isSystem || (await hasWsRole(session, 'FOUNDER'));
+  const canWrite = await hasWsRole(session, 'FOUNDER'); // D458 STRICT: FOUNDER by real membership rank
 
   return (
     <MailResourcesWorkspace

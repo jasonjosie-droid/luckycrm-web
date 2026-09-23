@@ -9,17 +9,17 @@
 // 5 nhóm bất biến:
 //   (a) schema.prisma có `model SystemAuditLog` · `model AuditLog` KHÔNG đổi khi
 //       so với git show <cha>:prisma/schema.prisma (0 dòng delta trong khối)
-//   (b) audit.ts định tuyến đủ 2 điều kiện — `session?.isSystem === true` VÀ
+//   (b) audit.ts định tuyến đủ 2 điều kiện — `session?.isElevated === true` VÀ
 //       `entry.action === 'ACCESS.RESTRICTED_ROUTE'` · gọi cả 2 bảng
 //   (c) 🟥 ÂM · quan trọng nhất: audit-log/page.tsx — `systemAuditLog` không xuất
-//       hiện trong body AuditLogPage; <MastermindSection guarded by session.isSystem;
+//       hiện trong body AuditLogPage; <MastermindSection guarded by session.isElevated;
 //       prisma.systemAuditLog.findMany chỉ trong MastermindSection
-//   (d) nav-data.ts: /audit-log có founderOnly (không systemOnly) · systemOnly = 6
+//   (d) nav-data.ts: /audit-log có founderOnly (không elevatedOnly) · elevatedOnly = 6
 //       (từ 7) · founderOnly = 7 (từ 6)
-//   (e) ÂM · chống hồi quy D78: 6 mục kia vẫn systemOnly — neo đúng 6 href
+//   (e) ÂM · chống hồi quy D78: 6 mục kia vẫn elevatedOnly — neo đúng 6 href
 //
 // stripComments TRƯỚC khi regex — header các file nhắc chữ `systemAuditLog`/
-// `session.isSystem`/`founderOnly` trong đoạn giải thích; không strip guard tự bắn.
+// `session.isElevated`/`founderOnly` trong đoạn giải thích; không strip guard tự bắn.
 //
 // Nghiệm thu ĐỎ→XANH bằng ≥2 cặp đột biến 2 chiều — dán RAW ĐỎ + XANH trong ship
 // report. Revert bằng `cp` từ scratchpad NGOÀI lucky-crm/ — CẤM `git checkout --`.
@@ -147,12 +147,12 @@ if (auditModelMatch) {
 }
 
 // ─── (b) audit.ts định tuyến đủ 2 điều kiện ──────────────────────────────────
-console.log('\n▪ (b) audit.ts định tuyến — isSystem VÀ ACCESS.RESTRICTED_ROUTE');
+console.log('\n▪ (b) audit.ts định tuyến — isElevated VÀ ACCESS.RESTRICTED_ROUTE');
 
-// (b1) điều kiện isSystem có trong biểu thức định tuyến
+// (b1) điều kiện isElevated có trong biểu thức định tuyến
 assert(
-  /session\?\.isSystem\s*===\s*true/.test(auditCode),
-  '(b1) audit.ts có điều kiện `session?.isSystem === true`',
+  /session\?\.isElevated\s*===\s*true/.test(auditCode),
+  '(b1) audit.ts có điều kiện `session?.isElevated === true`',
 );
 
 // (b2) điều kiện ACCESS.RESTRICTED_ROUTE có trong biểu thức định tuyến
@@ -162,7 +162,7 @@ assert(
 );
 
 // (b3) hai điều kiện nối bằng `||` (đủ 2 điều kiện, không phải 1)
-const routingRe = /(?:session\?\.isSystem\s*===\s*true[\s\S]{0,80}?\|\|[\s\S]{0,80}?entry\.action\s*===\s*'ACCESS\.RESTRICTED_ROUTE'|entry\.action\s*===\s*'ACCESS\.RESTRICTED_ROUTE'[\s\S]{0,80}?\|\|[\s\S]{0,80}?session\?\.isSystem\s*===\s*true)/;
+const routingRe = /(?:session\?\.isElevated\s*===\s*true[\s\S]{0,80}?\|\|[\s\S]{0,80}?entry\.action\s*===\s*'ACCESS\.RESTRICTED_ROUTE'|entry\.action\s*===\s*'ACCESS\.RESTRICTED_ROUTE'[\s\S]{0,80}?\|\|[\s\S]{0,80}?session\?\.isElevated\s*===\s*true)/;
 assert(
   routingRe.test(auditCode),
   '(b3) hai điều kiện nối bằng `||` (chấp nhận cả 2 thứ tự vế)',
@@ -231,7 +231,7 @@ assert(
   `(b5b) whitelist còn đủ 3 writer (writer bị xoá thì whitelist phải cập nhật có chủ đích). THIẾU: ${JSON.stringify(missing)}`,
 );
 
-// ─── (c) 🟥 ÂM: systemAuditLog CHỈ trong nhánh có session.isSystem ────────────
+// ─── (c) 🟥 ÂM: systemAuditLog CHỈ trong nhánh có session.isElevated ────────────
 console.log('\n▪ (c) 🟥 ÂM · audit-log/page.tsx: systemAuditLog chỉ trong nhánh guarded');
 
 // (c1) prisma.systemAuditLog.findMany tồn tại trong file (nếu không có nghĩa
@@ -266,16 +266,16 @@ if (pageFnStart) {
 }
 
 // (c5) Mọi tham chiếu <MastermindSection …> trong file PHẢI đứng sau
-// `session.isSystem` (bên trong tối đa 40 ký tự — đủ chỗ cho `session.isSystem ? ` hay
-// `session.isSystem && `). Nếu không có ref nào ⇒ mục Mastermind mồ côi ⇒ (c1) đã bắt.
+// `session.isElevated` (bên trong tối đa 40 ký tự — đủ chỗ cho `session.isElevated ? ` hay
+// `session.isElevated && `). Nếu không có ref nào ⇒ mục Mastermind mồ côi ⇒ (c1) đã bắt.
 const refRe = /<MastermindSection\b/g;
 const refs = [...pageCode.matchAll(refRe)];
 assert(refs.length >= 1, '(c5a) có ít nhất 1 ref `<MastermindSection …>` trong page');
 refs.forEach((r, i) => {
   const before = pageCode.slice(Math.max(0, r.index - 60), r.index);
   assert(
-    /session\.isSystem\s*(?:\?|&&)/.test(before),
-    `(c5b-${i}) ref <MastermindSection> #${i + 1} guarded bởi \`session.isSystem\` (? hoặc &&) trong 60 ký tự trước`,
+    /session\.isElevated\s*(?:\?|&&)/.test(before),
+    `(c5b-${i}) ref <MastermindSection> #${i + 1} guarded bởi \`session.isElevated\` (? hoặc &&) trong 60 ký tự trước`,
   );
 });
 
@@ -296,9 +296,9 @@ if (mastermindFnStart) {
 }
 
 // ─── (d) nav-data.ts: /audit-log founderOnly · counts đổi 7↔6 · 6↔7 ─────────
-console.log('\n▪ (d) nav-data.ts: /audit-log founderOnly · systemOnly 7→6 · founderOnly 6→7');
+console.log('\n▪ (d) nav-data.ts: /audit-log founderOnly · elevatedOnly 7→6 · founderOnly 6→7');
 
-// (d1) /audit-log có founderOnly: true (không còn systemOnly)
+// (d1) /audit-log có founderOnly: true (không còn elevatedOnly)
 const auditLogItemRe = /\{[^{}]*\bhref:\s*'\/audit-log'[^{}]*\}/;
 const auditLogItem = navCode.match(auditLogItemRe);
 assert(!!auditLogItem, "(d1a) tìm thấy item `href: '/audit-log'` trong nav-data.ts");
@@ -308,38 +308,38 @@ if (auditLogItem) {
     '(d1b) item /audit-log có `founderOnly: true`',
   );
   assert(
-    !/\bsystemOnly:\s*true\b/.test(auditLogItem[0]),
-    '(d1c) item /audit-log KHÔNG còn `systemOnly: true`',
+    !/\belevatedOnly:\s*true\b/.test(auditLogItem[0]),
+    '(d1c) item /audit-log KHÔNG còn `elevatedOnly: true`',
   );
 }
 
-// (d2) systemOnly count = 6 (từ 7 ở K1b)
-const systemOnlyCount = [...navCode.matchAll(/\bsystemOnly:\s*true\b/g)].length;
+// (d2) elevatedOnly count = 6 (từ 7 ở K1b)
+const elevatedOnlyCount = [...navCode.matchAll(/\belevatedOnly:\s*true\b/g)].length;
 assert(
-  systemOnlyCount === 6,
-  `(d2) systemOnly count = 6 (từ 7 baseline K1b · thấy ${systemOnlyCount})`,
+  elevatedOnlyCount === 6,
+  `(d2) elevatedOnly count = 6 (từ 7 baseline K1b · thấy ${elevatedOnlyCount})`,
 );
 
 // (d3) founderOnly count. K1a-NAV6 (2026-08-29 · D291·D302 §5-B γ): +/management
 // founderOnly TẠM ⇒ 8 → 9. K3c wave-3 UPGRADE sang gate 2-layer permKey activity_log.
 const founderOnlyCount = [...navCode.matchAll(/\bfounderOnly:\s*true\b/g)].length;
 assert(
-  founderOnlyCount === 9,
-  `(d3) founderOnly count = 9 (K1b 6 + K1c /audit-log + K7a-v2 /settings/catalog + K1a-NAV6 /management · thấy ${founderOnlyCount})`,
+  founderOnlyCount === 10,
+  `(d3) founderOnly count = 10 (K1b 6 + K1c /audit-log + K7a-v2 /settings/catalog + K1a-NAV6 /management + D468 /settings/identity-reveal · thấy ${founderOnlyCount})`,
 );
 
-// ─── (e) ÂM · chống hồi quy D78: 6 mục kia vẫn systemOnly ────────────────────
-console.log('\n▪ (e) 🟥 ÂM · D78: 6 mục Mastermind-only còn lại giữ nguyên systemOnly');
+// ─── (e) ÂM · chống hồi quy D78: 6 mục kia vẫn elevatedOnly ────────────────────
+console.log('\n▪ (e) 🟥 ÂM · D78: 6 mục Mastermind-only còn lại giữ nguyên elevatedOnly');
 
 const items = [...navCode.matchAll(/\{[^{}]*\bhref:\s*'([^']+)'[^{}]*\}/g)]
   .map((m) => ({ href: m[1], body: m[0] }));
 
-const systemOnlyHrefs = items
-  .filter((it) => /\bsystemOnly:\s*true(?=\s*[,}])/.test(it.body))
+const elevatedOnlyHrefs = items
+  .filter((it) => /\belevatedOnly:\s*true(?=\s*[,}])/.test(it.body))
   .map((it) => it.href)
   .sort();
 
-const expectedSystemOnly = [
+const expectedElevatedOnly = [
   '/backups',
   '/devices',
   '/settings/debug-playbook',
@@ -349,8 +349,8 @@ const expectedSystemOnly = [
 ].sort();
 
 assert(
-  JSON.stringify(systemOnlyHrefs) === JSON.stringify(expectedSystemOnly),
-  `(e) 6 href systemOnly khớp đúng danh sách D78: ${JSON.stringify(expectedSystemOnly)} (thấy ${JSON.stringify(systemOnlyHrefs)})`,
+  JSON.stringify(elevatedOnlyHrefs) === JSON.stringify(expectedElevatedOnly),
+  `(e) 6 href elevatedOnly khớp đúng danh sách D78: ${JSON.stringify(expectedElevatedOnly)} (thấy ${JSON.stringify(elevatedOnlyHrefs)})`,
 );
 
 console.log('');

@@ -21,7 +21,7 @@ export default async function CommissionPage() {
   // Giữ inline vì canBulkSell dùng 'FOUNDER' (ngoài scope V5 · gom 'LEADER' pattern).
   // K6-β có thể mở rộng evaluateWsRole gate cho FOUNDER cùng khuôn khi thêm consumer thứ hai.
   const { wsRole } = await getEffectiveRole(session);
-  const canBulkSell = session.isSystem || (!!wsRole && hasAtLeast(wsRole, 'FOUNDER'));
+  const canBulkSell = !!wsRole && hasAtLeast(wsRole, 'FOUNDER'); // D458 STRICT: FOUNDER by real membership rank
 
   // P-B.3b: scope every commission read to the active workspace. undefined = system
   // 'all' lens (no filter); a number scopes; -1 (no active ws) blocks all — fail-safe.

@@ -11,16 +11,16 @@ import { getEffectiveRole, hasAtLeast, type Session } from '@/lib/auth';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 import type { Prisma } from '@prisma/client';
 
-// P-R2 (2026-08-02): permission = system (isSystem) + effective workspace role
+// P-R2 (2026-08-02): permission = system (isElevated) + effective workspace role
 // (Membership.role of active ws), NOT global User.role. See decisions R-D1/R-D3.
 
-export function isSystem(session: Session): boolean {
-  return !!session.isSystem;
+export function isElevated(session: Session): boolean {
+  return !!session.isElevated;
 }
 
 // Ai được delete/rename tài nguyên? System super-user + FOUNDER (change management).
 export async function canManageMailResources(session: Session): Promise<boolean> {
-  if (session.isSystem) return true;
+  if (session.isElevated) return true;
   const { wsRole } = await getEffectiveRole(session);
   return wsRole ? hasAtLeast(wsRole, 'FOUNDER') : false;
 }
@@ -33,7 +33,7 @@ export function canImportMailResources(_session: Session): boolean {
 // Map effective workspace role → MailResourceAssignment.assignedRole (auto-assign creator).
 // K11 (V7): 3 nhãn assignment đồng bộ tên với thang bậc — FOUNDER/LEADER/STAFF.
 export async function creatorAssignedRole(session: Session): Promise<'FOUNDER' | 'LEADER' | 'STAFF'> {
-  if (session.isSystem) return 'FOUNDER';
+  if (session.isElevated) return 'FOUNDER';
   const { wsRole } = await getEffectiveRole(session);
   const r = wsRole ?? '';
   if (r === 'FOUNDER') return 'FOUNDER';

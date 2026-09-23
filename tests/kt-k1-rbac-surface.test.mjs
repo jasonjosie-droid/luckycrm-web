@@ -126,10 +126,11 @@ for (const [name, code] of [
 // ─── (d) Biểu thức gate ở ĐÚNG 1 nguồn = @/lib/rbac-gate ─────────────────────
 console.log('\n▪ (d) Biểu thức gate ở đúng 1 nguồn — @/lib/rbac-gate');
 
-// (d1) Helper CHỨA biểu thức gốc: session.isSystem || (!!wsRole && hasAtLeast(wsRole, …))
+// (d1) Helper CHỨA biểu thức gate STRICT (D458 · Option A): !!wsRole && hasAtLeast(wsRole, …)
+// — đã gỡ vế `session.isElevated ||` (elevated qua VAI THẬT, không override rank).
 assert(
-  /session\.isSystem\s*\|\|\s*\(\s*!!\s*wsRole\s*&&\s*hasAtLeast\s*\(\s*wsRole\s*,/.test(gateCode),
-  'helper rbac-gate.ts CHỨA cú pháp gốc: session.isSystem || (!!wsRole && hasAtLeast(wsRole, …))',
+  /!!\s*wsRole\s*&&\s*hasAtLeast\s*\(\s*wsRole\s*,/.test(gateCode) && !/session\.isElevated/.test(gateCode),
+  'helper rbac-gate.ts CHỨA gate STRICT `!!wsRole && hasAtLeast(wsRole, …)` KHÔNG isElevated override (D458 no tier above FOUNDER)',
 );
 
 // (d2) 3 page KHÔNG khai lại hasAtLeast/getEffectiveRole — chống bản-thứ-hai.
@@ -155,11 +156,8 @@ assert(
 );
 
 // (d4) K1-FIX-1 · rbac-gate.ts là FILE DUY NHẤT trong src/lib/ khai THÂN biểu
-// thức 3 mảnh `session.isSystem || (!!wsRole && hasAtLeast(wsRole, min))`.
-// Neo đúng phạm vi K1 = tầng lib. KHÔNG kỳ vọng gom sạch src/app/ — 7 chỗ
-// baseline (analytics-hub/{commission,expense,net-profit,top-projects}/page.tsx ·
-// commission/page.tsx · api/analytics-hub/export/route.ts × 2) đã đăng ký ở
-// PLAN §5 K6 V2, ngoài phạm vi K1.
+// thức gate `const allowed = !!wsRole && hasAtLeast(wsRole, min)` (D458 · Option A
+// STRICT · đã gỡ vế `session.isElevated ||`). Neo đúng phạm vi K1 = tầng lib.
 function walkTs(dir, acc = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -169,12 +167,12 @@ function walkTs(dir, acc = []) {
   }
   return acc;
 }
-const FULL_GATE = /session\.isSystem\s*\|\|\s*\(\s*!!\s*wsRole\s*&&\s*hasAtLeast\s*\(\s*wsRole\s*,/;
+const FULL_GATE = /const allowed\s*=\s*!!\s*wsRole\s*&&\s*hasAtLeast\s*\(\s*wsRole\s*,/;
 const libHits = walkTs(join(ROOT, 'src/lib'))
   .filter((p) => FULL_GATE.test(stripComments(readFileSync(p, 'utf8'))));
 assert(
   libHits.length === 1 && libHits[0].endsWith('rbac-gate.ts'),
-  `(d4) src/lib/ có ĐÚNG 1 file khai thân gate 3 mảnh — mong rbac-gate.ts, thấy: ${libHits.map((p) => p.replace(ROOT, '').replace(/\\/g, '/')).join(' · ') || '(rỗng)'}`,
+  `(d4) src/lib/ có ĐÚNG 1 file khai thân gate STRICT — mong rbac-gate.ts, thấy: ${libHits.map((p) => p.replace(ROOT, '').replace(/\\/g, '/')).join(' · ') || '(rỗng)'}`,
 );
 
 console.log('');

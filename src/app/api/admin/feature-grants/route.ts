@@ -1,17 +1,17 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { checkSystemApi } from '@/lib/auth';
+import { checkElevatedApi } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { GATED_FEATURES, FEATURE_KEYS, isFeatureKey } from '@/lib/features';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// Feature-access console — system-identity only (checkSystemApi 404s otherwise).
+// Feature-access console — system-identity only (checkElevatedApi 404s otherwise).
 // Grants a gated module to a specific workspace; absence of a grant = hidden.
 
 export async function GET() {
-  const gate = await checkSystemApi();
+  const gate = await checkElevatedApi();
   if (gate instanceof Response) return gate;
 
   const [workspaces, grants] = await Promise.all([
@@ -39,7 +39,7 @@ export async function GET() {
 
 // POST { workspaceId, featureKey, granted } → grant (true) or revoke (false).
 export async function POST(req: Request) {
-  const gate = await checkSystemApi();
+  const gate = await checkElevatedApi();
   if (gate instanceof Response) return gate;
   const session = gate;
 

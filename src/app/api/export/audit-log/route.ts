@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { checkSystemApi } from '@/lib/auth';
+import { checkElevatedApi } from '@/lib/auth';
 import { buildWorkbook, xlsxResponse, type WorkbookColumn } from '@/lib/export/xlsx-workbook.mjs';
 import { audit, ipFromRequest } from '@/lib/audit';
 
@@ -24,7 +24,7 @@ const COLUMNS: WorkbookColumn<Row>[] = [
 
 export async function GET(req: Request) {
   // audit-wave-3 F-30: pass label for probe log observability.
-  const _g = await checkSystemApi('/api/export/audit-log'); if (_g instanceof Response) return _g; const session = _g;
+  const _g = await checkElevatedApi('/api/export/audit-log'); if (_g instanceof Response) return _g; const session = _g;
   const { searchParams } = new URL(req.url);
   const rows = await prisma.auditLog.findMany({
     where: {

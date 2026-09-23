@@ -16,7 +16,7 @@ function slugify(s: string): string {
 
 export async function GET() {
   const session = await requireSession();
-  const isSystem = session.isSystem === true; // drives only visibility filter — 2b
+  const isElevated = session.isElevated === true; // drives only visibility filter — 2b
   // K12 · D97 (2026-08-16): `system-root` chỉ hiện khi đã kích hoạt SYSTEM.
   // Lọc ở SERVER — không lọc phía client thì payload vẫn đi qua dây (mở
   // devtools là thấy tên "System"). Ẩn triệt để bằng cơ chế, không may mắn.
@@ -24,7 +24,7 @@ export async function GET() {
   const memberships = filterVisibleWorkspaces(
     rawMemberships,
     (m) => m.workspace.slug,
-    { isSystem, hiddenSlug: SYSTEM_ROOT_SLUG },
+    { isElevated, hiddenSlug: SYSTEM_ROOT_SLUG },
   );
   // D464 (Block 2a · cross-tenant removal): removed the SYSTEM all-workspaces
   // list — an elevated session no longer enumerates every tenant's workspace.
@@ -39,12 +39,12 @@ export async function POST(req: Request) {
   //   (b) đã có FOUNDER membership bất kỳ
   //   (c) chế độ 2: có Invite (workspaceId=NULL, acceptedByUserId=user, openedWorkspaceId=NULL,
   //       revokedAt=NULL) — mở ĐÚNG 1 workspace, sau đó set openedWorkspaceId ⇒ cổng đóng.
-  const isSystem = session.isSystem === true;
-  const founderMembership = isSystem ? null : await prisma.membership.findFirst({
+  const isElevated = session.isElevated === true;
+  const founderMembership = isElevated ? null : await prisma.membership.findFirst({
     where: { userId: session.sub, role: 'FOUNDER' },
     select: { id: true },
   });
-  const newWsInvite = (isSystem || founderMembership) ? null : await prisma.invite.findFirst({
+  const newWsInvite = (isElevated || founderMembership) ? null : await prisma.invite.findFirst({
     where: {
       workspaceId: null,
       acceptedByUserId: session.sub,
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   // Helper thuần yêu cầu `unopenedNewWsInviteId: number` — Invite dùng string PK (code),
   // ta chuyển thành cờ 1/null để canOpenOwnWorkspace so được (giá trị con số dương ⇒ có).
   const gate = canOpenOwnWorkspace({
-    isSystem,
+    isElevated,
     hasFounderMembership: !!founderMembership,
     unopenedNewWsInviteId: newWsInvite ? 1 : null,
     inviteCode: newWsInvite?.code ?? null,

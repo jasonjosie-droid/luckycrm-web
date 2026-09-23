@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       },
     });
     // Auto-assign creator (skip cho SYSTEM — họ đã see all)
-    if (!session.isSystem) {
+    if (!session.isElevated) {
       await prisma.mailResourceAssignment.create({
         data: {
           mailResourceId: created.id,

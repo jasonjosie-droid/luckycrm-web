@@ -20,7 +20,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
 
   // Owner of token can revoke self-token unconditionally. SYSTEM bypass.
   const isOwner = token.userId === session.sub;
-  if (!isOwner && !session.isSystem) {
+  if (!isOwner && !session.isElevated) {
     // audit-batch-1 F-A4: cross-user revoke requires FOUNDER/LEADER role AND
     // lpp_token.rotate_others FounderPower (was: role only).
     const gate = await checkApiRoleForWorkspace(token.workspaceId, 'LEADER');

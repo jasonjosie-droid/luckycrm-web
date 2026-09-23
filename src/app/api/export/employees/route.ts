@@ -38,7 +38,7 @@ export async function GET(req: Request) {
   if (guard instanceof Response) return guard;
   const session = guard;
   // audit-wave-2 F-17: export.bulk power gate.
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const gate = await checkFounderPowerApi('export.bulk');
     if (gate instanceof Response) return gate;
   }

@@ -87,8 +87,8 @@ console.log('\n▪ (b) 46 item tổng (45 cũ + /management; xoá section Ads g�
 
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 51,
-  `Tổng item = 51 (§HF-NAV-RECON +/reconciliation · K-CAMPAIGN-ESTIMATOR +2 bid/revenue · đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 52,
+  `Tổng item = 52 (§HF-NAV-RECON +/reconciliation · K-CAMPAIGN-ESTIMATOR +2 bid/revenue · D468 +/settings/identity-reveal · đếm được ${hrefMatches.length})`,
 );
 {
   const seen = new Set();
@@ -111,13 +111,13 @@ console.log('\n▪ (c) WIRE V3 · signature + section-Tools gate + per-item gate
 
 // (c-i) visibleSectionsForRole signature có param grantedToolPermKeys
 assert(
-  /visibleSectionsForRole\s*\(\s*role:\s*string,\s*isSystem[^)]*grantedHrefs:\s*string\[\][^)]*grantedToolPermKeys:\s*string\[\]/s.test(navCode),
+  /visibleSectionsForRole\s*\(\s*role:\s*string,\s*isElevated[^)]*grantedHrefs:\s*string\[\][^)]*grantedToolPermKeys:\s*string\[\]/s.test(navCode),
   '(c-i) visibleSectionsForRole SIGNATURE có `grantedToolPermKeys: string[]` (D067 wire tick per-user)',
 );
 
 // (c-ii) filter section Tools bằng tools_menu (§5-D MASTER phán a)
 assert(
-  /s\.key\s*!==\s*'tools'\s*\|\|\s*isSystem\s*\|\|\s*toolPermKeys\.has\('tools_menu'\)/.test(navCode),
+  /s\.key\s*!==\s*'tools'\s*\|\|\s*isElevated\s*\|\|\s*toolPermKeys\.has\('tools_menu'\)/.test(navCode),
   '(c-ii) Section Tools ẨN cho non-SYSTEM khi vắng tools_menu permKey',
 );
 
@@ -206,7 +206,7 @@ function parseSections(code) {
       const href = m[1];
       items.push({
         href,
-        systemOnly: /systemOnly:\s*true/.test(raw),
+        elevatedOnly: /elevatedOnly:\s*true/.test(raw),
         founderOnly: /founderOnly:\s*true/.test(raw),
         leaderOnly: /leaderOnly:\s*true/.test(raw),
       });
@@ -219,7 +219,7 @@ function parseSections(code) {
 const parsed = parseSections(navCode);
 assert(parsed.length === 6, `(d·parse) SECTIONS parse ra ${parsed.length} section (kỳ vọng 6)`);
 const parsedItemsTotal = parsed.reduce((s, x) => s + x.items.length, 0);
-assert(parsedItemsTotal === 51, `(d·parse) tổng item parsed = 51 (§HF-NAV-RECON · K-CAMPAIGN-ESTIMATOR +2 · được ${parsedItemsTotal})`);
+assert(parsedItemsTotal === 52, `(d·parse) tổng item parsed = 52 (§HF-NAV-RECON · K-CAMPAIGN-ESTIMATOR +2 · D468 +identity-reveal · được ${parsedItemsTotal})`);
 
 // Mirror role rank + filter — GIỮ ĐỒNG BỘ với role-rank.mjs + nav-data.ts.
 const ROLE_RANK = { SYSTEM: 9, FOUNDER: 5, LEADER: 3, STAFF: 1 };
@@ -241,23 +241,23 @@ const HREF_TO_PERM = {
   '/settings/discovery-schedule': 'settings.discovery-schedule',
 };
 
-function visible(role, isSystem, grantedHrefs = [], grantedToolPermKeys = []) {
-  const isLeaderOrAbove = isSystem || hasAt(role, 'LEADER');
-  const isFounderOrAbove = isSystem || hasAt(role, 'FOUNDER');
+function visible(role, isElevated, grantedHrefs = [], grantedToolPermKeys = []) {
+  const isLeaderOrAbove = isElevated || hasAt(role, 'LEADER');
+  const isFounderOrAbove = isElevated || hasAt(role, 'FOUNDER');
   const isAdmin = isLeaderOrAbove;
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);
   const toolKeys = new Set(grantedToolPermKeys);
   return parsed
     .filter((s) => !s.adminOnly || isAdmin)
-    .filter((s) => s.key !== 'tools' || isSystem || toolKeys.has('tools_menu'))
+    .filter((s) => s.key !== 'tools' || isElevated || toolKeys.has('tools_menu'))
     .map((s) => ({
       key: s.key,
       items: s.items.filter((it) => {
-        if (it.systemOnly && !isSystem) return false;
+        if (it.elevatedOnly && !isElevated) return false;
         if (it.founderOnly && !isFounderOrAbove) return false;
         if (it.leaderOnly && !isLeaderOrAbove) return false;
-        if (gated.has(it.href) && !isSystem) {
+        if (gated.has(it.href) && !isElevated) {
           if (!granted.has(it.href)) return false;
           const permKey = HREF_TO_PERM[it.href];
           if (!permKey || !toolKeys.has(permKey)) return false;
@@ -268,8 +268,8 @@ function visible(role, isSystem, grantedHrefs = [], grantedToolPermKeys = []) {
     .filter((s) => s.items.length > 0);
 }
 
-function total(role, isSystem, gh, gtk) {
-  return visible(role, isSystem, gh, gtk).reduce((s, x) => s + x.items.length, 0);
+function total(role, isElevated, gh, gtk) {
+  return visible(role, isElevated, gh, gtk).reduce((s, x) => s + x.items.length, 0);
 }
 
 const TOOL_KEYS_FULL = ['tools_menu', ...GATED_HREFS.map((h) => HREF_TO_PERM[h])];
@@ -277,7 +277,7 @@ const TOOL_KEYS_FULL = ['tools_menu', ...GATED_HREFS.map((h) => HREF_TO_PERM[h])
 // (d)(1) SYSTEM: 47 tổng — bypass mọi filter (§HF-NAV-RECON +/treasury/reconciliation)
 {
   const t = total('SYSTEM', true);
-  assert(t === 51, `(d·1) SYSTEM (bypass): total=51 (được ${t})`);
+  assert(t === 52, `(d·1) elevated (isElevated bypass · nav UI capability): total=52 (được ${t})`);
 }
 
 // K-AFFPROFILE-MODEL M2 · 2026-09-13: +2 Operations items (Affiliate Profiles +
@@ -289,7 +289,7 @@ const TOOL_KEYS_FULL = ['tools_menu', ...GATED_HREFS.map((h) => HREF_TO_PERM[h])
 // (d)(2) FOUNDER · workspace grant 6 tools + tick full 7 permkeys: 45 (M2 +2 · EST +2)
 {
   const t = total('FOUNDER', false, GATED_HREFS, TOOL_KEYS_FULL);
-  assert(t === 45, `(d·2) FOUNDER · grant+tick full: total=45 (được ${t})`);
+  assert(t === 46, `(d·2) FOUNDER · grant+tick full: total=46 (D468 +/settings/identity-reveal founderOnly · được ${t})`);
 }
 
 // (d)(3) LEADER · grant full + tick full: 36 (M2 +2 · EST +2 · was 34)
@@ -333,7 +333,7 @@ console.log('\n▪ (e) /management gate · founderOnly TẠM K1a (chờ K3c upgr
 // ── (f) Section counts per BẢNG V0 MASTER duyệt ─────────────────────────
 console.log('\n▪ (f) Section counts hiện diện per BẢNG V0 (mỗi section · SYSTEM bypass full)');
 
-const SYSTEM_EXPECTED = { overview: 2, operations: 10, finance: 6, tools: 6, team: 7, admin: 20 };  // M2 operations 6→8 · K-CAMPAIGN-ESTIMATOR 8→10 (+/bid-calculator +/revenue-planner · D456)
+const SYSTEM_EXPECTED = { overview: 2, operations: 10, finance: 6, tools: 6, team: 7, admin: 21 };  // M2 operations 6→8 · K-CAMPAIGN-ESTIMATOR 8→10 (+/bid-calculator +/revenue-planner · D456) · D468 admin 20→21 (+/settings/identity-reveal)
 {
   const secs = visible('SYSTEM', true);
   for (const [key, expected] of Object.entries(SYSTEM_EXPECTED)) {

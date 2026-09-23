@@ -1,15 +1,15 @@
 // PANDORA · GET/PUT /api/pandora/sealed
 // Sealed body is AES-256-GCM encrypted at rest (3-field packing per DATA_CONTRACT §3).
-// Gate: checkSystemApi — non-SYSTEM (i.e. not-elevated-via-step-up-TOTP) → 404 opaque.
-// Because `isSystem` is ephemeral and only flips true after step-up TOTP at
-// /settings/identity-reveal, the requireSystem/checkSystemApi gate is the
+// Gate: checkElevatedApi — non-SYSTEM (i.e. not-elevated-via-step-up-TOTP) → 404 opaque.
+// Because `isElevated` is ephemeral and only flips true after step-up TOTP at
+// /settings/identity-reveal, the requireElevated/checkElevatedApi gate is the
 // SAME thing as "step-up required" per DATA_CONTRACT §5.
 //
 // NEVER: leak sealed body in any non-elevated response, in atlas.generated.json,
 // in git (card .md file only carries frontmatter + `sealed: true`).
 
 import { NextResponse } from 'next/server';
-import { checkSystemApi } from '@/lib/auth';
+import { checkElevatedApi } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { sealEncrypt, sealDecrypt, SealedKeyMissingError } from '@/lib/pandora/sealed-crypto';
 import { isValidNodeId } from '@/lib/pandora/node-id';
@@ -32,7 +32,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
-  const gate = await checkSystemApi('/api/pandora/sealed');
+  const gate = await checkElevatedApi('/api/pandora/sealed');
   if (gate instanceof Response) return gate;
 
   const url = new URL(req.url);
@@ -57,7 +57,7 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const gate = await checkSystemApi('/api/pandora/sealed');
+  const gate = await checkElevatedApi('/api/pandora/sealed');
   if (gate instanceof Response) return gate;
   const session = gate;
 
@@ -103,7 +103,7 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const gate = await checkSystemApi('/api/pandora/sealed');
+  const gate = await checkElevatedApi('/api/pandora/sealed');
   if (gate instanceof Response) return gate;
 
   const url = new URL(req.url);

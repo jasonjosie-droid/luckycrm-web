@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     where: { userId_workspaceId: { userId: session.sub, workspaceId: id } },
     include: { workspace: true },
   });
-  const isSystem = session.isSystem === true; // only for the system-root visibility check below
+  const isElevated = session.isElevated === true; // only for the system-root visibility check below
 
   // D464 (Block 2a · cross-tenant removal): removed the SYSTEM "switch into any
   // workspace without membership" bypass — that was cross-tenant ENTRY. Every
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
 
   // K12 · D97 (2026-08-16): dù là member `system-root`, chế độ Founder
   // KHÔNG được switch vào — nhoè ranh giới D68. Phải elevate SYSTEM trước.
-  if (!isWorkspaceVisible(membership.workspace.slug, { isSystem, hiddenSlug: SYSTEM_ROOT_SLUG })) {
+  if (!isWorkspaceVisible(membership.workspace.slug, { isElevated, hiddenSlug: SYSTEM_ROOT_SLUG })) {
     return NextResponse.json({ ok: false, error: 'workspace-not-found' }, { status: 404 });
   }
 

@@ -32,7 +32,7 @@ const SCHEDULE_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export async function GET() {
   const session = await requireSession();
   const workspace = await resolveActiveWorkspace(session);
-  if (!workspace && !session.isSystem) {
+  if (!workspace && !session.isElevated) {
     return Response.json({ error: 'no-workspace' }, { status: 403 });
   }
   // K3c-ACT-UI · gate qua helper rbac-gate (K6-α M5 · RULE-3).

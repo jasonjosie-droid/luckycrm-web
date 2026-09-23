@@ -150,7 +150,7 @@ assert(
 // Tổng href = 46 (K1a-NAV6 · D291·D302 +/management · xoá section Ads gộp 4 item Operations).
 const navHrefMatches = navCode.match(/href:\s*['"][^'"]+['"]/g) || [];
 assert(
-  navHrefMatches.length === 51,
+  navHrefMatches.length === 52,
   `tổng href trong nav-data.ts = ${navHrefMatches.length} (kỳ vọng 51 · §HF-NAV-RECON +/reconciliation · K-CAMPAIGN-ESTIMATOR +2 bid/revenue)`,
 );
 // ÂM: KHÔNG được có href '/projects' trong nav.

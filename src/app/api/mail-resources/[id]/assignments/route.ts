@@ -48,7 +48,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return NextResponse.json({ ok: false, error: 'departmentId-required' }, { status: 400 });
   }
   // F-07: verify target user has Employee in caller's workspace, OR target dept in caller's workspace.
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     if (targetType === 'USER' && userId != null) {
       const empFilter = await visibleEmployeesFilter(session);
       const emp = await prisma.employee.findFirst({ where: { AND: [{ userId }, empFilter] }, select: { id: true } });

@@ -23,7 +23,7 @@ export default function DashChrome({
   viewMode,
   children,
 }: {
-  session: { name: string; role: string; isSystem?: boolean };
+  session: { name: string; role: string; isElevated?: boolean };
   workspace: ChromeWorkspace;
   grantedHrefs?: string[];
   // K1a-NAV6 V3 (D067·D044·D183): subset PERMISSIONS_TOOLS cấp per-user tại
@@ -38,7 +38,7 @@ export default function DashChrome({
 }) {
   const pathname = usePathname();
   const surface = surfaceForRoute(pathname);
-  const sections = visibleSectionsForRole(session.role, !!session.isSystem, grantedHrefs, grantedToolPermKeys, grantedPermKeys);
+  const sections = visibleSectionsForRole(session.role, !!session.isElevated, grantedHrefs, grantedToolPermKeys, grantedPermKeys);
 
   // Active section: sync với URL bằng useEffect (không compute trong render để tránh hydration mismatch)
   const [activeSection, setActiveSection] = useState<string>(() => sections[0]?.key || 'overview');

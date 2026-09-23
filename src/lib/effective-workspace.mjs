@@ -22,7 +22,7 @@
 // đi qua đây (RULE-3 · cấm chép luật lọc lần thứ sáu).
 //
 // 🟥 D464 (Block 2a · cross-tenant removal) ĐẢO vế cross-tenant của D45:
-// `isSystem === true` KHÔNG còn "giữ nguyên cookie thô" (đó là lỗ nhìn xuyên
+// `isElevated === true` KHÔNG còn "giữ nguyên cookie thô" (đó là lỗ nhìn xuyên
 // tenant qua cookie giả). Elevated nay được VALIDATE cookie theo membership y
 // như non-SYSTEM, chỉ khác là GIỮ wsRole 'SYSTEM' (role-tier là Block 2b).
 // Non-SYSTEM ⇒ LỌC CẢ HAI nhánh (cookie-match và fallback) — fallback không
@@ -34,7 +34,7 @@
  * `effective-workspace-lookup.ts` rồi truyền vào.
  *
  * @param {{
- *   isSystem: boolean,
+ *   isElevated: boolean,
  *   cookieWsId: number | null,
  *   memberships: ReadonlyArray<{ workspace: { id: number, slug: string }, role: string, isDefault: boolean }>,
  *   hiddenSlug: string,
@@ -42,24 +42,24 @@
  * @returns {{ wsId: number | null, wsRole: string | null }}
  */
 export function pickEffectiveWorkspace(inputs) {
-  const { isSystem, cookieWsId, memberships, hiddenSlug } = inputs;
+  const { isElevated, cookieWsId, memberships, hiddenSlug } = inputs;
 
-  // Nhánh SYSTEM (D464 · Block 2a): elevated được scope vào workspace nó THỰC
-  // SỰ là member — cookie thô/giả KHÔNG còn cấp sight sang tenant khác.
-  // Validate cookie theo membership y như non-SYSTEM (cookie-match → ws đó;
-  // else membership mặc định; else null), NHƯNG giữ wsRole 'SYSTEM' bất biến
-  // (role-tier hasWsRole/founder-powers là Block 2b · chỉ bypass wsId
-  // cross-tenant bị gỡ ở đây). KHÔNG lọc hiddenSlug ở nhánh này — số phận
-  // system-root là Task C (gắn §1-G), không phải chokepoint này.
-  if (isSystem) {
+  // Nhánh elevated (D464 · Block 2a + D458 · Block 2b): elevated được scope vào
+  // workspace nó THỰC SỰ là member — cookie thô/giả KHÔNG còn cấp sight sang
+  // tenant khác. Validate cookie theo membership y như non-elevated (cookie-match
+  // → ws đó; else membership mặc định; else null). wsRole nay là VAI THẬT của
+  // membership (D458 · Block 2b: KHÔNG còn stamp 'SYSTEM' — không có tier trên
+  // FOUNDER; năng lực elevated gác riêng bằng session.isElevated). KHÔNG lọc
+  // hiddenSlug ở nhánh này — số phận system-root là Task C (gắn §1-G).
+  if (isElevated) {
     if (cookieWsId != null) {
       const match = memberships.find((m) => m.workspace.id === cookieWsId);
-      if (match) return { wsId: match.workspace.id, wsRole: 'SYSTEM' };
+      if (match) return { wsId: match.workspace.id, wsRole: match.role };
     }
     const preferred = memberships.find((m) => m.isDefault) || memberships[0];
     return preferred
-      ? { wsId: preferred.workspace.id, wsRole: 'SYSTEM' }
-      : { wsId: null, wsRole: 'SYSTEM' };
+      ? { wsId: preferred.workspace.id, wsRole: preferred.role }
+      : { wsId: null, wsRole: null };
   }
 
   // Nhánh non-SYSTEM: LỌC hiddenSlug TRƯỚC khi match hoặc fallback (D110).

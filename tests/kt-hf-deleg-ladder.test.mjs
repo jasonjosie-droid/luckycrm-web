@@ -80,19 +80,21 @@ console.log('\n▶ kt/§HF-DELEG-LADDER · delegation.mjs — test HÀNH VI th�
   );
 }
 
-// ── Ca ⑥ · SYSTEM → mọi bậc · CHO PHÉP (D75 · ROLE_RANK.SYSTEM=9) ──────
+// ── Ca ⑥ · SYSTEM KHÔNG còn là vai (D458 · Block 2b · rank gỡ) ⇒ TỪ CHỐI ──
+// Elevated dùng năng lực session.isElevated (gác ở tầng gọi), KHÔNG phải rank
+// 'SYSTEM' — canDelegateToRole('SYSTEM', …) nay là bậc-lạ ⇒ false (fail-safe).
 {
   assert(
-    canDelegateToRole('SYSTEM', 'FOUNDER') === true,
-    'Ca ⑥a · SYSTEM → FOUNDER ⇒ cho phép (D75 · 9 > 5)',
+    canDelegateToRole('SYSTEM', 'FOUNDER') === false,
+    'Ca ⑥a · SYSTEM không phải vai (rank undefined) ⇒ TỪ CHỐI',
   );
   assert(
-    canDelegateToRole('SYSTEM', 'LEADER') === true,
-    'Ca ⑥b · SYSTEM → LEADER ⇒ cho phép (D75 · 9 > 3)',
+    canDelegateToRole('SYSTEM', 'LEADER') === false,
+    'Ca ⑥b · SYSTEM không phải vai (rank undefined) ⇒ TỪ CHỐI',
   );
   assert(
-    canDelegateToRole('SYSTEM', 'STAFF') === true,
-    'Ca ⑥c · SYSTEM → STAFF ⇒ cho phép (D75 · 9 > 1)',
+    canDelegateToRole('SYSTEM', 'STAFF') === false,
+    'Ca ⑥c · SYSTEM không phải vai (rank undefined) ⇒ TỪ CHỐI',
   );
 }
 

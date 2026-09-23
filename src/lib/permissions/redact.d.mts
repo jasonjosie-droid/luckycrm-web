@@ -15,7 +15,7 @@ export type CallerInfo = {
   /** Bậc vai của caller trong workspace hiện tại. */
   role: MemberRole;
   /** Trạng thái SYSTEM nâng quyền tạm (D68). Vượt mọi bậc, thấy mọi dòng/ô. */
-  isSystem: boolean;
+  isElevated: boolean;
   /** Quyền hiệu dụng caller có (default-by-role ∪ explicit grants · β1). */
   granted: readonly string[];
 };

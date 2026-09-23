@@ -11,7 +11,7 @@ export async function GET() {
   const session = await requireSession();
   // audit-wave-2 F-20 + D464 (Block 2a): snapshot visible CIDs at subscribe time.
   // Every session — incl. elevated — only receives events for CIDs in its own
-  // workspace (visibleCidList → access.ts, now membership-validated for isSystem).
+  // workspace (visibleCidList → access.ts, now membership-validated for isElevated).
   // Notification events already filtered by userId; other events filtered by cid.
   const visibleCids = await visibleCidList(session);
   const cidSet = visibleCids ? new Set(visibleCids) : null;
@@ -19,10 +19,10 @@ export async function GET() {
   //   · workspaceId TỪ SERVER (resolveActiveWorkspace) — CẤM nhận từ client (ARCH §2.3).
   //   · MỌI session (kể cả elevated) chỉ nhận activity của ws mình.
   //   · Không có active ws ⇒ KHÔNG nhận activity (không còn nhánh SYSTEM all-tenant).
-  //   · `canReadActivity` isSystem-clause = capability gate (Block 2b · logged).
+  //   · `canReadActivity` isElevated-clause = capability gate (Block 2b · logged).
   const activityWs = await resolveActiveWorkspace(session);
   const activityWsId = activityWs?.id ?? null;
-  const canReadActivity = session.isSystem || (await hasPermission(session, 'activity_log'));
+  const canReadActivity = session.isElevated || (await hasPermission(session, 'activity_log'));
 
   const stream = new ReadableStream({
     start(controller) {

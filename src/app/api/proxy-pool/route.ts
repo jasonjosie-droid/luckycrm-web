@@ -13,8 +13,8 @@ export const dynamic = 'force-dynamic';
 async function requireAdmin(): Promise<Response | { sub: number }> {
   const s = await getSession();
   if (!s) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  const isSystem = s.isSystem;
-  if (!isSystem && !await hasWsRole(s, 'FOUNDER')) {
+  const isElevated = s.isElevated;
+  if (!isElevated && !await hasWsRole(s, 'FOUNDER')) {
     return NextResponse.json({ ok: false, error: 'forbidden', need: 'SYSTEM|FOUNDER' }, { status: 403 });
   }
   return { sub: s.sub };

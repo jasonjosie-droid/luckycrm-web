@@ -4,10 +4,10 @@
 
 export const ROLES_LADDER = ['FOUNDER', 'LEADER', 'STAFF'];
 
-// 4 khoá: 3 bậc + SYSTEM (trạng thái đặc cách, vượt mọi bậc).
-// SYSTEM không nằm trong ROLES_LADDER — không lưu thành vai (D45·D93).
+// 3 bậc. KHÔNG còn tier vượt FOUNDER — SYSTEM đã gỡ (D458 · Block 2b · GUARD
+// "no tier above FOUNDER"). Elevated mode là NĂNG LỰC gác bằng session.isElevated
+// (requireElevated/checkElevatedApi), KHÔNG phải một rank trên FOUNDER.
 export const ROLE_RANK = Object.freeze({
-  SYSTEM: 9,
   FOUNDER: 5,
   LEADER: 3,
   STAFF: 1,

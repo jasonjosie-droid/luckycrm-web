@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/shell/icons';
 export const dynamic = 'force-dynamic';
 
 // K11 (D95): thang 3 bậc — minRole nhận LEADER | FOUNDER (SYSTEM là trạng thái, không minRole).
-type Card = { href: string; icon: IconName; label: string; description: string; minRole?: 'LEADER' | 'FOUNDER'; systemOnly?: boolean };
+type Card = { href: string; icon: IconName; label: string; description: string; minRole?: 'LEADER' | 'FOUNDER'; elevatedOnly?: boolean };
 
 const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
@@ -50,7 +50,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
     title: 'Audit & vận hành',
     cards: [
-      { href: '/audit-log',  icon: 'description', label: 'Audit log',   description: 'Nhật ký mọi hành động.', systemOnly: true },
+      { href: '/audit-log',  icon: 'description', label: 'Audit log',   description: 'Nhật ký mọi hành động.', elevatedOnly: true },
       { href: '/api/health', icon: 'favorite',    label: 'Healthcheck', description: 'Trạng thái database và các dịch vụ.' },
     ],
   },
@@ -66,7 +66,7 @@ const GROUPS: Array<{ title: string; cards: Card[] }> = [
   {
     title: 'SYSTEM',
     cards: [
-      { href: '/settings/debug-playbook', icon: 'science', label: 'Debug Playbook', description: 'Playbook debug và nâng cấp từng panel.', systemOnly: true },
+      { href: '/settings/debug-playbook', icon: 'science', label: 'Debug Playbook', description: 'Playbook debug và nâng cấp từng panel.', elevatedOnly: true },
     ],
   },
 ];
@@ -75,7 +75,7 @@ export default async function SettingsPage() {
   const session = await requireSession();
   const role = (await getEffectiveRole(session)).wsRole ?? '';
 
-  const canSee = (card: Card) => (!card.systemOnly || session.isSystem) && (!card.minRole || hasAtLeast(role, card.minRole));
+  const canSee = (card: Card) => (!card.elevatedOnly || session.isElevated) && (!card.minRole || hasAtLeast(role, card.minRole));
   const visibleGroups = GROUPS.map((g) => ({ ...g, cards: g.cards.filter(canSee) })).filter((g) => g.cards.length > 0);
 
   return (

@@ -13,14 +13,14 @@
 //
 // 2-tier layout (RailNav + DrawerNav) GIỮ NGUYÊN — luật 15 chỉ đổi data.
 // Gate model D198·D299: nav ẨN HẲN nếu ngoài quyền, KHÔNG lock-mờ.
-// Per-item flags GIỮ NGUYÊN từ IA v2 · K1b/K1c/K11 (systemOnly/founderOnly/leaderOnly).
+// Per-item flags GIỮ NGUYÊN từ IA v2 · K1b/K1c/K11 (elevatedOnly/founderOnly/leaderOnly).
 //
 // K1a-NAV6 V3 (2026-08-29) — WIRE TICK PER-USER (D067·D044·D183):
 //   Signature `visibleSectionsForRole` mở rộng thêm param `grantedToolPermKeys`
 //   (Set<string> — subset của PERMISSIONS_TOOLS cấp cho user). Filter mới:
 //     (i)  section Tools ẨN nếu vắng `tools_menu` permKey (§5-D MASTER phán a);
 //     (ii) mỗi gated tool item hiện KHI:
-//          (workspace grant href · D073) ∧ (isSystem HOẶC per-user tick permKey
+//          (workspace grant href · D073) ∧ (isElevated HOẶC per-user tick permKey
 //          tương ứng — D067 vế tick per-user cho LEADER/STAFF).
 //   Bảng map `href → permKey` = `GATED_FEATURES` (features.ts) qua helper
 //   `hrefToToolPermKey`. Layout server (src/app/(dash)/layout.tsx) call
@@ -38,7 +38,7 @@ export type NavItem = {
   label: string;
   icon: IconName;
   badge?: 'NEW' | 'dot';
-  systemOnly?: boolean;   // filtered out unless isSystem (respects elevation)
+  elevatedOnly?: boolean;   // filtered out unless isElevated (respects elevation)
   founderOnly?: boolean;  // KT K1b (D45): SYSTEM/FOUNDER only
   leaderOnly?: boolean;   // SYSTEM/FOUNDER/LEADER only
   // K3c-ACT-UI (2026-08-29 · D297·D301·D067 · Lối B MASTER phán) — 2-lớp gate
@@ -149,11 +149,11 @@ export const SECTIONS: NavSection[] = [
       // 10 item demo có route thật (thứ tự demo R2)
       { href: '/users', label: 'Users', icon: 'admin_panel_settings', founderOnly: true },
       { href: '/workspaces', label: 'Workspaces', icon: 'workspaces', founderOnly: true },
-      { href: '/settings/feature-access', label: 'Feature Access', icon: 'star', systemOnly: true },
+      { href: '/settings/feature-access', label: 'Feature Access', icon: 'star', elevatedOnly: true },
       { href: '/audit-log', label: 'Audit Log', icon: 'description', founderOnly: true },
       { href: '/api-keys', label: 'API Keys', icon: 'key', founderOnly: true },
       { href: '/webhooks', label: 'Webhooks', icon: 'webhook', founderOnly: true },
-      { href: '/backups', label: 'Backups', icon: 'backup', systemOnly: true },
+      { href: '/backups', label: 'Backups', icon: 'backup', elevatedOnly: true },
       { href: '/notifications', label: 'Notifications', icon: 'notifications' },
       { href: '/settings', label: 'Settings', icon: 'settings' },
       { href: '/extension-guide', label: 'Extension Guide', icon: 'extension' },
@@ -161,15 +161,19 @@ export const SECTIONS: NavSection[] = [
       { href: '/telegram', label: 'Telegram', icon: 'send' },
       { href: '/settings/crawler-tokens', label: 'Crawler Tokens', icon: 'vpn_key', founderOnly: true },
       { href: '/security', label: 'Security', icon: 'lock', founderOnly: true },
-      { href: '/devices', label: 'Devices', icon: 'devices', systemOnly: true },
-      { href: '/settings/founder-powers', label: 'Founder Powers', icon: 'admin_panel_settings', systemOnly: true },
+      { href: '/devices', label: 'Devices', icon: 'devices', elevatedOnly: true },
+      { href: '/settings/founder-powers', label: 'Founder Powers', icon: 'admin_panel_settings', elevatedOnly: true },
+      // D468 (Block 2b): elevated-mode activation entry — visible to any FOUNDER
+      // (founderOnly, NOT elevatedOnly: a Founder must reach it to activate 2FA
+      // step-up). Was URL-only (unreachable) before.
+      { href: '/settings/identity-reveal', label: 'Elevated Mode', icon: 'verified_user', founderOnly: true },
       // §K6-β2b-2 · Permission Console (PC v2 · D178·D179 hình A′). Cờ `leaderOnly`
       // đã có sẵn (dùng ở 8 chỗ khác) — STAFF không thấy (D179/L36).
       // K1a-NAV6 §5-C Jason phán α: giữ ở Admin.
       { href: '/settings/permissions', label: 'Permission Console', icon: 'verified_user', leaderOnly: true },
       { href: '/settings/catalog', label: 'Catalog', icon: 'layers', founderOnly: true },
-      { href: '/settings/pandora', label: 'Pandora', icon: 'inventory_2', systemOnly: true },
-      { href: '/settings/debug-playbook', label: 'Debug Playbook', icon: 'bug_report', systemOnly: true },
+      { href: '/settings/pandora', label: 'Pandora', icon: 'inventory_2', elevatedOnly: true },
+      { href: '/settings/debug-playbook', label: 'Debug Playbook', icon: 'bug_report', elevatedOnly: true },
       // K1a-NAV6: dời từ Operations sang Admin.
       { href: '/settings/mail-resources', label: 'Mail Resources', icon: 'mail' },
     ],
@@ -177,7 +181,7 @@ export const SECTIONS: NavSection[] = [
 ];
 
 // K11 (D95): thang 3 bậc — FOUNDER > LEADER > STAFF. SYSTEM là trạng thái (bypass).
-// systemOnly items are filtered out unless isSystem (respects elevation).
+// elevatedOnly items are filtered out unless isElevated (respects elevation).
 // founderOnly items (KT K1b · D45) hidden from LEADER-tier; only SYSTEM/FOUNDER see them.
 // LEADER retains section-level visibility (adminOnly, D27).
 // Gated feature hrefs (GATED_HREFS) — K1a-NAV6 V3 wire GATE 2-LAYER cho MỌI vai:
@@ -186,11 +190,11 @@ export const SECTIONS: NavSection[] = [
 //       thành Permission rows: FOUNDER seed đủ tools_menu + 6 tools tại seed
 //       point, LEADER/STAFF phải được tick per-user thì mới thấy).
 // Section Tools ẨN cho vai NGOÀI-SYSTEM nếu vắng permKey `tools_menu` (§5-D · MASTER phán a).
-// isSystem shortcut ensures a missing/empty grant list never hides a route from the
+// isElevated shortcut ensures a missing/empty grant list never hides a route from the
 // system identity. Dẫn xuất bậc từ role-rank.mjs (client-safe, không I/O).
 export function visibleSectionsForRole(
   role: string,
-  isSystem = false,
+  isElevated = false,
   grantedHrefs: string[] = [],
   grantedToolPermKeys: string[] = [],
   // K3c-ACT-UI (2026-08-29 · D297·D301·D067 · Lối B) — superset user permKeys
@@ -201,8 +205,8 @@ export function visibleSectionsForRole(
   // `getGrantedPermissions(session)`. RULE-7 wire boundary = string[].
   grantedPermKeys: string[] = [],
 ): NavSection[] {
-  const isLeaderOrAbove = isSystem || hasAtLeastRank(role, 'LEADER');
-  const isFounderOrAbove = isSystem || hasAtLeastRank(role, 'FOUNDER');
+  const isLeaderOrAbove = isElevated || hasAtLeastRank(role, 'LEADER');
+  const isFounderOrAbove = isElevated || hasAtLeastRank(role, 'FOUNDER');
   const isAdmin = isLeaderOrAbove;
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);
@@ -211,11 +215,11 @@ export function visibleSectionsForRole(
   return SECTIONS
     .filter((s) => !s.adminOnly || isAdmin)
     // §5-D · Section Tools ẨN nếu vắng `tools_menu` (MASTER phán a). SYSTEM bypass.
-    .filter((s) => s.key !== 'tools' || isSystem || toolPermKeys.has('tools_menu'))
+    .filter((s) => s.key !== 'tools' || isElevated || toolPermKeys.has('tools_menu'))
     .map((s) => ({
       ...s,
       items: s.items.filter((it) => {
-        if (it.systemOnly && !isSystem) return false;
+        if (it.elevatedOnly && !isElevated) return false;
         // K3c-ACT-UI (Lối B) · pre-compute override open state — giữ shape
         // `if (founderOnly && !isFounderOrAbove ...) return false;` để landed
         // regex (K1b · kt-k1b-role-tier) không đứt (feedback_source_truth_guard
@@ -223,10 +227,10 @@ export function visibleSectionsForRole(
         const overrideOpen = !!(it.overrideByPermKey && permKeys.has(it.overrideByPermKey));
         if (it.founderOnly && !isFounderOrAbove && !overrideOpen) return false;
         if (it.leaderOnly && !isLeaderOrAbove) return false;
-        if (gated.has(it.href) && !isSystem) {
+        if (gated.has(it.href) && !isElevated) {
           // Layer 1 · D073 · workspace grant
           if (!granted.has(it.href)) return false;
-          // Layer 2 · D067 · per-user tick permKey (SYSTEM đã bypass isSystem check trên)
+          // Layer 2 · D067 · per-user tick permKey (SYSTEM đã bypass isElevated check trên)
           const permKey = hrefToToolPermKey(it.href);
           if (!permKey || !toolPermKeys.has(permKey)) return false;
         }

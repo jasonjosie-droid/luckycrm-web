@@ -6,7 +6,7 @@
 //
 // Grep-based structural check (LKCRM has no RTL/session-mock infra):
 //   (a) src/lib/offers/scanner-picker.ts branches by role via hasAtLeast(m.role, 'LEADER')
-//       or session.isSystem; STAFF branch scopes by employeeId (Employee.findFirst per ws).
+//       or session.isElevated; STAFF branch scopes by employeeId (Employee.findFirst per ws).
 //   (b) STAFF-only allowed = ['mine']; LEADER/FOUNDER/SYSTEM allowed = ['mine', 'all'].
 //   (c) OfferPicker.tsx only renders scope switcher when allowed.includes('all') AND
 //       allowed.includes('mine') (LEADER+ path).
@@ -35,7 +35,7 @@ const pickerSrc = readFileSync(PICKER, 'utf8');
 
 test('D359 · scanner-picker.ts branches STAFF vs LEADER+/SYSTEM via hasAtLeast', () => {
   assert.match(helperSrc, /hasAtLeast\(membership\.role,\s*'LEADER'\)/, 'must gate LEADER+ via hasAtLeast');
-  assert.match(helperSrc, /session\.isSystem/, 'must recognize SYSTEM bypass');
+  assert.match(helperSrc, /session\.isElevated/, 'must recognize SYSTEM bypass');
   assert.match(helperSrc, /membership\?\.role\s*!==\s*'STAFF'/, 'must forbid non-STAFF/non-privileged');
 });
 

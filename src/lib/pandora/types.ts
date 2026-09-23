@@ -6,7 +6,7 @@ export type PandoraApiRoute = { path: string; file: string; hash: string; method
 export type PandoraModel = { name: string; fields: number; line: number };
 export type PandoraNavItem = {
   href: string; label: string; section: string;
-  systemOnly: boolean; leaderOnly: boolean;
+  elevatedOnly: boolean; leaderOnly: boolean;
 };
 export type PandoraLib = { path: string; loc: number; hash: string };
 export type PandoraLppFile = { path: string; loc: number; hash: string };

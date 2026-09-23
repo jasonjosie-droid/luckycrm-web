@@ -33,7 +33,7 @@ export default async function ManagementPage({
   const session = await requireSession();
   const workspace = await resolveActiveWorkspace(session);
   // Gate 2 lớp · Lối B via canReadActivityLog helper (rbac-gate · K6-α M5 khuôn
-  // RULE-3 · 0 inline `isSystem||hasAtLeast(LEADER)` — helper thân giữ toàn bộ
+  // RULE-3 · 0 inline `isElevated||hasAtLeast(LEADER)` — helper thân giữ toàn bộ
   // logic FOUNDER-or-(LEADER+permKey), call-site chỉ hỏi "làm được không").
   const canRead = await canReadActivityLog(session);
   if (!canRead) {

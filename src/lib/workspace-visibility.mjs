@@ -9,10 +9,10 @@
 // Tên gốc `workspace-visibility` — KHÔNG có `workspace-visibility.ts` cùng
 // thư mục ([[feedback_mjs_ts_sibling_basename_collision]] · luật 8e).
 //
-// Contract: `filterVisibleWorkspaces(items, getSlug, { isSystem, hiddenSlug })`
+// Contract: `filterVisibleWorkspaces(items, getSlug, { isElevated, hiddenSlug })`
 // trả về mảng lọc — bỏ item có slug === hiddenSlug cho MỌI session.
 // 🟥 D464 (Block 2a · cross-tenant removal) ĐẢO vế cross-tenant của D45: elevated
-// (isSystem) KHÔNG còn "nhìn xuyên nhóm" — hiddenSlug bị lọc cho tất cả. `isSystem`
+// (isElevated) KHÔNG còn "nhìn xuyên nhóm" — hiddenSlug bị lọc cho tất cả. `isElevated`
 // còn trong chữ ký (vestigial · quyết định gỡ hẳn helper vs pure-passthrough là
 // Task C sau §1-G data call; role-tier là Block 2b).
 //
@@ -22,11 +22,11 @@
 
 /**
  * @param {string} slug
- * @param {{ isSystem: boolean, hiddenSlug: string }} opts
+ * @param {{ isElevated: boolean, hiddenSlug: string }} opts
  * @returns {boolean}
  */
 export function isWorkspaceVisible(slug, opts) {
-  // D464 (Block 2a): no isSystem→see-all bypass — hiddenSlug hidden for everyone.
+  // D464 (Block 2a): no isElevated→see-all bypass — hiddenSlug hidden for everyone.
   return slug !== opts.hiddenSlug;
 }
 
@@ -34,11 +34,11 @@ export function isWorkspaceVisible(slug, opts) {
  * @template T
  * @param {ReadonlyArray<T>} items
  * @param {(item: T) => string} getSlug
- * @param {{ isSystem: boolean, hiddenSlug: string }} opts
+ * @param {{ isElevated: boolean, hiddenSlug: string }} opts
  * @returns {T[]}
  */
 export function filterVisibleWorkspaces(items, getSlug, opts) {
-  // D464 (Block 2a): no isSystem→see-all bypass — hiddenSlug filtered for everyone.
+  // D464 (Block 2a): no isElevated→see-all bypass — hiddenSlug filtered for everyone.
   const hidden = opts.hiddenSlug;
   return items.filter((item) => getSlug(item) !== hidden);
 }

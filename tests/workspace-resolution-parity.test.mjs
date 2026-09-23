@@ -14,7 +14,7 @@
 //        file về HEAD có bug) phải làm block này ĐỎ. Nghiệm thu ở §0d.
 //
 //   §1/§5 · SEMANTIC PARITY MIRROR — mirror inline mô tả logic mong đợi,
-//        cross-product {cookie}×{memberships}×{isSystem}. Là tài liệu sống
+//        cross-product {cookie}×{memberships}×{isElevated}. Là tài liệu sống
 //        + guard cho tương lai nếu ai thay helper — KHÔNG tính bằng chứng
 //        parity vì source có thể lệch mà mirror vẫn xanh (bẫy
 //        pipeline-wiring-guard: mirror không đo source thật).
@@ -42,7 +42,7 @@ function resolveActiveWorkspaceMirror(session, deps) {
   if (cookieId) {
     const match = memberships.find((m) => m.workspace.id === cookieId);
     if (match) return { id: match.workspace.id, role: match.role };
-    if (session.isSystem && workspaceExists(cookieId)) {
+    if (session.isElevated && workspaceExists(cookieId)) {
       return { id: cookieId, role: 'SYSTEM' };
     }
   }
@@ -55,8 +55,8 @@ function resolveActiveWorkspaceMirror(session, deps) {
 // PHẢN CHIẾU PROD HIỆN TẠI. Sửa ở prod → phải sửa ở đây.
 // AFTER FIX (2026-08-09) — dùng CÙNG luật với resolveActiveWorkspace.
 async function fetchDashboardMirror(session, deps) {
-  const active = session.isSystem ? null : resolveActiveWorkspaceMirror(session, deps);
-  if (!session.isSystem && !active) throw new MembershipInactiveError();
+  const active = session.isElevated ? null : resolveActiveWorkspaceMirror(session, deps);
+  if (!session.isElevated && !active) throw new MembershipInactiveError();
   return { activeWs: active?.id ?? null };
 }
 
@@ -67,8 +67,8 @@ function tryFetch(session, deps) {
 }
 
 // ─── Fixtures ──────────────────────────────────────────────────────────
-const nonSystem = { sub: 42, isSystem: false };
-const systemU  = { sub: 1,  isSystem: true };
+const nonSystem = { sub: 42, isElevated: false };
+const systemU  = { sub: 1,  isElevated: true };
 const membershipsNone = [];
 const membershipsOne  = [{ workspace: { id: 7 }, role: 'MEMBER', isDefault: true }];
 const membershipsTwo  = [
@@ -118,7 +118,7 @@ function readSrc(rel) {
 }
 
 // §0b · limbo/page.tsx KHÔNG dùng listMemberships để quyết redirect.
-// Trước fix: `if (memberships.length > 0 || session.isSystem) redirect(...)`.
+// Trước fix: `if (memberships.length > 0 || session.isElevated) redirect(...)`.
 // Sau fix: dùng resolveActiveWorkspace — nhất quán luật với dashboard/layout.
 {
   const src = readSrc('app/limbo/page.tsx');
@@ -138,7 +138,7 @@ function readSrc(rel) {
     /\bresolveActiveWorkspace\s*\(\s*session\s*\)/.test(src),
     '§0b limbo/page.tsx có gọi resolveActiveWorkspace(session)',
   );
-  // Bất biến: redirect('/dashboard') phải có ràng buộc `active` (hoặc isSystem).
+  // Bất biến: redirect('/dashboard') phải có ràng buộc `active` (hoặc isElevated).
   // Chống regression kiểu "đá về không điều kiện".
   const redirectLines = src
     .split('\n')
@@ -196,7 +196,7 @@ console.log('\n▶ §1. Ca gốc — non-system + 1 membership + cookie=null (SE
 }
 
 // ─── §5 · PARITY GUARD trên toàn tập ca biên ────────────────────────────
-console.log('\n▶ §5. PARITY GUARD — toàn tập {cookie}×{memberships}×{isSystem}');
+console.log('\n▶ §5. PARITY GUARD — toàn tập {cookie}×{memberships}×{isElevated}');
 
 const cases = [
   { name: 'non-system, memberships=1, cookie=null   → default fallback',

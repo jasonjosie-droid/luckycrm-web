@@ -20,7 +20,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const guard = await checkApiRole('STAFF');
   if (guard instanceof Response) return guard;
   const session = guard;
-  if (!session.isSystem && !(await hasWsRole(session, 'LEADER'))) {
+  if (!session.isElevated && !(await hasWsRole(session, 'LEADER'))) {
     const powerGate = await checkFounderPowerApi('treasury.expense.create');
     if (powerGate instanceof Response) return powerGate;
   }
@@ -32,7 +32,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const row = await prisma.expense.findUnique({ where: { id }, select: { workspaceId: true } });
   if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
 
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const workspaceId = await writeWorkspaceId(session);
     if (workspaceId == null || row.workspaceId !== workspaceId) {
       return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });

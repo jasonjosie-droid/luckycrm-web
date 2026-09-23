@@ -13,7 +13,7 @@ export default async function LimboPage() {
   // (thiếu cookie / cookie stale), limbo vẫn đá về ⇒ ping-pong. Phòng thủ:
   // dùng resolveActiveWorkspace — cùng nguồn chân lý — chỉ đá về dashboard
   // khi có workspace giải được thật. SYSTEM luôn qua.
-  if (session.isSystem) redirect('/dashboard');
+  if (session.isElevated) redirect('/dashboard');
   const active = await resolveActiveWorkspace(session);
   if (active) redirect('/dashboard');
 

@@ -48,7 +48,7 @@ const COLUMNS: WorkbookColumn<Row>[] = [
 export async function GET(req: Request) {
   const session = await requireSession();
   // audit-wave-2 F-17: export.bulk power gate for non-SYSTEM callers.
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const gate = await checkFounderPowerApi('export.bulk');
     if (gate instanceof Response) return gate;
   }

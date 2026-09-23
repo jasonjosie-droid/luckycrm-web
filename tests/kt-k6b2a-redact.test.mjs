@@ -72,7 +72,7 @@ const MEMBERS_FULL = [
 // ── Ca ① · caller LEADER · dòng FOUNDER KHÔNG có trong output (D75) ───
 {
   const out = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: ['commission', 'totalPay', 'tools_menu'] },
+    caller: { role: 'LEADER', isElevated: false, granted: ['commission', 'totalPay', 'tools_menu'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -90,25 +90,28 @@ const MEMBERS_FULL = [
   );
 }
 
-// ── Ca ② · caller SYSTEM · thấy MỌI dòng kể cả FOUNDER (D75 Mastermind) ─
+// ── Ca ② · caller elevated FOUNDER · D458 Option A STRICT ─────────────────
+// 🟥 Democratize (D458): KHÔNG còn tier trên FOUNDER. Elevated dùng VAI THẬT cho
+// LỌC DÒNG (canDelegateToRole · Founder thấy LEADER/STAFF, KHÔNG thấy Founder
+// peer · D75) — nhưng isElevated mở TOÀN CỘT (all-permissions capability · L47).
 {
   const out = redact({
-    caller: { role: 'STAFF', isSystem: true, granted: [] },  // granted rỗng — SYSTEM bypass
+    caller: { role: 'FOUNDER', isElevated: true, granted: [] },  // elevated Founder (D468)
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
   assert(
-    out.members.length === 4,
-    `Ca ② · SYSTEM thấy 4 dòng (kể cả FOUNDER), got ${out.members.length}`,
+    out.members.length === 3,
+    `Ca ② · elevated FOUNDER thấy 3 dòng LEADER/STAFF (Bob·Charlie·Dave · vai thật), got ${out.members.length}`,
   );
   assert(
-    out.members.some((m) => m.userId === 1),
-    'Ca ② · SYSTEM thấy FOUNDER userId=1',
+    out.members.every((m) => m.userId !== 1),
+    'Ca ② 🟥 · elevated FOUNDER KHÔNG thấy Founder peer (Alice userId=1) — no tier above FOUNDER (D458 · D75)',
   );
-  // M-F · SYSTEM thấy mọi permKey (không cắt cột)
+  // M-F · isElevated mở toàn cột (all-permissions capability · redact L47)
   assert(
     out.permKeys.length === PERM_KEYS.length,
-    `Ca ②/M-F · SYSTEM thấy đủ ${PERM_KEYS.length} permKeys, got ${out.permKeys.length}`,
+    `Ca ②/M-F · elevated thấy đủ ${PERM_KEYS.length} permKeys (isElevated capability), got ${out.permKeys.length}`,
   );
 }
 
@@ -116,7 +119,7 @@ const MEMBERS_FULL = [
 {
   // caller có 'commission', KHÔNG có 'fund'
   const out = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
+    caller: { role: 'LEADER', isElevated: false, granted: ['commission'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -141,7 +144,7 @@ const MEMBERS_FULL = [
 // ── Ca ④ · caller có permKey X · X trong output.permKeys + cells hợp lệ (D44) ─
 {
   const out = redact({
-    caller: { role: 'FOUNDER', isSystem: false, granted: ['commission', 'totalPay', 'fund'] },
+    caller: { role: 'FOUNDER', isElevated: false, granted: ['commission', 'totalPay', 'fund'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -163,7 +166,7 @@ const MEMBERS_FULL = [
 // ── Ca ⑤ 🟥 · caller LEADER · dòng LEADER khác NGANG bậc · ẨN (D181) ──
 {
   const out = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
+    caller: { role: 'LEADER', isElevated: false, granted: ['commission'] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -202,7 +205,7 @@ const MEMBERS_FULL = [
     ]},
   ];
   const out = redact({
-    caller: { role: 'FOUNDER', isSystem: false, granted: ['commission', 'FAKE_KEY_XYZ'] },
+    caller: { role: 'FOUNDER', isElevated: false, granted: ['commission', 'FAKE_KEY_XYZ'] },
     members: rogueMembers,
     permKeys: PERM_KEYS,  // registry — CHỈ có 'commission', KHÔNG có 'FAKE_KEY_XYZ'
   });
@@ -227,7 +230,7 @@ const MEMBERS_FULL = [
   let out;
   try {
     out = redact({
-      caller: { role: 'LEADER', isSystem: false, granted: [] },
+      caller: { role: 'LEADER', isElevated: false, granted: [] },
       members: [],
       permKeys: PERM_KEYS,
     });
@@ -243,7 +246,7 @@ const MEMBERS_FULL = [
 
   // M-K phụ: members đầy đủ + caller.granted rỗng ⇒ vẫn permKeys rỗng
   const out2 = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: [] },
+    caller: { role: 'LEADER', isElevated: false, granted: [] },
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });
@@ -261,7 +264,7 @@ const MEMBERS_FULL = [
     { userId: 102, role: 'STAFF', grants: [] },       // hợp lệ
   ];
   const out = redact({
-    caller: { role: 'LEADER', isSystem: false, granted: ['commission'] },
+    caller: { role: 'LEADER', isElevated: false, granted: ['commission'] },
     members: rogueRoleMembers,
     permKeys: PERM_KEYS,
   });
@@ -283,27 +286,34 @@ const MEMBERS_FULL = [
 //   §HF-GRANT-MODEL. `defaults.ts` không đổi (nay là bảng seed) · V4 điểm 1-4
 //   ghi Permission(grantedBy=null) mỗi lần tạo membership / đổi vai · lỗ D75
 //   được đóng (Mastermind bỏ tick FOUNDER ⇒ xoá hàng ⇒ quyền mất).
+// 🟥 D458 (Block 2b · Option A STRICT): không còn caller nào thấy dòng FOUNDER
+// (no tier above FOUNDER). Test source-derivation trên member VISIBLE (LEADER
+// mang hàng seed null), caller = elevated FOUNDER (thấy LEADER/STAFF).
 {
+  const localMembers = [
+    { userId: 20, name: 'Leo', email: 'leo@x', role: 'LEADER', grants: [
+      { permKey: 'commission', grantedBy: null },  // seed theo vai (null ⇒ 'default')
+    ]},
+    { userId: 21, name: 'Cara', email: 'cara@x', role: 'LEADER', grants: [] },  // 0 grant ⇒ VẮNG MẶT
+  ];
   const out = redact({
-    caller: { role: 'STAFF', isSystem: true, granted: [] },  // SYSTEM để thấy Alice
-    members: MEMBERS_FULL,
+    caller: { role: 'FOUNDER', isElevated: true, granted: [] },  // elevated Founder thấy LEADER (vai thật)
+    members: localMembers,
     permKeys: PERM_KEYS,
   });
-  // Alice (FOUNDER) có hàng Permission `commission` với grantedBy=null (seed)
-  const alice = out.members.find((m) => m.userId === 1);
+  const leo = out.members.find((m) => m.userId === 20);
   assert(
-    !!alice && alice.cells.commission && alice.cells.commission.source === 'default',
-    `M-H 🟥 · Alice.cells.commission source='default' — SUY từ grantedBy=null (V6 · D184 · seed theo vai), got ${JSON.stringify(alice?.cells.commission)}`,
+    !!leo && leo.cells.commission && leo.cells.commission.source === 'default',
+    `M-H 🟥 · Leo(LEADER).cells.commission source='default' — SUY từ grantedBy=null (V6 · D184 · seed), got ${JSON.stringify(leo?.cells.commission)}`,
   );
   assert(
-    !!alice && alice.cells.commission && alice.cells.commission.grantedBy === null,
-    `M-H · Alice.cells.commission.grantedBy=null (seed · V4 điểm 1-4)`,
+    !!leo && leo.cells.commission && leo.cells.commission.grantedBy === null,
+    `M-H · Leo.cells.commission.grantedBy=null (seed · V4 điểm 1-4)`,
   );
-  // Charlie (LEADER) KHÔNG có hàng Permission ⇒ cells rỗng (vắng hàng = TỪ CHỐI)
-  const charlie = out.members.find((m) => m.userId === 3);
+  const cara = out.members.find((m) => m.userId === 21);
   assert(
-    !!charlie && !charlie.cells.commission,
-    `M-H 🟥 · Charlie (LEADER, 0 grant row) cells.commission VẮNG MẶT — vắng hàng = TỪ CHỐI (§2.3 · V1 · D184)`,
+    !!cara && !cara.cells.commission,
+    `M-H 🟥 · Cara (LEADER, 0 grant row) cells.commission VẮNG MẶT — vắng hàng = TỪ CHỐI (§2.3 · V1 · D184)`,
   );
 }
 
@@ -313,7 +323,7 @@ const MEMBERS_FULL = [
 //   Mới (V6): source từ grantedBy: có giá trị ⇒ 'grant' (cấp tay · D44 label).
 {
   const out = redact({
-    caller: { role: 'STAFF', isSystem: true, granted: [] },
+    caller: { role: 'FOUNDER', isElevated: true, granted: [] },  // elevated Founder thấy LEADER/STAFF (vai thật)
     members: MEMBERS_FULL,
     permKeys: PERM_KEYS,
   });

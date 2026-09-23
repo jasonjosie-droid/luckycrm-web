@@ -160,7 +160,7 @@ assert(
 // (c-5) D464 (Block 2a): scope theo workspace qua scopeWorkspaceId — KHÔNG còn
 // nhánh SYSTEM bypass (elevated scoped như mọi người · resolver đã validate).
 assert(
-  /scopeWorkspaceId/.test(checkerSrc) && !/isSystem/.test(checkerSrc),
+  /scopeWorkspaceId/.test(checkerSrc) && !/isElevated/.test(checkerSrc),
   '(c-5) blacklist-check scope theo workspace · KHÔNG còn SYSTEM bypass (D464)',
 );
 

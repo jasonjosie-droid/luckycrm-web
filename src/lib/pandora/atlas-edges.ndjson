@@ -87,7 +87,6 @@
 {"from":"/settings/catalog","fromType":"page","to":"Currency","toType":"model","kind":"db"}
 {"from":"/settings/catalog","fromType":"page","to":"Taxonomy","toType":"model","kind":"db"}
 {"from":"/settings/catalog","fromType":"page","to":"Workspace","toType":"model","kind":"db"}
-{"from":"/settings/identity-reveal","fromType":"page","to":"User","toType":"model","kind":"db"}
 {"from":"/settings/mail-resources","fromType":"page","to":"Department","toType":"model","kind":"db"}
 {"from":"/settings/mail-resources","fromType":"page","to":"MailResource","toType":"model","kind":"db"}
 {"from":"/settings/mail-resources","fromType":"page","to":"User","toType":"model","kind":"db"}
@@ -884,7 +883,6 @@
 {"from":"/settings/founder-powers","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/identity-reveal","fromType":"page","to":"/settings/identity-reveal","toType":"page","kind":"import"}
 {"from":"/settings/identity-reveal","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
-{"from":"/settings/identity-reveal","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/settings/mail-resources","fromType":"page","to":"/settings/mail-resources","toType":"page","kind":"import"}
 {"from":"/settings/mail-resources","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/settings/mail-resources","fromType":"page","to":"src/components/table/SortableTh.tsx","toType":"component","kind":"import"}

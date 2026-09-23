@@ -25,7 +25,7 @@ const DELETED_EMP_LABEL = 'Người dùng đã xoá';
 
 export default async function EmployeesTasksPage({ searchParams }: PgProps) {
   const session = await requireSession();
-  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline !isSystem&&!hasAtLeast phủ định (RULE-3).
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline !isElevated&&!hasAtLeast phủ định (RULE-3).
   const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
   const isMember = !isLeaderOrAbove;
 

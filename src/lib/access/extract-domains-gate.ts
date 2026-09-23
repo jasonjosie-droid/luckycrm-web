@@ -11,7 +11,8 @@
 //
 // D464 (Block 2a): removed the SYSTEM cross-ws bypass — an elevated session is
 // gated by its REAL membership in wsId like everyone (no all-workspace trigger
-// without membership). Role-tier SYSTEM:9 semantics stay in hasAtLeast — Block 2b.
+// without membership). D458 (Block 2b): elevated resolves to its real membership
+// rank — no SYSTEM tier above FOUNDER; elevated powers gate via requireElevated.
 // K5 anchor: khuôn 3-branch from src/lib/access.ts roleBasedFilter.
 
 import { prisma } from '@/lib/db';

@@ -22,8 +22,8 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  const isSystem = session.isSystem;
-  if (!isSystem && !await hasWsRole(session, 'FOUNDER')) {
+  const isElevated = session.isElevated;
+  if (!isElevated && !await hasWsRole(session, 'FOUNDER')) {
     return NextResponse.json({ ok: false, error: 'forbidden', need: 'SYSTEM|FOUNDER' }, { status: 403 });
   }
 

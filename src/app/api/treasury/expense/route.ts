@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   if (guard instanceof Response) return guard;
   const session = guard;
   // audit-wave-2 F-16: LEADER+ auto-pass; STAFF needs treasury.expense.create power.
-  if (!session.isSystem && !await hasWsRole(session, 'LEADER')) {
+  if (!session.isElevated && !await hasWsRole(session, 'LEADER')) {
     const gate = await checkFounderPowerApi('treasury.expense.create');
     if (gate instanceof Response) return gate;
   }

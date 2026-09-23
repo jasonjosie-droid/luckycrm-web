@@ -65,7 +65,7 @@ export async function DELETE(req: NextRequest) {
   if (clearAll) {
     // SYSTEM-only cross-workspace destructive op (documented exception §2.4).
     // A regular trigger-tier user must not nuke every tenant's work.
-    if (!session?.isSystem) {
+    if (!session?.isElevated) {
       return NextResponse.json({ ok: false, error: 'system-only' }, { status: 403 });
     }
     const r = await prisma.trafficBatch.deleteMany({});

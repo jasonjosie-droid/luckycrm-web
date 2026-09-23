@@ -43,7 +43,7 @@ type PgProps = {
 export default async function NetProfitPage({ searchParams }: PgProps) {
   const session = await requireSession();
   // L-2 gate · reveals revenue + profit → LEADER+. Non-LEADER → opaque 404 (P-D pattern).
-  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isSystem||hasAtLeast pattern (RULE-3).
+  // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isElevated||hasAtLeast pattern (RULE-3).
   const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
     notFound();

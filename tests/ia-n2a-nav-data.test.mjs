@@ -78,8 +78,8 @@ console.log('\n▪ (b) 44 item tổng đếm từ SECTIONS (K2a · D49 · +Alert
 // Đếm href occurrence trong SECTIONS (mỗi item có 1 href).
 const hrefMatches = [...navCode.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
 assert(
-  hrefMatches.length === 51,
-  `Tổng item = 51 (§HF-NAV-RECON +/reconciliation · K-CAMPAIGN-ESTIMATOR +2 bid/revenue · đếm được ${hrefMatches.length})`,
+  hrefMatches.length === 52,
+  `Tổng item = 52 (§HF-NAV-RECON +/reconciliation · K-CAMPAIGN-ESTIMATOR +2 · D468 +/settings/identity-reveal · đếm được ${hrefMatches.length})`,
 );
 // Đối chứng: KHÔNG có href trùng lặp (luật 22 — mỗi item chỉ ở 1 nơi)
 {
@@ -102,8 +102,8 @@ console.log('\n▪ (c) mỗi item có icon và tên icon tồn tại trong regis
 const iconRefs = [...navCode.matchAll(/icon:\s*'([a-z_0-9]+)'/g)].map((m) => m[1]);
 // Số icon ref = 44 (items) + 7 (section rails) = 50
 assert(
-  iconRefs.length === 51 + 6 /* 51 item + 6 section rail (K-CAMPAIGN-ESTIMATOR +2) */,
-  `Số icon references = 57 (51 item + 6 rail; K-CAMPAIGN-ESTIMATOR +2 · đếm được ${iconRefs.length})`,
+  iconRefs.length === 52 + 6 /* 52 item + 6 section rail (D468 +identity-reveal) */,
+  `Số icon references = 58 (52 item + 6 rail; D468 +identity-reveal · đếm được ${iconRefs.length})`,
 );
 
 // Parse tên icon từ IconName union trong icons.tsx
@@ -134,8 +134,8 @@ console.log('\n▪ (d) label ASCII in được /^[\\x20-\\x7E]+$/ (D11 English)'
 const labelMatches = [...navCode.matchAll(/label:\s*'([^']+)'/g)].map((m) => m[1]);
 // nav v4 có 44 item + 7 section = 50 label (K2a · D49 · +Alerts)
 assert(
-  labelMatches.length === 51 + 6 /* 51 item + 6 section (K-CAMPAIGN-ESTIMATOR +2) */,
-  `Số label = 57 (51 item + 6 section; K-CAMPAIGN-ESTIMATOR +2 · đếm được ${labelMatches.length})`,
+  labelMatches.length === 52 + 6 /* 52 item + 6 section (D468 +identity-reveal) */,
+  `Số label = 58 (52 item + 6 section; D468 +identity-reveal · đếm được ${labelMatches.length})`,
 );
 
 const ASCII_PRINTABLE = /^[\x20-\x7E]+$/;
@@ -200,13 +200,13 @@ assert(
   '/analytics-hub carries leaderOnly (nav v4 GATE NAV — control giữ từ N2a)',
 );
 
-// systemOnly = 6 (KT K1c · D78 · 14/08 · /audit-log rời sang founderOnly)
+// elevatedOnly = 6 (KT K1c · D78 · 14/08 · /audit-log rời sang founderOnly)
 // Baseline N2a chốt 7 = 6 cũ + /settings/debug-playbook mới; K1c gỡ /audit-log
 // ⇒ còn 6 mục Mastermind-only theo D78.
-const systemOnlyMatches = [...navCode.matchAll(/systemOnly:\s*true/g)];
+const elevatedOnlyMatches = [...navCode.matchAll(/elevatedOnly:\s*true/g)];
 assert(
-  systemOnlyMatches.length === 6,
-  `Số item systemOnly = 6 (K1c gỡ /audit-log · D78 · đếm được ${systemOnlyMatches.length})`,
+  elevatedOnlyMatches.length === 6,
+  `Số item elevatedOnly = 6 (K1c gỡ /audit-log · D78 · đếm được ${elevatedOnlyMatches.length})`,
 );
 
 // adminOnly = 1 section (system)

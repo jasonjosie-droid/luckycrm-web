@@ -1,12 +1,12 @@
 import { redirect } from 'next/navigation';
-import { requireSystem } from '@/lib/auth';
+import { requireElevated } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 // PANDORA · L-1 P1: content moved to card `docs/pandora/playbook.debug.md`.
 // Route kept as SYSTEM-gated redirect to preserve any bookmarks / audit trails.
-// `requireSystem` still records the probe when a non-SYSTEM user hits this path.
+// `requireElevated` still records the probe when a non-SYSTEM user hits this path.
 export default async function DebugPlaybookRedirectPage() {
-  await requireSystem('/settings/debug-playbook');
+  await requireElevated('/settings/debug-playbook');
   redirect('/settings/pandora');
 }

@@ -18,13 +18,13 @@ import type { Session } from '@/lib/auth';
 type TxClient = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'>;
 
 // Ladder ordering used purely for downward-only handover check (D410).
-// Not a duplicate of role-rank.mjs — matches its ordering but adds SYSTEM at
-// the top for completeness (SYSTEM handover paths are Mastermind-only anyway).
+// Not a duplicate of role-rank.mjs — matches its ordering. D458 (Block 2b):
+// no tier above FOUNDER; an elevated caller bypasses this rank check via the
+// `session.isElevated` capability flag below, not via a 'SYSTEM' role.
 const ROLE_RANK: Record<string, number> = {
   STAFF: 1,
   LEADER: 2,
   FOUNDER: 3,
-  SYSTEM: 4,
 };
 
 function rankOf(role: string): number {
@@ -105,7 +105,7 @@ export async function handoverProfile(
 
   // Caller must have membership in the profile's workspace (SYSTEM bypass upstream).
   const callerRole = await roleOfUserInWorkspace(tx, session.sub, profile.workspaceId);
-  if (!callerRole && !session.isSystem) {
+  if (!callerRole && !session.isElevated) {
     return { ok: false, error: 'caller-not-in-workspace', status: 403 };
   }
   const targetRole = await roleOfUserInWorkspace(tx, targetUserId, profile.workspaceId);
@@ -114,7 +114,7 @@ export async function handoverProfile(
     return { ok: false, error: 'target-is-current-owner', status: 400 };
   }
   // D410 downward-only. SYSTEM callers bypass rank check (Mastermind override).
-  if (!session.isSystem) {
+  if (!session.isElevated) {
     const callerRank = rankOf(callerRole!);
     const targetRank = rankOf(targetRole);
     if (targetRank >= callerRank) {

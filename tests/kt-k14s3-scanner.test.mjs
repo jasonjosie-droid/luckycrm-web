@@ -716,7 +716,7 @@ assert.equal(a0.counts.duplicateBlocks, 114, `[NEO-M6] duplicateBlocks=114 (§HF
 //   apiRoutes/models/navItems giữ (estimator decoupled D454 · no API/schema · nav-data.ts là của α).
 // K-WHITEWASH Block 1 (2026-09-22 · D459): libs 225→224 (-1 · DELETE
 // src/lib/access-alert.ts, the route-probe tripwire · de-stealth handoff).
-const OLD_9_LKCRM = { pages: 77, apiRoutes: 232, models: 105, libs: 224, navItems: 51 };
+const OLD_9_LKCRM = { pages: 77, apiRoutes: 232, models: 105, libs: 224, navItems: 52 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -903,8 +903,8 @@ function runMutS3(patchFn, label) {
   // findUnique/findMany removed): lpp-auth.ts getSystemRootWorkspaceId + sync-upsert.ts
   // SYSTEM_ROOT fallback + workspace.ts resolveActiveWorkspace SYSTEM cookie-bypass +
   // workspaces/page.tsx & api/workspaces GET all-workspaces lists → Workspace db edges gone.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 327,
-    `[MUT⑳] shift phải bằng ĐÚNG 327 db edges (prior 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-β kỳ 3 +4 net db edges — /affiliate-profiles list db reads for chip counts + refLink participation groupBy + participation profile-map lookup; /affiliate-profiles/[id] server inline stats aggregate over CommissionEntry + RefLink; /api/affiliate-profiles/export.xlsx db reads for list + per-profile scope. UNION β+γ = 324 + 5 + 4 = 333 (worker measures after regen · D317 shared META UNION). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 326,
+    `[MUT⑳] shift phải bằng ĐÚNG 326 db edges (D468 Block 2b -1: /settings/identity-reveal page.tsx dropped its prisma.user.findUnique(isSystem) read · prior 327 · 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-β kỳ 3 +4 net db edges — /affiliate-profiles list db reads for chip counts + refLink participation groupBy + participation profile-map lookup; /affiliate-profiles/[id] server inline stats aggregate over CommissionEntry + RefLink; /api/affiliate-profiles/export.xlsx db reads for list + per-profile scope. UNION β+γ = 324 + 5 + 4 = 333 (worker measures after regen · D317 shared META UNION). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể
@@ -923,7 +923,7 @@ function runMutS3(patchFn, label) {
     `[MUT㉑] tăng none weight phải làm totalLoad.gate tăng. base=${a0.totalLoad.gate} mut=${mut.atlas.totalLoad.gate}`);
   // Delta = (number of `none` gates) × (10-3). K14z-α (19/08 · V1 bump HELPER_LOCKS
   // +5): số none gates dịch 56 → 31 do 25 cửa được promote sang `helper` (nhóm
-  // checkSystemApi + requireApiKey + checkFeatureApi + checkCrawlApiRole +
+  // checkElevatedApi + requireApiKey + checkFeatureApi + checkCrawlApiRole +
   // checkCronToken). Đo tại chỗ thay vì đóng băng hằng — luật 8g (số PHƯƠNG TIỆN
   // dịch được ⇒ đo trực tiếp, không hard-code).
   const noneGatesBase = a0.gates.filter((g) => g.gateStyle === 'none').length;

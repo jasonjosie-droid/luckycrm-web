@@ -31,8 +31,8 @@ function maskRow(row, roleClass) {
   return out;
 }
 
-function roleClassFromDb(role, isSystem) {
-  if (isSystem || role === 'SYSTEM') return 'SYSTEM';
+function roleClassFromDb(role, isElevated) {
+  if (isElevated || role === 'SYSTEM') return 'SYSTEM';
   if (role === 'FOUNDER' || role === 'OWNER') return 'ADMIN';
   if (role === 'ADMIN' || role === 'LEADER' || role === 'MANAGER') return 'LEADER';
   return 'MEMBER';
@@ -80,7 +80,7 @@ eq(roleClassFromDb('ADMIN', false), 'LEADER', 'ADMIN (legacy) → LEADER');
 eq(roleClassFromDb('OWNER', false), 'ADMIN', 'OWNER → ADMIN');
 eq(roleClassFromDb('FOUNDER', false), 'ADMIN', 'FOUNDER → ADMIN');
 eq(roleClassFromDb('SYSTEM', false), 'SYSTEM', 'SYSTEM role → SYSTEM');
-eq(roleClassFromDb('MEMBER', true), 'SYSTEM', 'isSystem elevation overrides role');
+eq(roleClassFromDb('MEMBER', true), 'SYSTEM', 'isElevated elevation overrides role');
 eq(roleClassFromDb('bogus', false), 'MEMBER', 'unknown role → MEMBER (most restrictive)');
 
 console.log(`\n→ xlsx-mask.test: ${pass} pass, ${fail} fail`);

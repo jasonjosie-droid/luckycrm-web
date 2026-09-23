@@ -57,7 +57,7 @@ export const resolveActiveWorkspace = cache(
     const memberships = filterVisibleWorkspaces(
       raw,
       (m) => m.workspace.slug,
-      { isSystem: !!session.isSystem, hiddenSlug: SYSTEM_ROOT_SLUG },
+      { isElevated: !!session.isElevated, hiddenSlug: SYSTEM_ROOT_SLUG },
     );
     const cookieId = await readWorkspaceCookie();
 

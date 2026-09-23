@@ -22,7 +22,9 @@ export async function GET(req: Request) {
 
   // 1) personal key (effective workspace role, aligned with existing /api/ai/keys POST)
   const eff = await getEffectiveRole(session);
-  const effectiveRoleForOwn = session.isSystem ? 'SYSTEM' : (eff.wsRole ?? '');
+  // D458 (Block 2b): elevated's real effective role (FOUNDER) drives ownership —
+  // no synthetic 'SYSTEM'. Elevated-only powers gate via requireElevated elsewhere.
+  const effectiveRoleForOwn = eff.wsRole ?? '';
   // D368 · surface canOwn on every response so the client can pick between the
   // STAFF request-grant flow and the LEADER+ install-personal-key flow without
   // trusting a self-reported role or piggy-backing a new session fetch.

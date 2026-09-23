@@ -265,8 +265,8 @@ console.log('\n▪ (V4c) access.ts::roleBasedFilter · SYSTEM bypass ĐÃ XOÁ (
   // D464: elevated bị role-gate như mọi người (perCid/canViewTeam), AND với
   // own-ws workspaceScopeFilter ⇒ không nới sight. Thêm lại bypass = đột biến ĐỎ.
   assert(
-    !/if\s*\(\s*session\.isSystem\s*\)\s*return\s*\{\s*\}/.test(bodyMatch[0]),
-    '(V4c) roleBasedFilter KHÔNG còn `if (session.isSystem) return {}` — thêm lại SYSTEM bypass ĐỎ (D464)',
+    !/if\s*\(\s*session\.isElevated\s*\)\s*return\s*\{\s*\}/.test(bodyMatch[0]),
+    '(V4c) roleBasedFilter KHÔNG còn `if (session.isElevated) return {}` — thêm lại SYSTEM bypass ĐỎ (D464)',
   );
 }
 
