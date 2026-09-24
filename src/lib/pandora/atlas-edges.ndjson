@@ -217,6 +217,7 @@
 {"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"EnrichmentProviderKeyGrant","toType":"model","kind":"db"}
 {"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"EnrichmentProviderKeyUsage","toType":"model","kind":"db"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"FeatureGrant","toType":"model","kind":"db"}
+{"from":"src/lib/founder-account.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
 {"from":"src/lib/gamification.ts","fromType":"lib","to":"Badge","toType":"model","kind":"db"}
 {"from":"src/lib/gamification.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
 {"from":"src/lib/gamification.ts","fromType":"lib","to":"EmployeeBadge","toType":"model","kind":"db"}
@@ -1360,6 +1361,7 @@
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"src/lib/features.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/founder-account.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/founder-powers-server.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/founder-powers-server.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/founder-powers-server.ts","fromType":"lib","to":"src/lib/founder-powers.ts","toType":"lib","kind":"import","typeOnly":true}
@@ -1485,7 +1487,7 @@
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"src/lib/employee-context.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/workspace.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/workspace.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/workspace.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/workspace.ts","fromType":"lib","to":"src/lib/lpp-token.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ws-scope.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}

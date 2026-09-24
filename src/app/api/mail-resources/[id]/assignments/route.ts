@@ -21,7 +21,7 @@ async function findVisibleResource(session: Session, id: number) {
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   if (!(await canManageMailResources(session))) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'FOUNDER or SYSTEM' }, { status: 403 });
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'FOUNDER' }, { status: 403 });
   }
   const { id } = await ctx.params;
   const idNum = Number(id);
@@ -48,17 +48,16 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return NextResponse.json({ ok: false, error: 'departmentId-required' }, { status: 400 });
   }
   // F-07: verify target user has Employee in caller's workspace, OR target dept in caller's workspace.
-  if (!session.isElevated) {
-    if (targetType === 'USER' && userId != null) {
-      const empFilter = await visibleEmployeesFilter(session);
-      const emp = await prisma.employee.findFirst({ where: { AND: [{ userId }, empFilter] }, select: { id: true } });
-      if (!emp) return NextResponse.json({ ok: false, error: 'user-not-in-workspace' }, { status: 400 });
-    }
-    if (targetType === 'DEPT' && departmentId != null) {
-      const deptFilter = await visibleDepartmentsFilter(session);
-      const dept = await prisma.department.findFirst({ where: { AND: [{ id: departmentId }, deptFilter] }, select: { id: true } });
-      if (!dept) return NextResponse.json({ ok: false, error: 'department-not-in-workspace' }, { status: 400 });
-    }
+  // D464 (HF-1): applies to EVERY session — elevated included (no cross-tenant assignment).
+  if (targetType === 'USER' && userId != null) {
+    const empFilter = await visibleEmployeesFilter(session);
+    const emp = await prisma.employee.findFirst({ where: { AND: [{ userId }, empFilter] }, select: { id: true } });
+    if (!emp) return NextResponse.json({ ok: false, error: 'user-not-in-workspace' }, { status: 400 });
+  }
+  if (targetType === 'DEPT' && departmentId != null) {
+    const deptFilter = await visibleDepartmentsFilter(session);
+    const dept = await prisma.department.findFirst({ where: { AND: [{ id: departmentId }, deptFilter] }, select: { id: true } });
+    if (!dept) return NextResponse.json({ ok: false, error: 'department-not-in-workspace' }, { status: 400 });
   }
   try {
     const created = await prisma.mailResourceAssignment.create({
@@ -89,7 +88,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   if (!(await canManageMailResources(session))) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'FOUNDER or SYSTEM' }, { status: 403 });
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'FOUNDER' }, { status: 403 });
   }
   const { id } = await ctx.params;
   const idNum = Number(id);

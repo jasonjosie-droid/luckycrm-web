@@ -33,7 +33,8 @@ check(/systemStepUpSecret/.test(routeSrc), '(a5) step-up 2FA secret KEPT (system
 // ── (b) requireElevated / checkElevatedApi gate on session.isElevated ────────
 const authSrc = read('src/lib/auth.ts');
 check(/export async function checkElevated\b[\s\S]{0,200}?isElevated\s*\?\s*s\s*:\s*null/.test(authSrc), '(b1) checkElevated (Block 3, replaced requireElevated) returns the session when isElevated, else null → caller renders <Forbidden/>');
-check(/export async function checkElevatedApi[\s\S]{0,200}?!s\.isElevated/.test(authSrc), '(b2) checkElevatedApi gates on session.isElevated');
+// HF-1 (D472): window 200→400 — checkElevatedApi now answers 401 for no session BEFORE the isElevated (403) gate.
+check(/export async function checkElevatedApi[\s\S]{0,400}?!s\.isElevated/.test(authSrc), '(b2) checkElevatedApi gates on session.isElevated');
 check(!/\brequireSystem\b|\bcheckSystemApi\b/.test(authSrc), '(b3) requireSystem/checkSystemApi gone from auth.ts');
 
 // ── (c) elevated Founder = REAL FOUNDER rank, no tier above FOUNDER (D458) ────

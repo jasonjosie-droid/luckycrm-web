@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { visibleEmployeesFilter } from '@/lib/access';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
-  const session = await requireRole('FOUNDER');
+  // D472 (HF-1): API gate → 401 no session / 403 wrong role (was the page redirect helper).
+  const gate = await checkApiRole('FOUNDER');
+  if (gate instanceof Response) return gate;
+  const session = gate;
   // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
   const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   // audit-wave-3 F-33: mirror SSR /users page — scope by workspace membership.

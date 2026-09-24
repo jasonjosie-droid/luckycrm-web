@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { prisma } from './db';
-import type { Session } from './auth';
+import { endElevationOnWorkspaceChange, type Session } from './auth';
 import { SYSTEM_ROOT_SLUG } from './lpp-token';
 import { filterVisibleWorkspaces } from './workspace-visibility.mjs';
 
@@ -19,6 +19,8 @@ export async function readWorkspaceCookie(): Promise<number | null> {
 export async function writeWorkspaceCookie(id: number) {
   const c = await cookies();
   c.set(WORKSPACE_COOKIE, String(id), { httpOnly: false, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 });
+  // D476 (HF-1): a workspace change ends elevation stamped to another workspace.
+  await endElevationOnWorkspaceChange(id);
 }
 
 export async function clearWorkspaceCookie() {

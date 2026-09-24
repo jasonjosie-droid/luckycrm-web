@@ -33,14 +33,14 @@ export async function fetchScannerOffers(input: {
 }): Promise<PickerResult> {
   const { session, wsId } = input;
 
-  let membership: { role: string } | null = null;
-  if (!session.isElevated) {
-    membership = await prisma.membership.findFirst({
-      where: { userId: session.sub, workspaceId: wsId },
-      select: { role: true },
-    });
-    if (!membership) return { ok: false, reason: 'no-membership' };
-  }
+  // D464/D470 (HF-1): EVERY session — elevated included — must hold a real membership
+  // in wsId; the rank below reads that membership (the old elevated skip left
+  // membership=null and silently DENIED elevated Founders).
+  const membership = await prisma.membership.findFirst({
+    where: { userId: session.sub, workspaceId: wsId },
+    select: { role: true },
+  });
+  if (!membership) return { ok: false, reason: 'no-membership' };
 
   const isPrivileged = membership != null && hasAtLeast(membership.role, 'LEADER'); // D458 STRICT: LEADER by real membership rank
 

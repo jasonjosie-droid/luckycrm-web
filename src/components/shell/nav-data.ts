@@ -205,8 +205,10 @@ export function visibleSectionsForRole(
   // `getGrantedPermissions(session)`. RULE-7 wire boundary = string[].
   grantedPermKeys: string[] = [],
 ): NavSection[] {
-  const isLeaderOrAbove = isElevated || hasAtLeastRank(role, 'LEADER');
-  const isFounderOrAbove = isElevated || hasAtLeastRank(role, 'FOUNDER');
+  // D470 (HF-1): rank tiers by REAL membership role — isElevated only unlocks the
+  // elevatedOnly / gated capability items below, never a rank override.
+  const isLeaderOrAbove = hasAtLeastRank(role, 'LEADER');
+  const isFounderOrAbove = hasAtLeastRank(role, 'FOUNDER');
   const isAdmin = isLeaderOrAbove;
   const granted = new Set(grantedHrefs);
   const gated = new Set(GATED_HREFS);

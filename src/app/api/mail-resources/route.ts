@@ -61,18 +61,17 @@ export async function POST(req: Request) {
         note: body.note || null,
       },
     });
-    // Auto-assign creator (skip cho SYSTEM — họ đã see all)
-    if (!session.isElevated) {
-      await prisma.mailResourceAssignment.create({
-        data: {
-          mailResourceId: created.id,
-          targetType: 'USER',
-          userId: session.sub,
-          assignedRole: await creatorAssignedRole(session),
-          assignedBy: session.sub,
-        },
-      }).catch(() => { /* skip on dup */ });
-    }
+    // Auto-assign creator — EVERY session, elevated included (D464 · HF-1: elevated no
+    // longer sees all resources, so the creator must hold an assignment to see the row).
+    await prisma.mailResourceAssignment.create({
+      data: {
+        mailResourceId: created.id,
+        targetType: 'USER',
+        userId: session.sub,
+        assignedRole: await creatorAssignedRole(session),
+        assignedBy: session.sub,
+      },
+    }).catch(() => { /* skip on dup */ });
     await audit(session, {
       action: 'MAIL_RESOURCE.CREATE', target: 'mail-resource', targetId: created.id,
       meta: { email }, ip: ipFromRequest(req),

@@ -28,12 +28,11 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const row = await fundRepo.findById(id);
   if (!row) return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
 
-  // Ownership: SYSTEM đi thẳng; còn lại kiểm workspaceId khớp workspace ghi hiện tại.
-  if (!session.isElevated) {
-    const workspaceId = await writeWorkspaceId(session);
-    if (workspaceId == null || row.workspaceId !== workspaceId) {
-      return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
-    }
+  // Ownership (D464 · HF-1): EVERY session — elevated included — must match the
+  // current write workspace; cross-tenant stays an opaque 404 (D465).
+  const workspaceId = await writeWorkspaceId(session);
+  if (workspaceId == null || row.workspaceId !== workspaceId) {
+    return NextResponse.json({ ok: false, error: 'not found' }, { status: 404 });
   }
 
   await prisma.fundContribution.delete({ where: { id } });

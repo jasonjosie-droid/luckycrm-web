@@ -89,12 +89,12 @@ export default async function FundPage(
 
   // K4 · D114 · canManageContrib (FOUNDER+) gác ProfitSplit ĐỊNH GIÁ TIỀN.
   const writeWsId = await writeWorkspaceId(session);
-  const founderMembership = session.isElevated
-    ? null
-    : await prisma.membership.findFirst({
-        where: { workspaceId: writeWsId, userId: session.sub },
-        select: { role: true },
-      });
+  // D470 (HF-1): real membership rank for EVERY session (the old elevated skip left
+  // founderMembership=null and hid the controls from elevated Founders).
+  const founderMembership = await prisma.membership.findFirst({
+    where: { workspaceId: writeWsId, userId: session.sub },
+    select: { role: true },
+  });
   const canManageContrib = founderMembership?.role === 'FOUNDER'; // D458 STRICT: FOUNDER by real membership rank
   // K-TOPUP-CRUD-α+ δ (D356 · Jason phán 05/09 Q86 = FOUNDER-only): mirrors K9b
   // server sàn (checkApiRole('FOUNDER')). Same predicate as canManageContrib —

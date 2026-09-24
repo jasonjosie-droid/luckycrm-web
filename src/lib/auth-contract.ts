@@ -133,13 +133,13 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     },
     refuses: [
       { when: 'cookie session vắng', status: 302, error: '/login' },
-      { when: 'session.isElevated !== true (bao gồm elevation hết hạn)', status: 403, error: 'forbidden (render <Forbidden/>)' },
+      { when: 'session.isElevated !== true (bao gồm elevation hết hạn, hoặc workspace khác nơi step-up · D476)', status: 403, error: 'forbidden (render <Forbidden/>)' },
     ],
     locks: ['authn', 'role'],
     m: { server: 'M2', client: 'M3' },
   },
   {
-    want: 'Cưỡng chế elevated cho API endpoint (403 JSON · Block 3 D465/D471 · de-opaque từ 404)',
+    want: 'Cưỡng chế elevated cho API endpoint (401 không phiên · 403 không elevated · D472 · Block 3 D465/D471 · de-opaque từ 404)',
     callee: {
       module: 'src/lib/auth.ts',
       symbol: 'checkElevatedApi',
@@ -150,10 +150,11 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     returns: {
       type: 'Session | Response',
       okShape: 'Session (isElevated=true)',
-      failShape: 'Response 403 {ok:false,error:"forbidden"}',
+      failShape: 'Response 401 {ok:false,error:"unauthorized"} · Response 403 {ok:false,error:"forbidden"}',
     },
     refuses: [
-      { when: 'session vắng hoặc !isElevated', status: 403, error: 'forbidden' },
+      { when: 'cookie session vắng', status: 401, error: 'unauthorized' },
+      { when: 'session.isElevated !== true (hết hạn, hoặc workspace khác nơi step-up · D476)', status: 403, error: 'forbidden' },
     ],
     locks: ['authn', 'role'],
     m: { server: 'M2', client: 'M3' },
@@ -170,7 +171,7 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     identity: { server: 'session-cookie', client: 'none' },
     returns: {
       type: 'Session | null',
-      okShape: 'Session (SYSTEM elevation auto-downgrade nếu _elevExp < Date.now())',
+      okShape: 'Session (elevation auto-downgrade nếu _elevExp < Date.now() hoặc workspace cookie ≠ _elevWs · D476)',
       failShape: 'null (cookie vắng hoặc jwtVerify catch)',
     },
     refuses: [{ when: 'cookie vắng hoặc jwt invalid — CẤM throw', status: 200, error: 'null returned (caller quyết định)' }],

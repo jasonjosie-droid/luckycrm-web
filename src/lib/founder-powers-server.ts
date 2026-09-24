@@ -17,6 +17,14 @@ function forbiddenResponse(): Response {
   });
 }
 
+// D472 (HF-1): authn ≠ role — a caller with no session gets 401, not 403.
+function unauthorizedResponse(): Response {
+  return new Response(JSON.stringify({ ok: false, error: 'unauthorized' }), {
+    status: 401,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
 /** True = Founder of this ws has this power. Absence of row = false. */
 export async function founderHasPower(wsId: number | null, key: FounderPowerKey): Promise<boolean> {
   if (!wsId) return false;
@@ -38,10 +46,10 @@ export async function listWorkspacePowers(wsId: number): Promise<FounderPowerKey
 // 0 callers after Block 2b re-homed the FounderPowerGrant console to requireElevated
 // — removed as dead scaffolding, leaving no opaque-404 tell behind.
 
-/** API guard. 403 if not allowed (Block 3 · D465/D471 · was opaque 404). Returns Session or Response. */
+/** API guard. 401 without a session (D472), 403 if not allowed (Block 3 · D465/D471 · was opaque 404). Returns Session or Response. */
 export async function checkFounderPowerApi(key: FounderPowerKey): Promise<Session | Response> {
   const s = await getSession();
-  if (!s) return forbiddenResponse();
+  if (!s) return unauthorizedResponse();
   if (s.isElevated) return s;
   const { wsId, wsRole } = await getEffectiveRole(s);
   if (wsRole !== 'FOUNDER') return forbiddenResponse();

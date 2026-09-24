@@ -40,8 +40,11 @@ function forbidden403(): NextResponse {
   });
 }
 
+// D472 (HF-1): export is POST-only — an unsupported verb is 405, not a 403.
 export async function GET() {
-  return forbidden403();
+  return new NextResponse(JSON.stringify({ ok: false, error: 'method-not-allowed' }), {
+    status: 405, headers: { 'Content-Type': 'application/json', Allow: 'POST' },
+  });
 }
 
 export async function POST(req: NextRequest) {

@@ -1,4 +1,4 @@
-// GET  /api/proxy-pool                — list (view: SYSTEM+FOUNDER only per approval)
+// GET  /api/proxy-pool                — list (view: FOUNDER only per approval)
 // POST /api/proxy-pool                — add single {url, label} OR bulk {lines: string[]}
 // PATCH /api/proxy-pool                — toggle {id, active}
 // DELETE /api/proxy-pool?id=xxx       — remove
@@ -13,9 +13,9 @@ export const dynamic = 'force-dynamic';
 async function requireAdmin(): Promise<Response | { sub: number }> {
   const s = await getSession();
   if (!s) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  const isElevated = s.isElevated;
-  if (!isElevated && !await hasWsRole(s, 'FOUNDER')) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'SYSTEM|FOUNDER' }, { status: 403 });
+  // D470 (HF-1): rank gate by REAL membership role — no isElevated override.
+  if (!await hasWsRole(s, 'FOUNDER')) {
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'FOUNDER' }, { status: 403 });
   }
   return { sub: s.sub };
 }
