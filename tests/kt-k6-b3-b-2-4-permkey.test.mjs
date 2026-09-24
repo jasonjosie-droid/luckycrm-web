@@ -119,12 +119,13 @@ console.log('\n▪ (V2a) expense gate · ≥4 embed (dashboard + /expenses + /tr
 console.log('\n▪ (V2a-4) analytics-hub/expense · notFound() khi payload.w13_expense === null');
 {
   const ah = readSrc('app/(dash)/analytics-hub/expense/page.tsx');
-  // Regex neo cả `payload.w13_expense === null` VÀ `notFound()` cùng block
-  // (khuôn V2d hidden tab). CẤM fallback `?? {…}`.
-  const NULL_NOTFOUND_BLOCK = /if\s*\(\s*payload\.w13_expense\s*===\s*null\s*\)\s*\{[\s\S]{0,500}?notFound\s*\(\s*\)[\s\S]{0,100}?\}/;
+  // Block 3 (D465/D471): the permKey-revoked fallback flipped from opaque notFound()
+  // to an honest 403 <Forbidden/> render. Regex neo `payload.w13_expense === null` VÀ
+  // `return <Forbidden` cùng block. CẤM fallback `?? {…}`.
+  const NULL_FORBIDDEN_BLOCK = /if\s*\(\s*payload\.w13_expense\s*===\s*null\s*\)\s*\{[\s\S]{0,500}?return <Forbidden\b[\s\S]{0,200}?\}/;
   assert(
-    NULL_NOTFOUND_BLOCK.test(ah),
-    `(V2a-4) analytics-hub/expense bọc if(payload.w13_expense === null) { … notFound() … } — đột biến ⓝ (khôi phục fallback) ĐỎ`,
+    NULL_FORBIDDEN_BLOCK.test(ah),
+    `(V2a-4) analytics-hub/expense bọc if(payload.w13_expense === null) { … return <Forbidden/> … } (Block 3 · D465/D471 · was notFound) — đột biến ⓝ (khôi phục fallback) ĐỎ`,
   );
   // Bổ sung: KHÔNG còn fallback `?? { totalUsd: 0` (D226 opaque, không empty)
   assert(

@@ -1193,25 +1193,9 @@ model AuditLog {
   @@index([createdAt])
 }
 
-// KT K1c · D61+D78 (2026-08-14): sổ nhật ký riêng của Mastermind. Tách BẢNG chứ
-// không dùng cột cờ trên `AuditLog` — bảng riêng bảo đảm `/audit-log` (từ D78 mở
-// cho Founder) không thể lộ hành động Mastermind dù ai đó quên một điều kiện lọc.
-// Shape giống hệt `AuditLog` để `audit()` writer chỉ đổi bảng đích, không đổi payload.
-model SystemAuditLog {
-  id        Int      @id @default(autoincrement())
-  userId    Int?
-  userEmail String?
-  action    String
-  target    String?
-  targetId  String?
-  metaJson  String?
-  ipAddress String?
-  createdAt DateTime @default(now())
-
-  @@index([action])
-  @@index([userId])
-  @@index([createdAt])
-}
+// Block 3 (D466): the SystemAuditLog model (a hidden, single-reader ledger) is
+// removed. There is one audit surface — `AuditLog` above. The DROP TABLE migration
+// does NOT migrate its rows (they recorded probes of a feature being deleted · D466).
 
 model SyncLog {
   id              Int      @id @default(autoincrement())
@@ -2615,7 +2599,7 @@ model PandoraSealed {
 //
 // LKCRM v2 UX học ProjectOS — Staff làm việc, Founder/Leader theo dõi qua bảng
 // realtime + digest Telegram. Hai sổ hai vai (PLAN §7 row 2):
-//   · AuditLog/SystemAuditLog: quản trị/bảo mật (login/logout/2FA/feature-grant),
+//   · AuditLog: quản trị/bảo mật (login/logout/2FA/feature-grant),
 //     KHÔNG dời — activity view ĐỌC audit-log rồi project vào view (D308 GUARD c).
 //   · ActivityEvent (bảng này): CÔNG VIỆC — chốt sổ/mở lại, dòng tiền (expense,
 //     fund, commission), offer status transitions, export, LPP events (GPM profile

@@ -536,11 +536,11 @@ const HELPER_LOCKS = {
   // helper-under-labeled per D156b). Each entry read from source at HEAD; two
   // questions per §2.3 comment above (refuse based on what? caller-supplied?).
 
-  // auth.ts:140-152 · getSession() null OR !isSystem → 404 opaque (recordProbe
-  // if session existed). `label` param is for logging only, not a check. isSystem
-  // is the top tier of the closed ladder (SYSTEM ⊃ FOUNDER ⊃ LEADER ⊃ STAFF —
-  // §3.3 INTENT_LOG), so this is a role-tier gate.
-  // ⇒ authn (session verify) + role (isSystem = tier gate).
+  // auth.ts · getSession() null OR !isElevated → 403 forbidden (Block 3 · D465/D471
+  // de-opaqued from the former 404). `label` param is for logging only, not a check.
+  // isElevated is the elevated-mode CAPABILITY (D470), gated as a role/admin surface
+  // — there is no tier above FOUNDER (D458).
+  // ⇒ authn (session verify) + role (elevated capability gate).
   checkElevatedApi: ['authn', 'role'],
 
   // api-auth.ts:16-39 · Bearer parse → findKeyByToken → status ACTIVE → not

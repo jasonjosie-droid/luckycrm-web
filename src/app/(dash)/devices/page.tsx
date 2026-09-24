@@ -1,13 +1,15 @@
 import { prisma } from '@/lib/db';
-import { requireElevated } from '@/lib/auth';
+import { checkElevated } from '@/lib/auth';
+import { Forbidden } from '@/components/errors/Forbidden';
 import DevicesClient from './DevicesClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function DevicesPage() {
-  // System-identity only (opaque 404). ExtensionDevice/SyncLog/DeviceCommand have
-  // no workspaceId → cross-tenant, so restricted to the system identity.
-  await requireElevated('/devices');
+  // Elevated-only (Block 3 · D465/D471 · was opaque 404). ExtensionDevice/SyncLog/
+  // DeviceCommand have no workspaceId → admin-scoped data, gated on elevation.
+  const s = await checkElevated('/devices');
+  if (!s) return <Forbidden message="Cần bật chế độ Nâng quyền (Elevated Mode) để xem thiết bị." backHref="/dashboard" />;
 
   const devices = await prisma.extensionDevice.findMany({
     orderBy: { lastSeenAt: 'desc' },

@@ -7,7 +7,8 @@ import { hasPermission } from '@/lib/permissions/server';
 import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fetch-data';
 // Timeframe v2 · Phase C — `parsed.tf` là TimeframeInput; dùng thẳng.
 import { resolveTimeframe } from '@/lib/dashboard/timeframe';
-import { redirect, notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
+import { Forbidden } from '@/components/errors/Forbidden';
 import { resolveEffectiveWorkspaceId } from '@/lib/effective-workspace-lookup';
 import { prisma } from '@/lib/db';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
@@ -33,7 +34,9 @@ export default async function ExpensePage({ searchParams }: PgProps) {
   const expenseVisible = await hasPermission(session, 'expense');
   const allowed = roleAllowed || expenseVisible;
   if (!allowed) {
-    notFound();
+    // Block 3 (D465/D471): role/permKey gate renders an honest 403 (was opaque 404),
+    // consistent with sibling role pages (/expenses, /treasury/fund, /leaderboard).
+    return <Forbidden message="Bạn không đủ quyền xem báo cáo này." backHref="/analytics-hub" />;
   }
   const spRaw = await searchParams;
   const sp = new URLSearchParams();
@@ -84,7 +87,8 @@ export default async function ExpensePage({ searchParams }: PgProps) {
   // KHÔNG fallback empty (render số 0 giả = gate giả · cùng lớp bệnh D226
   // đã đóng ở dashboard/fund). Notfound opaque.
   if (payload.w13_expense === null) {
-    notFound();
+    // Block 3 (D465/D471): permKey revoked mid-request → honest 403 (was opaque 404).
+    return <Forbidden message="Quyền xem báo cáo này vừa bị thu hồi." backHref="/analytics-hub" />;
   }
   const w13 = payload.w13_expense;
 

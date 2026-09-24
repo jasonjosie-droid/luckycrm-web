@@ -1,28 +1,24 @@
-// K1c · TÁCH SỔ NHẬT KÝ MASTERMIND (2026-08-14) — source-truth guard 5 nhóm.
+// K1c · SỔ NHẬT KÝ — Block 3 (D466) SINGLE-LEDGER guard (was: TÁCH SỔ MASTERMIND).
 //
-// Bối cảnh: baseline K1b `cb85bc8` — auth.ts gate → audit() →
-// prisma.auditLog.create ghi tên trang Mastermind-only vào `AuditLog` chung mỗi
-// lần bị dò (`ACCESS.RESTRICTED_ROUTE`). D78 mở `/audit-log` cho Founder ⇒ vỡ D45
-// ("Founder không được biết Mastermind tồn tại"). K1c (D61 · D68 · D78 · D79):
-// tách bảng `SystemAuditLog` + route writer + delete lịch sử + đổi gate trang.
+// Bối cảnh: K1c (14/08 · D61/D68/D78) đã TÁCH một sổ `SystemAuditLog` ẩn (Mastermind-
+// only) khỏi `AuditLog` chung. Block 3 (D466 · Jason "xoá dòng cũ, chỉ giữ AuditLog đi
+// tiếp") GỠ HẲN sổ ẩn đó: bỏ model, bỏ nhánh writer `goSystem` trong audit.ts, bỏ
+// reader `MastermindSection`, thêm migration DROP TABLE. Guard này nay pin bất biến
+// SỔ DUY NHẤT, đồng thời GIỮ các bất biến còn hiệu lực (AuditLog shape · single writer
+// whitelist · nav counts · 6 elevatedOnly).
 //
-// 5 nhóm bất biến:
-//   (a) schema.prisma có `model SystemAuditLog` · `model AuditLog` KHÔNG đổi khi
-//       so với git show <cha>:prisma/schema.prisma (0 dòng delta trong khối)
-//   (b) audit.ts định tuyến đủ 2 điều kiện — `session?.isElevated === true` VÀ
-//       `entry.action === 'ACCESS.RESTRICTED_ROUTE'` · gọi cả 2 bảng
-//   (c) 🟥 ÂM · quan trọng nhất: audit-log/page.tsx — `systemAuditLog` không xuất
-//       hiện trong body AuditLogPage; <MastermindSection guarded by session.isElevated;
-//       prisma.systemAuditLog.findMany chỉ trong MastermindSection
-//   (d) nav-data.ts: /audit-log có founderOnly (không elevatedOnly) · elevatedOnly = 6
-//       (từ 7) · founderOnly = 7 (từ 6)
-//   (e) ÂM · chống hồi quy D78: 6 mục kia vẫn elevatedOnly — neo đúng 6 href
+// 6 nhóm bất biến:
+//   (a) schema.prisma KHÔNG còn `model SystemAuditLog` · `model AuditLog` KHÔNG đổi
+//   (b) audit.ts một đích ghi — không isElevated/goSystem/RESTRICTED_ROUTE routing,
+//       không systemAuditLog, gọi `<client>.auditLog.create`
+//   (c) 🟥 audit-log/page.tsx — KHÔNG còn `systemAuditLog` / `MastermindSection`;
+//       main query chạm `prisma.auditLog.findMany`
+//   (d) nav-data.ts: /audit-log founderOnly · elevatedOnly = 6 · founderOnly = 10
+//   (e) ÂM · 6 mục elevatedOnly còn lại — neo đúng 6 href
+//   (f) migration DROP TABLE "SystemAuditLog" tồn tại (D466 · rows NOT migrated)
 //
-// stripComments TRƯỚC khi regex — header các file nhắc chữ `systemAuditLog`/
-// `session.isElevated`/`founderOnly` trong đoạn giải thích; không strip guard tự bắn.
-//
-// Nghiệm thu ĐỎ→XANH bằng ≥2 cặp đột biến 2 chiều — dán RAW ĐỎ + XANH trong ship
-// report. Revert bằng `cp` từ scratchpad NGOÀI lucky-crm/ — CẤM `git checkout --`.
+// stripComments TRƯỚC khi regex — header các file nhắc chữ trong đoạn giải thích;
+// không strip guard tự bắn.
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, join as joinPath } from 'node:path';
@@ -65,21 +61,13 @@ const auditCode = stripComments(readFileSync(AUDIT_PATH, 'utf8'));
 const pageCode  = stripComments(readFileSync(PAGE_PATH, 'utf8'));
 const navCode   = stripComments(readFileSync(NAV_PATH, 'utf8'));
 
-// ─── (a) schema.prisma có SystemAuditLog · AuditLog 0 delta ──────────────────
-console.log('\n▪ (a) schema.prisma có `model SystemAuditLog` · `model AuditLog` KHÔNG đổi');
+// ─── (a) Block 3 · D466: SystemAuditLog model GONE · AuditLog unchanged ──────
+console.log('\n▪ (a) Block 3 (D466): `model SystemAuditLog` removed · `model AuditLog` KHÔNG đổi');
 
-const sysModelMatch = schemaRaw.match(/model\s+SystemAuditLog\s*\{[\s\S]*?\n\}/);
-assert(!!sysModelMatch, '(a1) schema.prisma có `model SystemAuditLog { … }`');
-
-// Nội dung khối phải có đủ 8 field + 3 index như AuditLog
-if (sysModelMatch) {
-  const body = sysModelMatch[0];
-  const requiredFields = ['id', 'userId', 'userEmail', 'action', 'target', 'targetId', 'metaJson', 'ipAddress', 'createdAt'];
-  const missing = requiredFields.filter((f) => !new RegExp(`\\b${f}\\s`, 'm').test(body));
-  assert(missing.length === 0, `(a2) SystemAuditLog có đủ 9 field (missing: ${JSON.stringify(missing)})`);
-  const idxCount = (body.match(/@@index\(/g) || []).length;
-  assert(idxCount === 3, `(a3) SystemAuditLog có 3 @@index (thấy ${idxCount})`);
-}
+assert(
+  !/model\s+SystemAuditLog\b/.test(schemaRaw),
+  '(a1) 🟥 D466: schema.prisma KHÔNG còn `model SystemAuditLog` (sổ ẩn đã gỡ)',
+);
 
 // (a4) AuditLog KHÔNG đổi — WHITELIST TUYỆT ĐỐI 9 field + 3 index.
 // K1c-FIX-2 (14/08): bản trước dùng git show với parent revision để so byte-equal
@@ -146,40 +134,31 @@ if (auditModelMatch) {
   );
 }
 
-// ─── (b) audit.ts định tuyến đủ 2 điều kiện ──────────────────────────────────
-console.log('\n▪ (b) audit.ts định tuyến — isElevated VÀ ACCESS.RESTRICTED_ROUTE');
+// ─── (b) Block 3 · D466: audit.ts single-path — no goSystem branch ───────────
+console.log('\n▪ (b) Block 3 (D466): audit.ts một sổ — không nhánh isElevated/goSystem/systemAuditLog');
 
-// (b1) điều kiện isElevated có trong biểu thức định tuyến
+// (b1) không còn định tuyến theo isElevated / goSystem
 assert(
-  /session\?\.isElevated\s*===\s*true/.test(auditCode),
-  '(b1) audit.ts có điều kiện `session?.isElevated === true`',
+  !/isElevated/.test(auditCode) && !/goSystem/.test(auditCode),
+  '(b1) 🟥 audit.ts KHÔNG còn định tuyến theo isElevated / goSystem',
 );
 
-// (b2) điều kiện ACCESS.RESTRICTED_ROUTE có trong biểu thức định tuyến
+// (b2) không còn nhánh ACCESS.RESTRICTED_ROUTE
 assert(
-  /entry\.action\s*===\s*'ACCESS\.RESTRICTED_ROUTE'/.test(auditCode),
-  "(b2) audit.ts có điều kiện `entry.action === 'ACCESS.RESTRICTED_ROUTE'`",
+  !/RESTRICTED_ROUTE/.test(auditCode),
+  '(b2) 🟥 audit.ts KHÔNG còn nhánh ACCESS.RESTRICTED_ROUTE',
 );
 
-// (b3) hai điều kiện nối bằng `||` (đủ 2 điều kiện, không phải 1)
-const routingRe = /(?:session\?\.isElevated\s*===\s*true[\s\S]{0,80}?\|\|[\s\S]{0,80}?entry\.action\s*===\s*'ACCESS\.RESTRICTED_ROUTE'|entry\.action\s*===\s*'ACCESS\.RESTRICTED_ROUTE'[\s\S]{0,80}?\|\|[\s\S]{0,80}?session\?\.isElevated\s*===\s*true)/;
+// (b3) không còn tham chiếu systemAuditLog (một đích ghi duy nhất)
 assert(
-  routingRe.test(auditCode),
-  '(b3) hai điều kiện nối bằng `||` (chấp nhận cả 2 thứ tự vế)',
+  !/systemAuditLog/.test(auditCode),
+  '(b3) 🟥 audit.ts KHÔNG tham chiếu systemAuditLog (một đích ghi DUY NHẤT)',
 );
 
-// (b4) writer gọi cả 2 bảng — chứng minh có phân nhánh.
-// K3b V7d (2026-08-15): audit.ts chấp nhận optional `tx?` (Prisma tx client) → cho phép
-// ghi TRONG cùng $transaction với lệnh sửa (D91). Client giờ là `tx ?? prisma`, gọi qua
-// `client.systemAuditLog.create` (thay vì `prisma.systemAuditLog.create` cứng).
-// Guard nới nhận cả `prisma.` lẫn `client.` — cùng invariant "có 2 nhánh gọi 2 bảng".
-assert(
-  /(?:prisma|client)\.systemAuditLog\.create/.test(auditCode),
-  '(b4a) audit.ts gọi `<client>.systemAuditLog.create` (tx-aware · K3b V7d)',
-);
+// (b4) writer vẫn gọi `<client>.auditLog.create` — sổ audit DUY NHẤT (tx-aware K3b V7d)
 assert(
   /(?:prisma|client)\.auditLog\.create/.test(auditCode),
-  '(b4b) audit.ts gọi `<client>.auditLog.create` (giữ nhật ký chung · tx-aware · K3b V7d)',
+  '(b4) audit.ts gọi `<client>.auditLog.create` (sổ audit DUY NHẤT · tx-aware · K3b V7d)',
 );
 
 // (b5) 🟥 KT K1c-FIX-1 (2026-08-14): whitelist writer `prisma.auditLog.create`
@@ -231,14 +210,18 @@ assert(
   `(b5b) whitelist còn đủ 3 writer (writer bị xoá thì whitelist phải cập nhật có chủ đích). THIẾU: ${JSON.stringify(missing)}`,
 );
 
-// ─── (c) 🟥 ÂM: systemAuditLog CHỈ trong nhánh có session.isElevated ────────────
-console.log('\n▪ (c) 🟥 ÂM · audit-log/page.tsx: systemAuditLog chỉ trong nhánh guarded');
+// ─── (c) 🟥 Block 3 · D466: audit-log/page.tsx — no SystemAuditLog reader ─────
+console.log('\n▪ (c) 🟥 Block 3 (D466): audit-log/page.tsx KHÔNG còn systemAuditLog / MastermindSection');
 
-// (c1) prisma.systemAuditLog.findMany tồn tại trong file (nếu không có nghĩa
-// component ẩn hoàn toàn — sai spec V4)
+// (c1) toàn file KHÔNG còn systemAuditLog
 assert(
-  /prisma\.systemAuditLog\.findMany/.test(pageCode),
-  '(c1) page.tsx có `prisma.systemAuditLog.findMany` (mục Mastermind tồn tại)',
+  !/systemAuditLog/.test(pageCode),
+  '(c1) 🟥 page.tsx KHÔNG còn `systemAuditLog` (reader ẩn đã gỡ)',
+);
+// (c1b) toàn file KHÔNG còn MastermindSection
+assert(
+  !/MastermindSection/.test(pageCode),
+  '(c1b) 🟥 page.tsx KHÔNG còn `MastermindSection`',
 );
 
 // (c2) Trích body function AuditLogPage bằng bracket matching · giữ nguyên
@@ -265,35 +248,8 @@ if (pageFnStart) {
   }
 }
 
-// (c5) Mọi tham chiếu <MastermindSection …> trong file PHẢI đứng sau
-// `session.isElevated` (bên trong tối đa 40 ký tự — đủ chỗ cho `session.isElevated ? ` hay
-// `session.isElevated && `). Nếu không có ref nào ⇒ mục Mastermind mồ côi ⇒ (c1) đã bắt.
-const refRe = /<MastermindSection\b/g;
-const refs = [...pageCode.matchAll(refRe)];
-assert(refs.length >= 1, '(c5a) có ít nhất 1 ref `<MastermindSection …>` trong page');
-refs.forEach((r, i) => {
-  const before = pageCode.slice(Math.max(0, r.index - 60), r.index);
-  assert(
-    /session\.isElevated\s*(?:\?|&&)/.test(before),
-    `(c5b-${i}) ref <MastermindSection> #${i + 1} guarded bởi \`session.isElevated\` (? hoặc &&) trong 60 ký tự trước`,
-  );
-});
-
-// (c6) prisma.systemAuditLog.findMany đứng TRONG function MastermindSection
-// (không lọt ra ngoài — chứng minh cấu trúc)
-const mastermindFnStart = pageCode.match(/async\s+function\s+MastermindSection\s*\([^)]*\)\s*\{/);
-assert(!!mastermindFnStart, '(c6a) tìm thấy signature `async function MastermindSection(...) {`');
-if (mastermindFnStart) {
-  const s = mastermindFnStart.index + mastermindFnStart[0].length - 1;
-  const e = findBalanced(pageCode, s);
-  if (e > 0) {
-    const mmBody = pageCode.slice(s, e + 1);
-    assert(
-      /prisma\.systemAuditLog\.findMany/.test(mmBody),
-      '(c6b) `prisma.systemAuditLog.findMany` nằm trong body MastermindSection',
-    );
-  }
-}
+// (c5)(c6) removed — MastermindSection + prisma.systemAuditLog.findMany no longer
+// exist (Block 3 · D466). (c1)/(c1b) above assert their absence file-wide.
 
 // ─── (d) nav-data.ts: /audit-log founderOnly · counts đổi 7↔6 · 6↔7 ─────────
 console.log('\n▪ (d) nav-data.ts: /audit-log founderOnly · elevatedOnly 7→6 · founderOnly 6→7');
@@ -352,6 +308,20 @@ assert(
   JSON.stringify(elevatedOnlyHrefs) === JSON.stringify(expectedElevatedOnly),
   `(e) 6 href elevatedOnly khớp đúng danh sách D78: ${JSON.stringify(expectedElevatedOnly)} (thấy ${JSON.stringify(elevatedOnlyHrefs)})`,
 );
+
+// ─── (f) Block 3 · D466: migration DROP TABLE "SystemAuditLog" tồn tại ────────
+console.log('\n▪ (f) Block 3 (D466): migration DROP TABLE "SystemAuditLog" tồn tại');
+{
+  const MIGRATIONS_DIR = join(ROOT, 'prisma/migrations');
+  const dropPresent = readdirSync(MIGRATIONS_DIR, { withFileTypes: true })
+    .filter((ent) => ent.isDirectory())
+    .map((ent) => {
+      try { return readFileSync(join(MIGRATIONS_DIR, ent.name, 'migration.sql'), 'utf8'); }
+      catch { return ''; }
+    })
+    .some((sql) => /DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?"SystemAuditLog"/i.test(sql));
+  assert(dropPresent, '(f) có migration DROP TABLE "SystemAuditLog" (D466 · rows NOT migrated)');
+}
 
 console.log('');
 console.log(`==================================`);

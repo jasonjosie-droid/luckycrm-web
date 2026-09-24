@@ -52,7 +52,6 @@
 {"from":"/attendance","fromType":"page","to":"AttendanceRecord","toType":"model","kind":"db"}
 {"from":"/attendance","fromType":"page","to":"Employee","toType":"model","kind":"db"}
 {"from":"/audit-log","fromType":"page","to":"AuditLog","toType":"model","kind":"db"}
-{"from":"/audit-log","fromType":"page","to":"SystemAuditLog","toType":"model","kind":"db"}
 {"from":"/cid-risk","fromType":"page","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"/commission","fromType":"page","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"/commission","fromType":"page","to":"CommissionEntry","toType":"model","kind":"db"}
@@ -595,6 +594,7 @@
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/ai","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
+{"from":"/analytics-hub/commission","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/analytics/whitelist-sort.ts","toType":"lib","kind":"import"}
@@ -604,6 +604,7 @@
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/commission","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
+{"from":"/analytics-hub/expense","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/analytics/whitelist-sort.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/expense","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -617,6 +618,7 @@
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/charts/WaterfallBlock.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/data-health/DataHealthBanner.tsx","toType":"component","kind":"import"}
+{"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/ExplainButton.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/access.ts","toType":"lib","kind":"import"}
@@ -630,6 +632,7 @@
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/field-registry.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/net-profit","fromType":"page","to":"src/lib/rbac-gate.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"/analytics-hub","toType":"page","kind":"import"}
+{"from":"/analytics-hub/top-projects","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/analytics/deep-link-schema.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/analytics/whitelist-sort.ts","toType":"lib","kind":"import"}
 {"from":"/analytics-hub/top-projects","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
@@ -687,6 +690,7 @@
 {"from":"/audit-log","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/audit-log","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
 {"from":"/backups","fromType":"page","to":"/backups","toType":"page","kind":"import"}
+{"from":"/backups","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/backups","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/backups","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/backups","fromType":"page","to":"src/lib/backup.ts","toType":"lib","kind":"import"}
@@ -736,6 +740,7 @@
 {"from":"/departments","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/departments","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/devices","fromType":"page","to":"/devices","toType":"page","kind":"import"}
+{"from":"/devices","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/devices","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/devices","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"/devices","fromType":"page","to":"src/lib/format.ts","toType":"lib","kind":"import"}
@@ -866,6 +871,7 @@
 {"from":"/settings/crawler-tokens","fromType":"page","to":"/settings/crawler-tokens","toType":"page","kind":"import"}
 {"from":"/settings/crawler-tokens","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/settings/crawler-tokens","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
+{"from":"/settings/debug-playbook","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/settings/debug-playbook","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/discovery-schedule","fromType":"page","to":"/settings/discovery-schedule","toType":"page","kind":"import"}
 {"from":"/settings/discovery-schedule","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -877,10 +883,13 @@
 {"from":"/settings/enrichment-providers","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/enrichment-providers","fromType":"page","to":"src/lib/enrichment/key-resolver.ts","toType":"lib","kind":"import"}
 {"from":"/settings/feature-access","fromType":"page","to":"/settings/feature-access","toType":"page","kind":"import"}
+{"from":"/settings/feature-access","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/settings/feature-access","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/founder-powers","fromType":"page","to":"/settings/founder-powers","toType":"page","kind":"import"}
+{"from":"/settings/founder-powers","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/settings/founder-powers","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/identity-reveal","fromType":"page","to":"/settings/identity-reveal","toType":"page","kind":"import"}
+{"from":"/settings/identity-reveal","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/settings/identity-reveal","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/mail-resources","fromType":"page","to":"/settings/mail-resources","toType":"page","kind":"import"}
 {"from":"/settings/mail-resources","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
@@ -890,6 +899,7 @@
 {"from":"/settings/mail-resources","fromType":"page","to":"src/lib/mail-resource-acl.ts","toType":"lib","kind":"import"}
 {"from":"/settings/mail-resources","fromType":"page","to":"src/lib/ws-scope.ts","toType":"lib","kind":"import"}
 {"from":"/settings/pandora","fromType":"page","to":"/settings/pandora","toType":"page","kind":"import"}
+{"from":"/settings/pandora","fromType":"page","to":"src/components/errors/Forbidden.tsx","toType":"component","kind":"import"}
 {"from":"/settings/pandora","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/settings/pandora","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/settings/pandora","fromType":"page","to":"src/lib/pandora/atlas-runtime.ts","toType":"lib","kind":"import"}

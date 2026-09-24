@@ -1,0 +1,13 @@
+-- K-WHITEWASH Block 3 · 2026-09-24 · D466 · drop the hidden SystemAuditLog ledger.
+--
+-- SystemAuditLog was a second, single-reader audit ledger (a Mastermind-only book ·
+-- D61/D68/D78). Block 3 collapses audit to the ONE `AuditLog` table (D466). Its
+-- existing rows are NOT migrated into AuditLog — they recorded probes of a feature
+-- being removed (D466 · Jason "xoá dòng cũ, chỉ giữ AuditLog đi tiếp"). The writer
+-- branch (audit.ts `goSystem`) and the reader (audit-log `MastermindSection`) are
+-- removed in the same block, so nothing reads or writes this table after Block 3.
+--
+-- Migration schema-first per deploy.yml — CI runs `prisma migrate deploy` BEFORE
+-- rollout, so a failing DROP halts deploy cleanly and the container keeps serving the
+-- old schema. Rollback = restore backup (pre-golive disposable · D079).
+DROP TABLE IF EXISTS "SystemAuditLog";

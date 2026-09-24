@@ -15,7 +15,7 @@ import {
   requireRole,
   checkApiRole,
   checkApiRoleForWorkspace,
-  requireElevated,
+  checkElevated,
   checkElevatedApi,
   getSession,
   getEffectiveRole,
@@ -118,28 +118,28 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     m: { server: 'M2', client: 'M3' },
   },
   {
-    want: 'Cưỡng chế SYSTEM identity cho RSC page (404 opaque)',
+    want: 'Check-style elevated gate cho RSC page (null nếu không elevated → caller render <Forbidden/> 403 · Block 3 D465/D471)',
     callee: {
       module: 'src/lib/auth.ts',
-      symbol: 'requireElevated',
-      signature: '(label?: string) => Promise<Session>',
-      ref: requireElevated,
+      symbol: 'checkElevated',
+      signature: '(label?: string) => Promise<Session | null>',
+      ref: checkElevated,
     },
     identity: { server: 'session-cookie', client: 'none' },
     returns: {
-      type: 'Session',
+      type: 'Session | null',
       okShape: 'Session (isElevated=true, elevation window còn hạn)',
-      failShape: 'notFound() → Next 404',
+      failShape: 'null → caller `return <Forbidden … />` (403 render path)',
     },
     refuses: [
       { when: 'cookie session vắng', status: 302, error: '/login' },
-      { when: 'session.isElevated !== true (bao gồm elevation hết hạn)', status: 404, error: 'not-found (opaque)' },
+      { when: 'session.isElevated !== true (bao gồm elevation hết hạn)', status: 403, error: 'forbidden (render <Forbidden/>)' },
     ],
     locks: ['authn', 'role'],
     m: { server: 'M2', client: 'M3' },
   },
   {
-    want: 'Cưỡng chế SYSTEM identity cho API endpoint (404 opaque)',
+    want: 'Cưỡng chế elevated cho API endpoint (403 JSON · Block 3 D465/D471 · de-opaque từ 404)',
     callee: {
       module: 'src/lib/auth.ts',
       symbol: 'checkElevatedApi',
@@ -150,10 +150,10 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     returns: {
       type: 'Session | Response',
       okShape: 'Session (isElevated=true)',
-      failShape: 'Response 404 {ok:false,error:"not-found"}',
+      failShape: 'Response 403 {ok:false,error:"forbidden"}',
     },
     refuses: [
-      { when: 'session vắng hoặc !isElevated', status: 404, error: 'not-found (opaque)' },
+      { when: 'session vắng hoặc !isElevated', status: 403, error: 'forbidden' },
     ],
     locks: ['authn', 'role'],
     m: { server: 'M2', client: 'M3' },

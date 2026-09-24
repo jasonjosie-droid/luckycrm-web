@@ -1,4 +1,5 @@
-import { requireElevated } from '@/lib/auth';
+import { checkElevated } from '@/lib/auth';
+import { Forbidden } from '@/components/errors/Forbidden';
 import { readAtlasWithDrafts } from '@/lib/pandora/atlas-runtime';
 import { listAllDrafts, draftsToPreview } from '@/lib/pandora/drafts';
 import PandoraClient from './PandoraClient';
@@ -7,8 +8,9 @@ import { Icon } from '@/components/shell/icons';
 export const dynamic = 'force-dynamic';
 
 export default async function PandoraPage() {
-  // R3-D2 (P1): SYSTEM-only. Non-SYSTEM → notFound() (opaque 404).
-  await requireElevated('/settings/pandora');
+  // Elevated-only (Block 3 · D465/D471 · was opaque 404). Unelevated → honest 403.
+  const s = await checkElevated('/settings/pandora');
+  if (!s) return <Forbidden message="Cần bật chế độ Nâng quyền (Elevated Mode) để xem Pandora." backHref="/dashboard" />;
 
   const atlas = await readAtlasWithDrafts();
   // P2: fetch drafts server-side so first paint already shows the badges/live body.

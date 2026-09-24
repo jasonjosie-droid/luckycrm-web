@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
-import { redirect, notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { resolveEffectiveWorkspaceId } from './effective-workspace-lookup';
 import { prisma } from './db';
 
@@ -177,26 +177,30 @@ export const checkApiRoleForWorkspace = cache(async (
   return s;
 });
 
-// Elevated-mode gates. `isElevated` respects elevation (P-D.1a) — a non-elevated
-// session is treated as a plain user here. Both currently fail with 404. `label`
-// identifies which route (kept for Block 3, which flips feature-hiding 404→403
-// via the page-level Forbidden path; cross-tenant isolation keeps its 404 · D465).
-// K-WHITEWASH Block 1 (D459): the route-probe tripwire (a probe monitor + a
-// private owner-only Telegram alert) is removed — the standard AuditLog remains
-// the audit surface; only the secret route-discovery tripwire is gone.
-export async function requireElevated(label?: string): Promise<Session> {
+// Elevated-mode gates (K-WHITEWASH Block 3 · D465 · D471). `isElevated` respects
+// elevation (P-D.1a) — a non-elevated session is treated as a plain user here.
+// These gate a role/admin CAPABILITY (D470/D471), so an authenticated-but-unelevated
+// caller now gets an HONEST 403, not an opaque feature-hiding 404: pages call
+// `checkElevated()` and `return <Forbidden/>` on null; APIs get a 403 Response.
+// (Cross-tenant isolation gates keep their 404 · D465 — those are a different class.)
+// `label` identifies which route (kept for signature parity).
+// K-WHITEWASH Block 1 (D459): the route-probe tripwire is already removed — the
+// standard AuditLog is the only audit surface.
+//
+// checkElevated: page-level, check-style. Returns the session when elevated, else
+// null so the caller can `return <Forbidden … />` (the page-level 403 render path).
+// An unauthenticated caller still hits the authn redirect (requireSession →
+// /login) — authn ≠ role (GLOSSARY §2.3), so no session is a login redirect, not a 403.
+export async function checkElevated(label?: string): Promise<Session | null> {
   const s = await requireSession();
-  if (!s.isElevated) {
-    notFound();
-  }
-  return s;
+  return s.isElevated ? s : null;
 }
 
 export async function checkElevatedApi(label?: string): Promise<Session | Response> {
   const s = await getSession();
   if (!s || !s.isElevated) {
-    return new Response(JSON.stringify({ ok: false, error: 'not-found' }), {
-      status: 404, headers: { 'Content-Type': 'application/json' },
+    return new Response(JSON.stringify({ ok: false, error: 'forbidden' }), {
+      status: 403, headers: { 'Content-Type': 'application/json' },
     });
   }
   return s;

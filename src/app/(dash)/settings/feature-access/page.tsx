@@ -1,10 +1,12 @@
-import { requireElevated } from '@/lib/auth';
+import { checkElevated } from '@/lib/auth';
+import { Forbidden } from '@/components/errors/Forbidden';
 import FeatureAccessClient from './FeatureAccessClient';
 
 export const dynamic = 'force-dynamic';
 
-// System-identity only. requireElevated 404s (opaque) for everyone else.
+// Elevated-only (Block 3 · D465/D471 · was opaque 404). Unelevated → honest 403.
 export default async function FeatureAccessPage() {
-  await requireElevated('/settings/feature-access');
+  const s = await checkElevated('/settings/feature-access');
+  if (!s) return <Forbidden message="Cần bật chế độ Nâng quyền (Elevated Mode) để quản lý Feature Access." backHref="/dashboard" />;
   return <FeatureAccessClient />;
 }

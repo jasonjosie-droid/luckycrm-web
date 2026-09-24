@@ -29,10 +29,10 @@ export const dynamic = 'force-dynamic';
 // action='COMMISSION.SALE.EDIT', target='CommissionEntry', targetId=entryId,
 // meta={ oldSaleRateVnd, newSaleRateVnd, oldSoldAt, newSoldAt }.
 //
-// 🟥 Landmine (giao thoa D61 · Confess trong ship report):
-//   `audit()` định tuyến sang SystemAuditLog khi phiên đang nâng quyền Mastermind.
-//   Sửa lúc Mastermind ⇒ dấu vết rơi vào sổ Mastermind, Founder khác KHÔNG thấy.
-//   Đúng thiết kế D45/D61 — không sửa, chỉ ghi Confess.
+// Block 3 (D466): the former D61 landmine here — `audit()` routing this
+// COMMISSION.SALE.EDIT trail to the hidden SystemAuditLog when the session was
+// elevated — is gone. audit() now writes the single `AuditLog`, so the edit trail
+// is FOUNDER-visible like every other audit row.
 export async function POST(req: Request) {
   const s = await checkApiRole('FOUNDER');
   if (s instanceof Response) return s;

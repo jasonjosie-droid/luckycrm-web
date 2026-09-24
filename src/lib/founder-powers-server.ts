@@ -3,14 +3,16 @@
 // Non-Founder (LEADER/STAFF) bounced BEFORE the grant lookup — power gate is
 // only meaningful for FOUNDER tier.
 
-import { notFound, redirect } from 'next/navigation';
 import { prisma } from './db';
-import { requireSession, getSession, getEffectiveRole, type Session } from './auth';
+import { getSession, getEffectiveRole, type Session } from './auth';
 import type { FounderPowerKey } from './founder-powers';
 
-function notFoundResponse(): Response {
-  return new Response(JSON.stringify({ ok: false, error: 'not-found' }), {
-    status: 404,
+// Block 3 (D465/D471): the founder-power admin gate returns an honest 403 (was an
+// opaque feature-hiding 404). This is a role/admin capability gate (D470), not
+// cross-tenant isolation, so it de-opaques.
+function forbiddenResponse(): Response {
+  return new Response(JSON.stringify({ ok: false, error: 'forbidden' }), {
+    status: 403,
     headers: { 'Content-Type': 'application/json' },
   });
 }
@@ -32,25 +34,17 @@ export async function listWorkspacePowers(wsId: number): Promise<FounderPowerKey
   return rows.map((r) => r.powerKey as FounderPowerKey);
 }
 
-/** Page guard. isElevated bypass. FOUNDER without power → notFound. */
-export async function requireFounderPower(key: FounderPowerKey): Promise<Session> {
-  const s = await requireSession();
-  if (s.isElevated) return s;
-  const { wsId, wsRole } = await getEffectiveRole(s);
-  if (wsRole !== 'FOUNDER') {
-    redirect('/dashboard');
-  }
-  if (await founderHasPower(wsId, key)) return s;
-  notFound();
-}
+// Block 3 (D465/D471): requireFounderPower (the page guard · opaque notFound) had
+// 0 callers after Block 2b re-homed the FounderPowerGrant console to requireElevated
+// — removed as dead scaffolding, leaving no opaque-404 tell behind.
 
-/** API guard. 404 (opaque) if not allowed. Returns Session or Response. */
+/** API guard. 403 if not allowed (Block 3 · D465/D471 · was opaque 404). Returns Session or Response. */
 export async function checkFounderPowerApi(key: FounderPowerKey): Promise<Session | Response> {
   const s = await getSession();
-  if (!s) return notFoundResponse();
+  if (!s) return forbiddenResponse();
   if (s.isElevated) return s;
   const { wsId, wsRole } = await getEffectiveRole(s);
-  if (wsRole !== 'FOUNDER') return notFoundResponse();
+  if (wsRole !== 'FOUNDER') return forbiddenResponse();
   if (await founderHasPower(wsId, key)) return s;
-  return notFoundResponse();
+  return forbiddenResponse();
 }
