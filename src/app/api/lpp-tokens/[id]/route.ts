@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, checkApiRoleForWorkspace } from '@/lib/auth';
-import { checkFounderPowerApi } from '@/lib/founder-powers-server';
+import { checkFounderPowerApiForWorkspace } from '@/lib/founder-powers-server';
 import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
@@ -26,7 +26,9 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     // lpp_token.rotate_others FounderPower (was: role only).
     const gate = await checkApiRoleForWorkspace(token.workspaceId, 'LEADER');
     if (gate instanceof Response) return gate;
-    const powerGate = await checkFounderPowerApi('lpp_token.rotate_others');
+    // HF-2 (GLOSSARY §3 grant scope PER-WORKSPACE): the power is read in the TOKEN's
+    // workspace, not the caller's active one.
+    const powerGate = await checkFounderPowerApiForWorkspace('lpp_token.rotate_others', token.workspaceId);
     if (powerGate instanceof Response) return powerGate;
   }
 

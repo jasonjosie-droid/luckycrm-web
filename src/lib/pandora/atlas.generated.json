@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-24T12:14:52+07:00",
-  "gitSha": "69510ca4",
+  "generatedAt": "2026-09-24T14:49:47+07:00",
+  "gitSha": "1ff1266b",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 314,
-    "edges": 1496,
+    "edges": 1497,
     "gates": 315,
     "unmappedSources": 0,
     "duplicateSymbols": 127,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3856,
+    "totalLoadEdge": 3859,
     "totalLoadGate": 383,
-    "totalLoadTotal": 4239,
+    "totalLoadTotal": 4242,
     "playbookBasenameConflict": 0,
     "found": 718,
     "scanned": 718,
@@ -1527,7 +1527,7 @@
     {
       "path": "/api/invites/[code]",
       "file": "src/app/api/invites/[code]/route.ts",
-      "hash": "d434ab4d",
+      "hash": "de350883",
       "methods": [
         "GET",
         "DELETE"
@@ -1561,7 +1561,7 @@
     {
       "path": "/api/lpp-tokens/[id]",
       "file": "src/app/api/lpp-tokens/[id]/route.ts",
-      "hash": "15f01e39",
+      "hash": "235a91d0",
       "methods": [
         "DELETE"
       ]
@@ -2359,7 +2359,7 @@
     {
       "path": "/api/workspaces/[id]/lpp-tokens",
       "file": "src/app/api/workspaces/[id]/lpp-tokens/route.ts",
-      "hash": "04f7a74e",
+      "hash": "0f2afeb8",
       "methods": [
         "GET",
         "POST"
@@ -2368,7 +2368,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "e40b708c",
+      "hash": "fae41cb3",
       "methods": [
         "GET",
         "POST",
@@ -3316,8 +3316,8 @@
     },
     {
       "path": "src/lib/affiliate-profile/handover.ts",
-      "loc": 224,
-      "hash": "9b20577c"
+      "loc": 225,
+      "hash": "5e448261"
     },
     {
       "path": "src/lib/ai/analyze.ts",
@@ -3551,13 +3551,13 @@
     },
     {
       "path": "src/lib/auth-contract.ts",
-      "loc": 284,
-      "hash": "d8e5ff49"
+      "loc": 285,
+      "hash": "c7161508"
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 277,
-      "hash": "c78abaeb"
+      "loc": 285,
+      "hash": "cc5b249a"
     },
     {
       "path": "src/lib/avatar-hash.ts",
@@ -3991,8 +3991,8 @@
     },
     {
       "path": "src/lib/founder-powers-server.ts",
-      "loc": 59,
-      "hash": "eabb7806"
+      "loc": 80,
+      "hash": "9427ba93"
     },
     {
       "path": "src/lib/founder-powers.ts",
@@ -4046,8 +4046,8 @@
     },
     {
       "path": "src/lib/mail-resource-acl.ts",
-      "loc": 78,
-      "hash": "80be75ca"
+      "loc": 75,
+      "hash": "aee4e17a"
     },
     {
       "path": "src/lib/money-risk.ts",
@@ -8671,6 +8671,13 @@
     },
     {
       "from": "src/lib/founder-account.ts",
+      "fromType": "lib",
+      "to": "Membership",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/founder-powers-server.ts",
       "fromType": "lib",
       "to": "Membership",
       "toType": "model",
@@ -21695,7 +21702,7 @@
       ],
       "evidence": [
         "helper:checkApiRoleForWorkspace@31",
-        "helper:requireSession@45"
+        "helper:requireSession@47"
       ],
       "inlineSignals": []
     },
@@ -32518,9 +32525,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3856,
+    "edge": 3859,
     "gate": 383,
-    "total": 4239
+    "total": 4242
   },
   "playbookBasenameConflict": []
 }

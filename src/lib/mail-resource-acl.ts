@@ -11,12 +11,9 @@ import { getEffectiveRole, hasAtLeast, type Session } from '@/lib/auth';
 import { getActiveEmployeeId } from '@/lib/employee-context';
 import type { Prisma } from '@prisma/client';
 
-// P-R2 (2026-08-02): permission = system (isElevated) + effective workspace role
-// (Membership.role of active ws), NOT global User.role. See decisions R-D1/R-D3.
-
-export function isElevated(session: Session): boolean {
-  return !!session.isElevated;
-}
+// P-R2 (2026-08-02): permission = effective workspace role (Membership.role of the
+// active ws), NOT global User.role. See decisions R-D1/R-D3. (HF-2: the dead
+// `isElevated()` helper — 0 callers — was removed.)
 
 // Ai được delete/rename tài nguyên? FOUNDER of the active workspace (change management).
 // D470 (HF-1): rank by REAL membership role — no isElevated override.

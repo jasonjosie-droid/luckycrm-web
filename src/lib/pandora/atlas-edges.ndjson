@@ -218,6 +218,7 @@
 {"from":"src/lib/enrichment/key-resolver.ts","fromType":"lib","to":"EnrichmentProviderKeyUsage","toType":"model","kind":"db"}
 {"from":"src/lib/entitlements.ts","fromType":"lib","to":"FeatureGrant","toType":"model","kind":"db"}
 {"from":"src/lib/founder-account.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
+{"from":"src/lib/founder-powers-server.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
 {"from":"src/lib/gamification.ts","fromType":"lib","to":"Badge","toType":"model","kind":"db"}
 {"from":"src/lib/gamification.ts","fromType":"lib","to":"Employee","toType":"model","kind":"db"}
 {"from":"src/lib/gamification.ts","fromType":"lib","to":"EmployeeBadge","toType":"model","kind":"db"}

@@ -176,7 +176,8 @@ export async function checkApiRole(min: Role): Promise<Session | Response> {
 // K14z-γ-1b · V1 · D168 · nhà chung URL-scoped (§5 ARCHITECTURE_CONTRACT).
 // Handler chạy dưới /api/workspaces/[id]/* nhận wsId TỪ URL param, không phải
 // từ effective workspace của session. Cửa phải kiểm session có Membership tại
-// wsId ĐÓ với role ≥ min. Response 401/403 opaque khuôn checkApiRole. Wrap
+// wsId ĐÓ với role ≥ min. Response 401 (no session) · 404 (non-member · D465 · HF-2) ·
+// 403 (member below min) — khuôn checkApiRole. Wrap
 // cache() dedupe intra-request (α V1) — args (number, Role) primitive nên
 // reference/value equality tự động.
 //
@@ -198,7 +199,14 @@ export const checkApiRoleForWorkspace = cache(async (
   const m = await prisma.membership.findUnique({
     where: { userId_workspaceId: { userId: s.sub, workspaceId: wsIdFromUrl } },
   });
-  if (!m || !hasAtLeast(m.role, min)) {
+  // D465 (HF-2): a NON-member gets 404 — cross-tenant isolation never confirms that a
+  // foreign workspace/resource exists. A member below `min` gets an honest 403 (D472).
+  if (!m) {
+    return new Response(JSON.stringify({ ok: false, error: 'not-found' }), {
+      status: 404, headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (!hasAtLeast(m.role, min)) {
     return new Response(JSON.stringify({ ok: false, error: 'forbidden', need: min }), {
       status: 403, headers: { 'Content-Type': 'application/json' },
     });
