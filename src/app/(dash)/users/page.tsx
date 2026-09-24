@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function UsersPage() {
   const session = await requireRole('FOUNDER');
   // go-live-3f X1c: users = global identity. Scope via Employee 1:N (active ws) + Membership.
-  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+  // HF-WS-SOURCE (D110b): nguồn duy nhất giải mã workspace hiệu dụng.
   const [empFilter, effectiveWs] = await Promise.all([visibleEmployeesFilter(session), resolveEffectiveWorkspaceId(session)]);
   const activeWs = effectiveWs.wsId;
   // D464 (Block 2a): EVERY session — incl. elevated — sees only users tied to its

@@ -22,7 +22,7 @@
 // 🟥 CẤM tự cấp leo thang: caller.hasPermission('X') = false ⇒ không cấp
 // được 'X' cho bất kỳ ai, kể cả chính mình. Chặn ngay ở delegation check
 // (khoá mình chưa có ⇒ 403 sớm). Không có đường tự-cấp bypass — có lối tắt
-// SYSTEM bypass CÓ Ý (D45 · Mastermind toàn quyền), nhưng SYSTEM đi vào PC
+// SYSTEM bypass CÓ Ý (D45 · elevated toàn quyền), nhưng SYSTEM đi vào PC
 // v2 qua trạng thái nâng quyền tạm (D68), không qua route này với tư cách
 // người thường.
 

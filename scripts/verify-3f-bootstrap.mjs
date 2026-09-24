@@ -1,5 +1,12 @@
-// go-live-3f X3 (2026-08-03): verify + provision Khoa/SYSTEM identity trên prod.
+// go-live-3f X3 (2026-08-03): verify + provision the Khoa/FOUNDER identity.
 // Read-only by default. Pass --fix để auto-provision missing pieces.
+//
+// K-WHITEWASH Block 5 (D458/D468/D469/D473): the hidden system-root workspace
+// and the User.isSystem flag are gone. Elevated mode is now: any FOUNDER +
+// per-user step-up 2FA (stepUpSecret), activated on demand at
+// /settings/identity-reveal — no seeded flag, no hidden home workspace. So this
+// script verifies the FOUNDER identity in a REAL workspace; it never creates a
+// workspace/membership (that is a data decision), only flags what is missing.
 //
 // Usage on droplet:
 //   docker compose exec webapp node scripts/verify-3f-bootstrap.mjs
@@ -22,16 +29,7 @@ async function main() {
   console.log(`go-live-3f bootstrap verify — ${FIX ? 'FIX MODE' : 'READ-ONLY'}\n`);
   console.log(`Target Khoa email: ${KHOA_EMAIL}`);
 
-  // 1. system-root workspace
-  head('Workspace system-root');
-  const root = await prisma.workspace.findUnique({ where: { slug: 'system-root' } });
-  if (!root) {
-    fail('workspace slug=system-root MISSING — abort. Chưa apply migration workspace_golive_p1a?');
-    process.exit(1);
-  }
-  pass(`id=${root.id} name="${root.name}" status=${root.status}`);
-
-  // 2. Khoa User row
+  // 1. Khoa User row
   head('Khoa User');
   let khoa = await prisma.user.findUnique({ where: { email: KHOA_EMAIL } });
   const legacy = await prisma.user.findUnique({ where: { email: LEGACY_ADMIN_EMAIL } });
@@ -41,9 +39,9 @@ async function main() {
     if (FIX) {
       khoa = await prisma.user.update({
         where: { id: legacy.id },
-        data: { email: KHOA_EMAIL, name: 'Khoa', isSystem: true, emailVerified: true },
+        data: { email: KHOA_EMAIL, name: 'Khoa', emailVerified: true },
       });
-      pass(`renamed legacy → ${KHOA_EMAIL}, isSystem=true, emailVerified=true`);
+      pass(`renamed legacy → ${KHOA_EMAIL}, emailVerified=true`);
     } else {
       warn('Chạy --fix để rename tự động');
     }
@@ -56,20 +54,13 @@ async function main() {
       khoa = await prisma.user.create({
         data: {
           email: KHOA_EMAIL, name: 'Khoa', passwordHash: await bcrypt.hash(pw, 10),
-          role: 'FOUNDER', isSystem: true, emailVerified: true, status: 'ACTIVE',
+          role: 'FOUNDER', emailVerified: true, status: 'ACTIVE',
         },
       });
-      pass(`tạo Khoa User id=${khoa.id}`);
+      pass(`tạo Khoa User id=${khoa.id} (chưa có membership — xem mục dưới)`);
     }
   } else {
-    pass(`id=${khoa.id} email=${khoa.email} name=${khoa.name} isSystem=${khoa.isSystem} emailVerified=${khoa.emailVerified}`);
-    if (!khoa.isSystem) {
-      warn('isSystem=false — cần set true để step-up MASTERMIND');
-      if (FIX) {
-        await prisma.user.update({ where: { id: khoa.id }, data: { isSystem: true } });
-        pass('set isSystem=true');
-      }
-    }
+    pass(`id=${khoa.id} email=${khoa.email} name=${khoa.name} emailVerified=${khoa.emailVerified}`);
     if (!khoa.emailVerified) {
       warn('emailVerified=false — login sẽ block');
       if (FIX) {
@@ -81,51 +72,34 @@ async function main() {
 
   if (!khoa) { fail('không tiếp được vì thiếu Khoa User'); process.exit(1); }
 
-  // 3. Khoa Membership at system-root
-  head('Khoa Membership @ system-root');
-  const m = await prisma.membership.findUnique({
-    where: { userId_workspaceId: { userId: khoa.id, workspaceId: root.id } },
+  // 2. Khoa is a FOUNDER in a real workspace (elevated mode requires FOUNDER · D468)
+  head('Khoa FOUNDER membership (real workspace)');
+  const memberships = await prisma.membership.findMany({
+    where: { userId: khoa.id },
+    select: { role: true, isDefault: true, workspace: { select: { id: true, slug: true, name: true, status: true } } },
+    orderBy: [{ isDefault: 'desc' }],
   });
-  if (!m) {
-    warn('Chưa có membership ở system-root');
-    if (FIX) {
-      const created = await prisma.membership.create({
-        data: { userId: khoa.id, workspaceId: root.id, role: 'FOUNDER', canViewTeam: true, isDefault: true },
-      });
-      pass(`tạo membership id=${created.id} role=FOUNDER isDefault=true`);
+  const founderMemberships = memberships.filter((m) => m.role === 'FOUNDER' || m.role === 'OWNER');
+  if (memberships.length === 0) {
+    warn('Khoa chưa là member của workspace nào. Elevated mode cần vai FOUNDER trong một workspace THẬT.');
+    warn('Thêm Khoa vào một workspace với role=FOUNDER (data decision — script không tự tạo workspace).');
+  } else if (founderMemberships.length === 0) {
+    warn(`Khoa có ${memberships.length} membership nhưng KHÔNG có vai FOUNDER — elevated mode sẽ không kích hoạt được.`);
+    for (const m of memberships) {
+      console.log(`    · ws#${m.workspace.id} slug=${m.workspace.slug} role=${m.role}`);
     }
   } else {
-    pass(`role=${m.role} canViewTeam=${m.canViewTeam} isDefault=${m.isDefault}`);
-    if (m.role !== 'FOUNDER' && m.role !== 'OWNER') {
-      warn(`role không phải FOUNDER/OWNER — không tạo được workspace mới`);
-      if (FIX) {
-        await prisma.membership.update({ where: { id: m.id }, data: { role: 'FOUNDER' } });
-        pass('set role=FOUNDER');
-      }
+    for (const m of founderMemberships) {
+      pass(`FOUNDER @ ws#${m.workspace.id} slug=${m.workspace.slug} name="${m.workspace.name}" isDefault=${m.isDefault}`);
     }
   }
 
-  // 4. Khoa Employee @ system-root
-  head('Khoa Employee @ system-root');
-  const emp = await prisma.employee.findFirst({
-    where: { workspaceId: root.id, userId: khoa.id },
-  });
-  if (!emp) {
-    warn('Chưa có Employee row cho Khoa ở system-root (attendance/tasks self không hoạt động)');
-    if (FIX) {
-      const created = await prisma.employee.create({
-        data: {
-          workspaceId: root.id, userId: khoa.id, name: 'Khoa',
-          email: khoa.email, role: 'FOUNDER', status: 'ACTIVE', currency: 'VND',
-        },
-      });
-      pass(`tạo Employee id=${created.id}`);
-    }
-  } else {
-    pass(`id=${emp.id} role=${emp.role} status=${emp.status}`);
-  }
+  // 3. Step-up 2FA note (no bootstrap — enrolls on first use)
+  head('Step-up 2FA (elevated mode)');
+  console.log('  ℹ Step-up TOTP secret (stepUpSecret) tự enroll lần đầu Khoa vào /settings/identity-reveal.');
+  console.log('    Không seed sẵn — mỗi FOUNDER tự enroll (D468).');
 
-  // 5. Enumerate active workspaces + memberships
+  // 4. State snapshot: active workspaces + memberships
   head('State snapshot');
   const [wsCount, userCount, empCount, powerGrants] = await Promise.all([
     prisma.workspace.count({ where: { status: 'ACTIVE' } }),

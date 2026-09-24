@@ -16,7 +16,7 @@
 //     (b) target ∈ RefLink          AND targetId ∈ linkIdsOfOffer(offerId)
 //     (c) target ∈ Participation    AND targetId ∈ participationIds
 //     (d) metaJson text-contains `"offerId":<offerId>` — best-effort catch
-// SystemAuditLog is NEVER queried (D045 · D078); Mastermind actions live in a
+// SystemAuditLog is NEVER queried (D045 · D078); SYSTEM-tier actions live in a
 // separate table and must not leak to Founder-visible history.
 //
 // Classifier: `@/lib/audit/offer-history.mjs` (pure sidecar · D309). Every

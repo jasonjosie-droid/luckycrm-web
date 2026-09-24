@@ -190,8 +190,8 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     identity: { server: 'session-cookie', client: 'none' },
     returns: {
       type: '{ wsId: number | null; wsRole: string | null }',
-      okShape: '{ wsId, wsRole } — resolveEffectiveWorkspaceId (system-root lọc cho non-SYSTEM)',
-      failShape: '{ wsId: null, wsRole: null } — không có Membership hoặc SYSTEM không active WS',
+      okShape: '{ wsId, wsRole } — resolveEffectiveWorkspaceId (real membership · validated cookie)',
+      failShape: '{ wsId: null, wsRole: null } — không có Membership hiệu dụng',
     },
     refuses: [{ when: 'không có Membership hiệu dụng — CẤM throw', status: 200, error: '{wsId:null,wsRole:null} (caller fail-safe)' }],
     locks: ['authn', 'ws'],

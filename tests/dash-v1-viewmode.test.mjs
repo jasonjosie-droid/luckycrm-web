@@ -79,9 +79,9 @@ console.log('\n▶ 4. Non-SYSTEM session still logs (defense in depth — cookie
   // reachable in practice — but if it ever is, we still get a durable audit trail.
 }
 
-console.log('\n▶ 5. Source-truth · real mastermind-events.ts audits, no Telegram tripwire (B1)');
+console.log('\n▶ 5. Source-truth · real view-mode-events.ts audits, no Telegram tripwire (B1)');
 {
-  const src = readFileSync(join(ROOT, 'src/lib/audit/mastermind-events.ts'), 'utf8');
+  const src = readFileSync(join(ROOT, 'src/lib/audit/view-mode-events.ts'), 'utf8');
   assert(/\baudit\s*\(/.test(src), 'real logViewModeSwitch still writes to audit()');
   assert(
     !/dispatchSecurityAlert|access-alert/.test(src),

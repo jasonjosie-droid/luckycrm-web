@@ -1,5 +1,5 @@
 // Gated tools registry — internal, shared tools that are hidden by default from every
-// workspace. Access is opt-in: granted per-workspace by SYSTEM (Mastermind) from the
+// workspace. Access is opt-in: granted per-workspace by SYSTEM from the
 // admin console. KT K1b (2026-08-14 · D63): these are NOT "premium modules for sale"
 // — they are internal tools shared across workspaces; the grant just controls WHO may
 // use them, not who has paid. KT K1b (D33): +Discovery Schedule → 6 tools.

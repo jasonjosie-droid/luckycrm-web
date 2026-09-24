@@ -4,8 +4,6 @@ import { requireSession } from '@/lib/auth';
 import { listMemberships, writeWorkspaceCookie } from '@/lib/workspace';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { FEATURE_KEYS } from '@/lib/features';
-import { SYSTEM_ROOT_SLUG } from '@/lib/lpp-token';
-import { filterVisibleWorkspaces } from '@/lib/workspace-visibility.mjs';
 import { canOpenOwnWorkspace } from '@/lib/workspace-create-gate.mjs';
 
 export const runtime = 'nodejs';
@@ -16,18 +14,10 @@ function slugify(s: string): string {
 
 export async function GET() {
   const session = await requireSession();
-  const isElevated = session.isElevated === true; // drives only visibility filter — 2b
-  // K12 · D97 (2026-08-16): `system-root` chỉ hiện khi đã kích hoạt SYSTEM.
-  // Lọc ở SERVER — không lọc phía client thì payload vẫn đi qua dây (mở
-  // devtools là thấy tên "System"). Ẩn triệt để bằng cơ chế, không may mắn.
-  const rawMemberships = await listMemberships(session.sub);
-  const memberships = filterVisibleWorkspaces(
-    rawMemberships,
-    (m) => m.workspace.slug,
-    { isElevated, hiddenSlug: SYSTEM_ROOT_SLUG },
-  );
-  // D464 (Block 2a · cross-tenant removal): removed the SYSTEM all-workspaces
-  // list — an elevated session no longer enumerates every tenant's workspace.
+  // Block 5 (D469): the hidden system-root workspace is deleted — no slug to
+  // hide; return the user's real memberships (listMemberships is scoped where
+  // userId). D464 already removed the SYSTEM all-workspaces enumeration.
+  const memberships = await listMemberships(session.sub);
   const all: never[] = [];
   return NextResponse.json({ ok: true, memberships, all });
 }
@@ -81,7 +71,7 @@ export async function POST(req: Request) {
 
   // KT K1d (D82): nhóm mới tự cấp toàn bộ FEATURE_KEYS ngay khi tạo — 6 công cụ là
   // đồ dùng nội bộ (D63), không phải hàng bán, opt-in per-workspace là ma sát vô ích.
-  // Mastermind vẫn thu lại được qua /settings/feature-access. Cùng transaction để
+  // An elevated Founder vẫn thu lại được qua /settings/feature-access. Cùng transaction để
   // không tạo được nhóm nửa vời (có workspace nhưng không có grant).
   // K13-FIX-1 ①: nếu vào bằng cổng (c), transaction phải KÈM set openedWorkspaceId để
   // cửa đóng lại ngay lập tức — hai người bấm cùng lúc chỉ 1 thắng (usedCount đã tăng ở accept).

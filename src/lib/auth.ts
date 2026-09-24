@@ -69,8 +69,8 @@ export function hasAtLeast(role: string, min: Role) { return hasAtLeastRank(role
 // Elevated-mode super access = isElevated (decision R-D3), never the role string.
 //
 // HF-WS-SOURCE: nguồn duy nhất giải mã workspace hiệu dụng là
-// `resolveEffectiveWorkspaceId` (`effective-workspace-lookup.ts`). Lọc
-// system-root cho non-elevated ở tầng đó, không lặp ở đây (RULE-3).
+// `resolveEffectiveWorkspaceId` (`effective-workspace-lookup.ts`). Validate
+// cookie theo membership ở tầng đó, không lặp ở đây (RULE-3).
 // PERF-01α · V1 · React cache() dedupe trong 1 request (không cross-request).
 // Nhiều RSC render trong cùng request tree gọi getEffectiveRole(session) sẽ
 // chia sẻ 1 lần I/O. KHÔNG dùng unstable_cache — nó cấm cookies() bên trong.

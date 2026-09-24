@@ -27,5 +27,3 @@ export function extractBearerToken(req: Request): string | null {
   const m = auth.match(/^Bearer\s+(.+)$/i);
   return m ? m[1].trim() : null;
 }
-
-export const SYSTEM_ROOT_SLUG = 'system-root';

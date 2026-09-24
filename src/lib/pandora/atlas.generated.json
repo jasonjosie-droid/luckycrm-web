@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-24T14:49:47+07:00",
-  "gitSha": "1ff1266b",
+  "generatedAt": "2026-09-24T15:11:42+07:00",
+  "gitSha": "85b17fce",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 314,
-    "edges": 1497,
+    "edges": 1498,
     "gates": 315,
     "unmappedSources": 0,
     "duplicateSymbols": 127,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3859,
+    "totalLoadEdge": 3862,
     "totalLoadGate": 383,
-    "totalLoadTotal": 4242,
+    "totalLoadTotal": 4245,
     "playbookBasenameConflict": 0,
-    "found": 718,
-    "scanned": 718,
+    "found": 717,
+    "scanned": 717,
     "unreadable": 0
   },
   "pages": [
@@ -113,7 +113,7 @@
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "2d28b3aa"
+      "hash": "d0b905ed"
     },
     {
       "href": "/analytics-hub/net-profit",
@@ -148,7 +148,7 @@
     {
       "href": "/audit-log",
       "file": "src/app/(dash)/audit-log/page.tsx",
-      "hash": "753ac545"
+      "hash": "60b5d17a"
     },
     {
       "href": "/backups",
@@ -238,7 +238,7 @@
     {
       "href": "/invite/[code]",
       "file": "src/app/invite/[code]/page.tsx",
-      "hash": "9a3040c8"
+      "hash": "c5167608"
     },
     {
       "href": "/kpi",
@@ -398,7 +398,7 @@
     {
       "href": "/users",
       "file": "src/app/(dash)/users/page.tsx",
-      "hash": "ccd2300c"
+      "hash": "a42873bf"
     },
     {
       "href": "/verify",
@@ -413,7 +413,7 @@
     {
       "href": "/workspaces",
       "file": "src/app/(dash)/workspaces/page.tsx",
-      "hash": "3699e9f4"
+      "hash": "bbd6ef11"
     }
   ],
   "apiRoutes": [
@@ -642,7 +642,7 @@
     {
       "path": "/api/affiliate-profiles/[id]/activity",
       "file": "src/app/api/affiliate-profiles/[id]/activity/route.ts",
-      "hash": "f69361cf",
+      "hash": "4d4bb049",
       "methods": [
         "GET"
       ]
@@ -1380,7 +1380,7 @@
     {
       "path": "/api/enrichment/keys/request",
       "file": "src/app/api/enrichment/keys/request/route.ts",
-      "hash": "58ad47b7",
+      "hash": "9bfed4c1",
       "methods": [
         "GET",
         "POST"
@@ -1527,7 +1527,7 @@
     {
       "path": "/api/invites/[code]",
       "file": "src/app/api/invites/[code]/route.ts",
-      "hash": "de350883",
+      "hash": "7302ec1a",
       "methods": [
         "GET",
         "DELETE"
@@ -1835,7 +1835,7 @@
     {
       "path": "/api/permissions",
       "file": "src/app/api/permissions/route.ts",
-      "hash": "732347b3",
+      "hash": "c7cb6b8f",
       "methods": [
         "GET",
         "POST",
@@ -1931,7 +1931,7 @@
     {
       "path": "/api/settings/identity-reveal",
       "file": "src/app/api/settings/identity-reveal/route.ts",
-      "hash": "dba6b4be",
+      "hash": "bf5b484d",
       "methods": [
         "GET",
         "POST",
@@ -1941,7 +1941,7 @@
     {
       "path": "/api/settings/view-mode",
       "file": "src/app/api/settings/view-mode/route.ts",
-      "hash": "6488de7e",
+      "hash": "933657a0",
       "methods": [
         "POST"
       ]
@@ -2239,7 +2239,7 @@
     {
       "path": "/api/users",
       "file": "src/app/api/users/route.ts",
-      "hash": "a6eee1d6",
+      "hash": "ea5ba426",
       "methods": [
         "GET"
       ]
@@ -2341,7 +2341,7 @@
     {
       "path": "/api/workspaces",
       "file": "src/app/api/workspaces/route.ts",
-      "hash": "384ab9f0",
+      "hash": "3956f34b",
       "methods": [
         "GET",
         "POST"
@@ -2379,7 +2379,7 @@
     {
       "path": "/api/workspaces/switch",
       "file": "src/app/api/workspaces/switch/route.ts",
-      "hash": "13805d68",
+      "hash": "1d72d087",
       "methods": [
         "POST"
       ]
@@ -2389,267 +2389,267 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2529
+      "line": 2528
     },
     {
       "name": "AccountStatementPeriod",
       "fields": 25,
-      "line": 680
+      "line": 679
     },
     {
       "name": "ActivityEvent",
       "fields": 13,
-      "line": 2628
+      "line": 2627
     },
     {
       "name": "AdCreative",
       "fields": 21,
-      "line": 2171
+      "line": 2170
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2392
+      "line": 2391
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2432
+      "line": 2431
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2318
+      "line": 2317
     },
     {
       "name": "AffiliateNetworkAccount",
       "fields": 18,
-      "line": 2727
+      "line": 2726
     },
     {
       "name": "AffiliateOffer",
       "fields": 44,
-      "line": 1299
+      "line": 1298
     },
     {
       "name": "AffiliateProfile",
       "fields": 31,
-      "line": 2684
+      "line": 2683
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 2102
+      "line": 2101
     },
     {
       "name": "AiInsight",
       "fields": 15,
-      "line": 1158
+      "line": 1157
     },
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1541
+      "line": 1540
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1560
+      "line": 1559
     },
     {
       "name": "AiKeyRequest",
       "fields": 10,
-      "line": 1582
+      "line": 1581
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1599
+      "line": 1598
     },
     {
       "name": "Alert",
       "fields": 18,
-      "line": 739
+      "line": 738
     },
     {
       "name": "AnomalyBaseline",
       "fields": 11,
-      "line": 1086
+      "line": 1085
     },
     {
       "name": "AnomalyDetection",
       "fields": 14,
-      "line": 1118
+      "line": 1117
     },
     {
       "name": "ApiKey",
       "fields": 13,
-      "line": 946
+      "line": 945
     },
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2452
+      "line": 2451
     },
     {
       "name": "AttendanceRecord",
       "fields": 11,
-      "line": 863
+      "line": 862
     },
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2470
+      "line": 2469
     },
     {
       "name": "AuditLog",
       "fields": 9,
-      "line": 1180
+      "line": 1179
     },
     {
       "name": "Badge",
       "fields": 10,
-      "line": 906
+      "line": 905
     },
     {
       "name": "BillingSnapshot",
       "fields": 20,
-      "line": 630
+      "line": 629
     },
     {
       "name": "Campaign",
       "fields": 29,
-      "line": 567
+      "line": 566
     },
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2362
+      "line": 2361
     },
     {
       "name": "CampaignDailyMetric",
       "fields": 13,
-      "line": 611
+      "line": 610
     },
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1475
+      "line": 1474
     },
     {
       "name": "CampaignTopup",
       "fields": 30,
-      "line": 1912
+      "line": 1911
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 2025
+      "line": 2024
     },
     {
       "name": "CommissionEntry",
       "fields": 31,
-      "line": 1401
+      "line": 1400
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 2270
+      "line": 2269
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 2135
+      "line": 2134
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 2222
+      "line": 2221
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 2156
+      "line": 2155
     },
     {
       "name": "Currency",
       "fields": 11,
-      "line": 1988
+      "line": 1987
     },
     {
       "name": "CustodyBalanceSnapshot",
       "fields": 12,
-      "line": 1781
+      "line": 1780
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1489
+      "line": 1488
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1511
+      "line": 1510
     },
     {
       "name": "Department",
       "fields": 12,
-      "line": 264
+      "line": 263
     },
     {
       "name": "DeviceCommand",
       "fields": 11,
-      "line": 1069
+      "line": 1068
     },
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 2254
+      "line": 2253
     },
     {
       "name": "EmailOtp",
       "fields": 8,
-      "line": 196
+      "line": 195
     },
     {
       "name": "Employee",
       "fields": 32,
-      "line": 287
+      "line": 286
     },
     {
       "name": "EmployeeBadge",
       "fields": 8,
-      "line": 919
+      "line": 918
     },
     {
       "name": "EnrichmentProviderKey",
       "fields": 13,
-      "line": 1626
+      "line": 1625
     },
     {
       "name": "EnrichmentProviderKeyGrant",
       "fields": 10,
-      "line": 1645
+      "line": 1644
     },
     {
       "name": "EnrichmentProviderKeyRequest",
       "fields": 10,
-      "line": 1665
+      "line": 1664
     },
     {
       "name": "EnrichmentProviderKeyUsage",
       "fields": 11,
-      "line": 1682
+      "line": 1681
     },
     {
       "name": "Expense",
       "fields": 23,
-      "line": 1861
+      "line": 1860
     },
     {
       "name": "ExtensionDevice",
       "fields": 10,
-      "line": 765
+      "line": 764
     },
     {
       "name": "FeatureGrant",
@@ -2664,77 +2664,77 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1712
+      "line": 1711
     },
     {
       "name": "GmailAccountAccess",
       "fields": 12,
-      "line": 1280
+      "line": 1279
     },
     {
       "name": "Goal",
       "fields": 10,
-      "line": 847
+      "line": 846
     },
     {
       "name": "GoogleAdsAccount",
       "fields": 120,
-      "line": 364
+      "line": 363
     },
     {
       "name": "GpmProfile",
       "fields": 15,
-      "line": 1217
+      "line": 1216
     },
     {
       "name": "GpmProfileAccountLink",
       "fields": 11,
-      "line": 1238
+      "line": 1237
     },
     {
       "name": "GpmProfileGmailLink",
       "fields": 10,
-      "line": 1264
+      "line": 1263
     },
     {
       "name": "Invite",
       "fields": 14,
-      "line": 211
+      "line": 210
     },
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2411
+      "line": 2410
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2489
+      "line": 2488
     },
     {
       "name": "LoginAttempt",
       "fields": 7,
-      "line": 1056
+      "line": 1055
     },
     {
       "name": "LoginEmail",
       "fields": 16,
-      "line": 345
+      "line": 344
     },
     {
       "name": "LppToken",
       "fields": 13,
-      "line": 245
+      "line": 244
     },
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 2043
+      "line": 2042
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 2074
+      "line": 2073
     },
     {
       "name": "Membership",
@@ -2744,37 +2744,37 @@
     {
       "name": "Notification",
       "fields": 13,
-      "line": 1139
+      "line": 1138
     },
     {
       "name": "OfferDomainPrefix",
       "fields": 4,
-      "line": 2759
+      "line": 2758
     },
     {
       "name": "OfferProfileParticipation",
       "fields": 19,
-      "line": 2771
+      "line": 2770
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2574
+      "line": 2573
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2586
+      "line": 2585
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2547
+      "line": 2546
     },
     {
       "name": "Payroll",
       "fields": 19,
-      "line": 880
+      "line": 879
     },
     {
       "name": "Permission",
@@ -2784,117 +2784,117 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2508
+      "line": 2507
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 2003
+      "line": 2002
     },
     {
       "name": "ProfitSplit",
       "fields": 9,
-      "line": 1739
+      "line": 1738
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 2206
+      "line": 2205
     },
     {
       "name": "RefLink",
       "fields": 18,
-      "line": 2805
+      "line": 2804
     },
     {
       "name": "RefLinkViaHistory",
       "fields": 8,
-      "line": 2835
+      "line": 2834
     },
     {
       "name": "ReportRun",
       "fields": 12,
-      "line": 1039
+      "line": 1038
     },
     {
       "name": "ScheduledReport",
       "fields": 17,
-      "line": 1013
+      "line": 1012
     },
     {
       "name": "SearchHistory",
       "fields": 6,
-      "line": 1107
+      "line": 1106
     },
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 2301
+      "line": 2300
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 2285
+      "line": 2284
     },
     {
       "name": "SyncLog",
       "fields": 10,
-      "line": 1200
+      "line": 1199
     },
     {
       "name": "Task",
       "fields": 15,
-      "line": 824
+      "line": 823
     },
     {
       "name": "Taxonomy",
       "fields": 10,
-      "line": 1964
+      "line": 1963
     },
     {
       "name": "TelegramConfig",
       "fields": 13,
-      "line": 784
+      "line": 783
     },
     {
       "name": "TelegramMessageLog",
       "fields": 6,
-      "line": 815
+      "line": 814
     },
     {
       "name": "TrafficBatch",
       "fields": 7,
-      "line": 2343
+      "line": 2342
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 2236
+      "line": 2235
     },
     {
       "name": "TreasuryAccount",
       "fields": 12,
-      "line": 1807
+      "line": 1806
     },
     {
       "name": "TreasuryTransfer",
       "fields": 17,
-      "line": 1837
+      "line": 1836
     },
     {
       "name": "User",
-      "fields": 39,
+      "fields": 37,
       "line": 141
     },
     {
       "name": "Webhook",
       "fields": 17,
-      "line": 968
+      "line": 967
     },
     {
       "name": "WebhookDelivery",
       "fields": 11,
-      "line": 997
+      "line": 996
     },
     {
       "name": "Workspace",
@@ -2904,7 +2904,7 @@
     {
       "name": "XpLog",
       "fields": 8,
-      "line": 933
+      "line": 932
     }
   ],
   "navItems": [
@@ -3392,7 +3392,7 @@
     {
       "path": "src/lib/alerts/crawl-events.ts",
       "loc": 53,
-      "hash": "41182469"
+      "hash": "e613e116"
     },
     {
       "path": "src/lib/alerts/engine.ts",
@@ -3545,19 +3545,19 @@
       "hash": "fb852a21"
     },
     {
-      "path": "src/lib/audit/mastermind-events.ts",
+      "path": "src/lib/audit/view-mode-events.ts",
       "loc": 31,
       "hash": "2c2b1982"
     },
     {
       "path": "src/lib/auth-contract.ts",
       "loc": 285,
-      "hash": "c7161508"
+      "hash": "5c59b604"
     },
     {
       "path": "src/lib/auth.ts",
       "loc": 285,
-      "hash": "cc5b249a"
+      "hash": "d0b59c2d"
     },
     {
       "path": "src/lib/avatar-hash.ts",
@@ -3632,7 +3632,7 @@
     {
       "path": "src/lib/cockpit/fetch-data.ts",
       "loc": 774,
-      "hash": "38356e97"
+      "hash": "20116d55"
     },
     {
       "path": "src/lib/cockpit/mask.ts",
@@ -3852,7 +3852,7 @@
     {
       "path": "src/lib/dashboard/fetch-data.ts",
       "loc": 1600,
-      "hash": "76f658e3"
+      "hash": "39294558"
     },
     {
       "path": "src/lib/dashboard/scale-ngang.ts",
@@ -3891,8 +3891,8 @@
     },
     {
       "path": "src/lib/effective-workspace-lookup.ts",
-      "loc": 72,
-      "hash": "fb5e1b42"
+      "loc": 63,
+      "hash": "db05e577"
     },
     {
       "path": "src/lib/email.ts",
@@ -3902,7 +3902,7 @@
     {
       "path": "src/lib/employee-context.ts",
       "loc": 27,
-      "hash": "ff9bfc0b"
+      "hash": "6c274fc8"
     },
     {
       "path": "src/lib/enrich/credit-balance.ts",
@@ -3967,7 +3967,7 @@
     {
       "path": "src/lib/features.ts",
       "loc": 47,
-      "hash": "561fa8fe"
+      "hash": "e5c071d0"
     },
     {
       "path": "src/lib/fees-taxonomy.ts",
@@ -4037,12 +4037,12 @@
     {
       "path": "src/lib/lpp-auth.ts",
       "loc": 38,
-      "hash": "aaf09c00"
+      "hash": "30fcbbf5"
     },
     {
       "path": "src/lib/lpp-token.ts",
-      "loc": 32,
-      "hash": "c76ba397"
+      "loc": 30,
+      "hash": "53eb7c22"
     },
     {
       "path": "src/lib/mail-resource-acl.ts",
@@ -4107,7 +4107,7 @@
     {
       "path": "src/lib/offers/list.ts",
       "loc": 159,
-      "hash": "cf57b524"
+      "hash": "8b2b9de5"
     },
     {
       "path": "src/lib/offers/mask.ts",
@@ -4182,7 +4182,7 @@
     {
       "path": "src/lib/permissions/defaults.ts",
       "loc": 117,
-      "hash": "fd967ccc"
+      "hash": "f2ae80d1"
     },
     {
       "path": "src/lib/permissions/mask.ts",
@@ -4202,7 +4202,7 @@
     {
       "path": "src/lib/permissions/server.ts",
       "loc": 155,
-      "hash": "3f4b9461"
+      "hash": "abb4fe9b"
     },
     {
       "path": "src/lib/prisma-serialized.ts",
@@ -4386,8 +4386,8 @@
     },
     {
       "path": "src/lib/workspace.ts",
-      "loc": 86,
-      "hash": "cfd6420f"
+      "loc": 78,
+      "hash": "0b276bff"
     },
     {
       "path": "src/lib/ws-context.ts",
@@ -7980,6 +7980,34 @@
       "from": "scripts/dedupe-billing-snapshots.mjs",
       "fromType": "script",
       "to": "GoogleAdsAccount",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "scripts/delete-system-root-workspace.mjs",
+      "fromType": "script",
+      "to": "AffiliateOffer",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "scripts/delete-system-root-workspace.mjs",
+      "fromType": "script",
+      "to": "OfferProfileParticipation",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "scripts/delete-system-root-workspace.mjs",
+      "fromType": "script",
+      "to": "RefLink",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "scripts/delete-system-root-workspace.mjs",
+      "fromType": "script",
+      "to": "Workspace",
       "toType": "model",
       "kind": "db"
     },
@@ -14011,13 +14039,6 @@
     {
       "from": "/workspaces",
       "fromType": "page",
-      "to": "src/lib/lpp-token.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "/workspaces",
-      "fromType": "page",
       "to": "src/lib/workspace.ts",
       "toType": "lib",
       "kind": "import"
@@ -15685,29 +15706,6 @@
       "kind": "import"
     },
     {
-      "from": "src/lib/audit/mastermind-events.ts",
-      "fromType": "lib",
-      "to": "src/lib/audit.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/audit/mastermind-events.ts",
-      "fromType": "lib",
-      "to": "src/lib/auth.ts",
-      "toType": "lib",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
-      "from": "src/lib/audit/mastermind-events.ts",
-      "fromType": "lib",
-      "to": "src/lib/view-mode.ts",
-      "toType": "lib",
-      "kind": "import",
-      "typeOnly": true
-    },
-    {
       "from": "src/lib/audit/structured-meta.d.mts",
       "fromType": "lib",
       "to": "src/lib/auth.ts",
@@ -15721,6 +15719,29 @@
       "to": "src/lib/audit.ts",
       "toType": "lib",
       "kind": "import"
+    },
+    {
+      "from": "src/lib/audit/view-mode-events.ts",
+      "fromType": "lib",
+      "to": "src/lib/audit.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
+      "from": "src/lib/audit/view-mode-events.ts",
+      "fromType": "lib",
+      "to": "src/lib/auth.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
+    },
+    {
+      "from": "src/lib/audit/view-mode-events.ts",
+      "fromType": "lib",
+      "to": "src/lib/view-mode.ts",
+      "toType": "lib",
+      "kind": "import",
+      "typeOnly": true
     },
     {
       "from": "src/lib/auth-contract.ts",
@@ -16629,13 +16650,6 @@
       "from": "src/lib/effective-workspace-lookup.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/effective-workspace-lookup.ts",
-      "fromType": "lib",
-      "to": "src/lib/lpp-token.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -17729,13 +17743,6 @@
       "from": "src/lib/workspace.ts",
       "fromType": "lib",
       "to": "src/lib/db.ts",
-      "toType": "lib",
-      "kind": "import"
-    },
-    {
-      "from": "src/lib/workspace.ts",
-      "fromType": "lib",
-      "to": "src/lib/lpp-token.ts",
       "toType": "lib",
       "kind": "import"
     },
@@ -21716,7 +21723,7 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@11"
+        "helper:requireSession@9"
       ],
       "inlineSignals": []
     },
@@ -21730,7 +21737,7 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@18"
+        "helper:requireSession@16"
       ],
       "inlineSignals": []
     },
@@ -23018,7 +23025,7 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@11"
+        "helper:requireSession@9"
       ],
       "inlineSignals": []
     }
@@ -23070,6 +23077,12 @@
       "file": "scripts/dedupe-billing-snapshots.mjs",
       "rule": "R7_SCRIPT_FILE",
       "node": "scripts/dedupe-billing-snapshots.mjs",
+      "nodeType": "script"
+    },
+    {
+      "file": "scripts/delete-system-root-workspace.mjs",
+      "rule": "R7_SCRIPT_FILE",
+      "node": "scripts/delete-system-root-workspace.mjs",
       "nodeType": "script"
     },
     {
@@ -25797,12 +25810,6 @@
       "nodeType": "lib"
     },
     {
-      "file": "src/lib/audit/mastermind-events.ts",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/audit/mastermind-events.ts",
-      "nodeType": "lib"
-    },
-    {
       "file": "src/lib/audit/offer-history.d.mts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/audit/offer-history.d.mts",
@@ -25824,6 +25831,12 @@
       "file": "src/lib/audit/structured-meta.mjs",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/audit/structured-meta.mjs",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/audit/view-mode-events.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/audit/view-mode-events.ts",
       "nodeType": "lib"
     },
     {
@@ -27297,18 +27310,6 @@
       "nodeType": "lib"
     },
     {
-      "file": "src/lib/workspace-visibility.d.mts",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/workspace-visibility.d.mts",
-      "nodeType": "lib"
-    },
-    {
-      "file": "src/lib/workspace-visibility.mjs",
-      "rule": "R4_LIB_FILE",
-      "node": "src/lib/workspace-visibility.mjs",
-      "nodeType": "lib"
-    },
-    {
       "file": "src/lib/workspace.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/workspace.ts",
@@ -27387,7 +27388,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:APPLY",
         "name": "APPLY",
-        "count": 5,
+        "count": 6,
         "locations": [
           {
             "file": "scripts/backfill-feesbreakdown-dbnull.mjs",
@@ -27400,6 +27401,10 @@
           {
             "file": "scripts/build-offer-tree-from-topads.mjs",
             "line": 55
+          },
+          {
+            "file": "scripts/delete-system-root-workspace.mjs",
+            "line": 30
           },
           {
             "file": "scripts/import-research-sheet.mjs",
@@ -27416,7 +27421,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:args",
         "name": "args",
-        "count": 14,
+        "count": 15,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -27441,6 +27446,10 @@
           {
             "file": "scripts/dedupe-billing-snapshots.mjs",
             "line": 28
+          },
+          {
+            "file": "scripts/delete-system-root-workspace.mjs",
+            "line": 29
           },
           {
             "file": "scripts/import-research-sheet.mjs",
@@ -27468,7 +27477,7 @@
           },
           {
             "file": "scripts/verify-3f-bootstrap.mjs",
-            "line": 11
+            "line": 18
           },
           {
             "file": "scripts/verify-dashboard-v2/verify.mjs",
@@ -28595,7 +28604,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:main",
         "name": "main",
-        "count": 15,
+        "count": 16,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -28626,12 +28635,16 @@
             "line": 35
           },
           {
+            "file": "scripts/delete-system-root-workspace.mjs",
+            "line": 108
+          },
+          {
             "file": "scripts/k7-crud-audit.mjs",
             "line": 288
           },
           {
             "file": "scripts/pandora-atlas.mjs",
-            "line": 1542
+            "line": 1543
           },
           {
             "file": "scripts/purge-test-commissions.mjs",
@@ -28647,7 +28660,7 @@
           },
           {
             "file": "scripts/verify-3f-bootstrap.mjs",
-            "line": 21
+            "line": 28
           },
           {
             "file": "scripts/verify-dashboard-v2/bake.mjs",
@@ -29301,7 +29314,7 @@
         "kind": "symbol",
         "dedupeId": "symbol:prisma",
         "name": "prisma",
-        "count": 14,
+        "count": 15,
         "locations": [
           {
             "file": "scripts/backfill-affiliate-offer-id.mjs",
@@ -29332,6 +29345,10 @@
             "line": 33
           },
           {
+            "file": "scripts/delete-system-root-workspace.mjs",
+            "line": 28
+          },
+          {
             "file": "scripts/import-research-sheet.mjs",
             "line": 49
           },
@@ -29349,7 +29366,7 @@
           },
           {
             "file": "scripts/verify-3f-bootstrap.mjs",
-            "line": 10
+            "line": 17
           },
           {
             "file": "scripts/wipe-mockup.mjs",
@@ -32525,9 +32542,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3859,
+    "edge": 3862,
     "gate": 383,
-    "total": 4242
+    "total": 4245
   },
   "playbookBasenameConflict": []
 }

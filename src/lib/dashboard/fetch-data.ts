@@ -111,7 +111,7 @@ type Ctx = {
   // grant migration a one-line predicate change without cache-key surgery).
   moneyVisible: boolean;
   // HF-1 D207 vế ② (23/08) · γ TopProjects (adsSpendAccrual per-day per-offer)
-  // phải qua permKey `totalAds` — chống quyền dối: Mastermind bỏ tick `totalAds`
+  // phải qua permKey `totalAds` — chống quyền dối: elevated bỏ tick `totalAds`
   // của LEADER mà user vẫn thấy γ = vi phạm D062 + D202. Cache key MUST include
   // segment `ta<0/1>` (khuôn `mv`) — nếu quên bump user CÓ và KHÔNG quyền dùng
   // chung bucket ⇒ rò quyền chéo.
@@ -193,7 +193,7 @@ async function buildContext(
   // §K6-β3-b · D170·D171 · CỬA 1 · wsId TỪ PHIÊN. Đọc Permission bảng cho
   // permKey 'commission' (D044 Metrics · cluster 10 field mask ở cockpit +
   // 4 field ở offers đều thuộc commission). Thay hard-code `role !== 'STAFF'`
-  // ⇒ Mastermind revoke commission ⇒ mất mask ngay (β3-a foundation).
+  // ⇒ elevated revoke commission ⇒ mất mask ngay (β3-a foundation).
   const moneyVisible = await hasPermission(session, 'commission');
   // HF-1 D207 vế ② (23/08) · gate γ TopProjects (adsSpendAccrual per-day
   // per-offer · DailyRollupByOffer.costUsd) — chống quyền dối. Bucket cache
@@ -229,7 +229,7 @@ function buildCacheKey(ctx: Ctx): string[] {
     'dashboard-v1',
     // c7 (2026-08-23 · HF-1 D207 vế ②) — bump từ c6 để invalidate bucket cũ
     // chưa phân biệt totalAds gate. Bỏ qua bump: user CÓ và KHÔNG quyền dùng
-    // chung bucket ⇒ rò γ chéo (Mastermind bỏ tick `totalAds` mà cache HIT
+    // chung bucket ⇒ rò γ chéo (elevated bỏ tick `totalAds` mà cache HIT
     // trả bucket cũ vẫn có γ). Khuôn khớp `mv` segment (L-2b).
     // c8 (2026-08-24 · §K6-β3-b-2 · D226) — bump từ c7 để invalidate bucket
     // cũ chưa phân biệt expense gate. Cùng khuôn `ta` — quên bump ⇒ rò

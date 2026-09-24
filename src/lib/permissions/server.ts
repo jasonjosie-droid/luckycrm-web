@@ -26,10 +26,10 @@
 //   Trước hotfix: `set = defaults ∪ Permission-rows` (phép hợp).
 //   Sau hotfix:   `set = Permission-rows` (chỉ đọc bảng).
 //   Vắng hàng = TỪ CHỐI (§2.3) áp đồng đều mọi bậc — D75 có tác dụng thật
-//   (Mastermind bỏ tick Founder ⇒ quyền mất). Bù lại: 4 điểm gắn seed
+//   (elevated bỏ tick Founder ⇒ quyền mất). Bù lại: 4 điểm gắn seed
 //   (accept · accept-with-password · members POST · members PATCH) tạo/reset
 //   hàng `Permission` khi tạo membership / đổi vai (V4 · `seed.mjs`).
-//   SYSTEM bypass GIỮ NGUYÊN (D75 · Mastermind); fail-safe `!wsRole ⇒ rỗng`
+//   SYSTEM bypass GIỮ NGUYÊN (D75 · elevated); fail-safe `!wsRole ⇒ rỗng`
 //   GIỮ NGUYÊN (vắng bản ghi cấp quyền cho workspace này).
 
 import 'server-only';
@@ -114,7 +114,7 @@ export const hasPermission = cache(async (
 // membership); gọi ForWorkspace(wsId=B) khi phiên ở A ⇒ TỪ CHỐI (Membership
 // check chặn); fail-safe "vắng hàng" KHÔNG cứu (hàng B tồn tại thật).
 //
-// SYSTEM vẫn bypass (K13 · D45 — Mastermind vượt biên workspace). Wrap
+// SYSTEM vẫn bypass (K13 · D45 — elevated vượt biên workspace). Wrap
 // `cache()` với args primitive (khuôn checkApiRoleForWorkspace auth.ts:149-
 // 151) ⇒ tra Membership lần thứ hai trong cùng request = 0 query thêm.
 export const hasPermissionForWorkspace = cache(async (

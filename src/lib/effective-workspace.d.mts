@@ -9,10 +9,8 @@ export type EffectiveWorkspaceMembership = {
 };
 
 export type EffectiveWorkspaceInputs = {
-  isElevated: boolean;
   cookieWsId: number | null;
   memberships: ReadonlyArray<EffectiveWorkspaceMembership>;
-  hiddenSlug: string;
 };
 
 export type EffectiveWorkspaceResult = {

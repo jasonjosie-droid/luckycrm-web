@@ -12,14 +12,14 @@ export const runtime = 'nodejs';
 // feature-hiding 404) to an authenticated-but-ineligible caller — a role/admin
 // gate, not cross-tenant isolation.
 // D468 (Block 2b): eligibility = any FOUNDER (no DB identity flag). The
-// per-user step-up 2FA secret (`systemStepUpSecret`, @map column renamed in
-// Block 5) stays — each Founder enrolls on first use.
+// per-user step-up 2FA secret (`stepUpSecret`; its physical column was renamed
+// for real in Block 5 · D462/D473) stays — each Founder enrolls on first use.
 async function requireFounderUser(session: Session | null) {
   if (!session) return null;
   if (!(await hasWsRole(session, 'FOUNDER'))) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.sub },
-    select: { id: true, email: true, systemStepUpSecret: true },
+    select: { id: true, email: true, stepUpSecret: true },
   });
   return user ?? null;
 }
@@ -35,7 +35,7 @@ export async function GET() {
     // Block 3 (D465/D471): honest 403 (was an opaque feature-hiding 404).
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
-  if (user.systemStepUpSecret) return NextResponse.json({ ok: true, enrolled: true });
+  if (user.stepUpSecret) return NextResponse.json({ ok: true, enrolled: true });
   const secret = generateSecretBase32();
   return NextResponse.json({ ok: true, enrolled: false, secret, otpauth: otpauthUrl(secret, user.email, 'Lucky CRM · Elevated') });
 }
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
   const code = String(body?.code || '').trim();
   if (!code) return NextResponse.json({ ok: false, error: 'code-required' }, { status: 400 });
 
-  const secretB32 = user.systemStepUpSecret ? decryptSecret(user.systemStepUpSecret) : String(body?.secret || '').trim();
+  const secretB32 = user.stepUpSecret ? decryptSecret(user.stepUpSecret) : String(body?.secret || '').trim();
   if (!secretB32) return NextResponse.json({ ok: false, error: 'no-secret' }, { status: 400 });
   if (!verifyTotp(secretB32, code)) {
     await audit(session, { action: 'AUTH.STEP_UP_FAIL', target: 'user', targetId: user.id, ip: ipFromRequest(req) });
@@ -64,8 +64,8 @@ export async function POST(req: Request) {
   }
 
   // Persist the secret on first successful enrollment (encrypted, like totpSecret).
-  if (!user.systemStepUpSecret) {
-    await prisma.user.update({ where: { id: user.id }, data: { systemStepUpSecret: encryptSecret(secretB32) } });
+  if (!user.stepUpSecret) {
+    await prisma.user.update({ where: { id: user.id }, data: { stepUpSecret: encryptSecret(secretB32) } });
   }
 
   // D476 (HF-1): bind the elevation to the workspace it was activated in (the one

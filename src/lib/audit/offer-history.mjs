@@ -18,9 +18,9 @@
 // `action.startsWith(...)`. When a constants module is later minted (kỳ 4/5),
 // swap import site here — consumers keep working.
 //
-// D045+D078 (SystemAuditLog / Mastermind): rows from SystemAuditLog table are
+// D045+D078 (SystemAuditLog / SYSTEM-tier): rows from SystemAuditLog table are
 // NOT passed to this fn — the caller uses `prisma.auditLog` only. Nothing
-// here needs to gate Mastermind surface.
+// here needs to gate the SYSTEM-tier surface.
 
 /**
  * @typedef {'overview' | 'profile' | 'ads' | 'commission' | 'cashflow' | null} Truc

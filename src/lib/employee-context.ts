@@ -9,8 +9,8 @@ import { prisma } from './db';
 import type { Session } from './auth';
 import { resolveEffectiveWorkspaceId } from './effective-workspace-lookup';
 
-// HF-WS-SOURCE (D110b · 2026-08-17): dùng nguồn duy nhất — cookie kẹt
-// system-root cho non-SYSTEM ⇒ tự bỏ, tránh trả Employee ở system-root.
+// HF-WS-SOURCE (D110b · 2026-08-17): dùng nguồn duy nhất — cookie được validate
+// theo membership ⇒ chỉ trả Employee ở workspace hiệu dụng.
 export async function getActiveEmployeeId(session: Session): Promise<number | null> {
   const { wsId } = await resolveEffectiveWorkspaceId(session);
   if (!wsId) return null;

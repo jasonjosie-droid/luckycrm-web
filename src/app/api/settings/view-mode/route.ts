@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { checkElevatedApi } from '@/lib/auth';
 import { VIEW_MODE_COOKIE, isViewMode, type ViewMode } from '@/lib/view-mode';
-import { logViewModeSwitch } from '@/lib/audit/mastermind-events';
+import { logViewModeSwitch } from '@/lib/audit/view-mode-events';
 import { invalidateDashboardUser } from '@/lib/dashboard/cache-invalidator';
 import { ipFromRequest } from '@/lib/audit';
 

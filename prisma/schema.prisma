@@ -73,9 +73,9 @@ model FeatureGrant {
   @@index([workspaceId])
 }
 
-// go-live-3f X2a (2026-08-03): MASTERMIND toggle Founder power per-workspace.
+// go-live-3f X2a (2026-08-03): SYSTEM toggle Founder power per-workspace.
 // Mirror pattern của FeatureGrant. Absence of row = power OFF (default DENY).
-// isSystem bypass; non-Founder never has powers (LEADER/MEMBER gate stops earlier).
+// Elevated Founders reach these via session.isElevated; non-Founder never has powers (LEADER/MEMBER gate stops earlier).
 // powerKey matches registry trong src/lib/founder-powers.ts.
 model FounderPowerGrant {
   id          Int       @id @default(autoincrement())
@@ -146,8 +146,6 @@ model User {
   // K11 (D95): thang 3 bậc — mặc định STAFF, đăng ký mới không tự có quyền cao.
   role                                   String                         @default("STAFF")
   emailVerified                          Boolean                        @default(false)
-  isSystem                               Boolean                        @default(false) @map("isMastermind")
-  systemRoleActive                       Boolean                        @default(false)
   memberships                            Membership[]
   status                                 String                         @default("ACTIVE")
   lastLoginAt                            DateTime?
@@ -156,9 +154,10 @@ model User {
   totpEnabled                            Boolean                        @default(false)
   totpBackupCodes                        String?
   totpEnabledAt                          DateTime?
-  // P-D (2026-08-02): step-up TOTP secret for SYSTEM elevation. SEPARATE from
-  // totpSecret (login 2FA) — a leaked login 2FA must not unlock the super-role.
-  systemStepUpSecret                     String?                        @map("mastermindSecret")
+  // P-D (2026-08-02): step-up TOTP secret for elevated-mode (Founder) activation.
+  // SEPARATE from totpSecret (login 2FA) — a leaked login 2FA must not unlock
+  // elevated mode.
+  stepUpSecret                           String?
   dashboardLayout                        String?
   createdAt                              DateTime                       @default(now())
   updatedAt                              DateTime                       @updatedAt
@@ -951,8 +950,8 @@ model ApiKey {
   scopes      String
   createdBy   Int?
   // P2.D (2026-08-03): NOT NULL after backfill. API keys scoped by workspace.
-  // Keys created by SYSTEM users bypass workspace scope at runtime via
-  // User.isSystem check in requireApiKey (api-auth.ts).
+  // Every API key is workspace-scoped at runtime (requireApiKey resolves
+  // workspaceId from the key · api-auth.ts) — no cross-workspace bypass.
   workspaceId Int
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   lastUsedAt  DateTime?
@@ -2568,8 +2567,8 @@ model PaymentMethodEntity {
 
 // ═══ PANDORA · P2 (2026-08-05) ═════════════════════════════════════════════
 // Draft overlay + sealed layer. Shape từ DATA_CONTRACT §2/§3.
-// Additive — không sửa model có sẵn. Chỉ SYSTEM (isSystem=true, ephemeral qua
-// step-up TOTP) ghi/đọc được — enforce ở API route (requireSystem).
+// Additive — không sửa model có sẵn. Chỉ phiên elevated (Founder + step-up
+// TOTP · session.isElevated) ghi/đọc được — enforce ở API route (checkElevatedApi).
 
 model PandoraDraft {
   id        Int      @id @default(autoincrement())

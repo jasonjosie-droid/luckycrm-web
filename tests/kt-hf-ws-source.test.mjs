@@ -257,93 +257,67 @@ for (const [rel, expected, fnNames] of FILE_TOTALS) {
 }
 
 // ═══ §c · TEST HÀNH VI (luật 8d — hàm thuần trên hàng thật) ═════════════
-console.log('\n▶ §c. TEST HÀNH VI — pickEffectiveWorkspace trên 4 ca chuẩn');
+// Block 5 (D469): system-root workspace + the hiddenSlug filter are removed, so
+// pickEffectiveWorkspace no longer special-cases any slug. The SURVIVING
+// invariant — the real two-source fix — is: the cookie is VALIDATED against the
+// caller's real memberships (never trusted raw), with the REAL membership role
+// (D470 · no wsRole override). These cases pin that invariant.
+console.log('\n▶ §c. TEST HÀNH VI — pickEffectiveWorkspace validate cookie theo membership');
 
-const HIDDEN = 'system-root';
-const membershipSysCk = [
-  { workspace: { id: 1, slug: 'system-root' }, role: 'FOUNDER', isDefault: false },
-  { workspace: { id: 3, slug: 'ck-team' },     role: 'FOUNDER', isDefault: false },
+const membershipTwo = [
+  { workspace: { id: 2, slug: 'ck-team' },  role: 'FOUNDER', isDefault: true },
+  { workspace: { id: 3, slug: 'group-b' },  role: 'LEADER',  isDefault: false },
 ];
-const membershipCkOnly = [
-  { workspace: { id: 3, slug: 'ck-team' },     role: 'LEADER',  isDefault: true },
-];
-const membershipSysFirst = [
-  { workspace: { id: 1, slug: 'system-root' }, role: 'FOUNDER', isDefault: false },
-  { workspace: { id: 3, slug: 'ck-team' },     role: 'STAFF',   isDefault: false },
+const membershipNoDefault = [
+  { workspace: { id: 3, slug: 'group-b' },  role: 'STAFF',   isDefault: false },
+  { workspace: { id: 2, slug: 'ck-team' },  role: 'LEADER',  isDefault: false },
 ];
 
-// §c1 · cookie=system-root · isElevated=false ⇒ KHÔNG trả system-root,
-// rơi xuống fallback ĐÃ LỌC → ck-team (ca gốc bug two-source Jason gặp).
+// §c1 · cookie trỏ một membership hợp lệ ⇒ dùng đúng ws đó với VAI THẬT.
 {
-  const r = pickEffectiveWorkspace({
-    isElevated: false, cookieWsId: 1, memberships: membershipSysCk, hiddenSlug: HIDDEN,
-  });
+  const r = pickEffectiveWorkspace({ cookieWsId: 3, memberships: membershipTwo });
   assert(
-    r.wsId === 3 && r.wsRole === 'FOUNDER',
-    `§c1 cookie=1 (system-root) + non-SYSTEM ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: 3/FOUNDER)`,
+    r.wsId === 3 && r.wsRole === 'LEADER',
+    `§c1 cookie=3 (member, LEADER) ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: 3/LEADER)`,
   );
 }
 
-// §c2 · cookie=system-root · isElevated=TRUE ⇒ scope vào membership THẬT với
-// VAI THẬT (D458 · Block 2b: KHÔNG còn stamp wsRole 'SYSTEM'; elevated được
-// validate cookie theo membership y như non-elevated — cookie=1 là membership
-// hợp lệ ⇒ ws-1 với vai thật FOUNDER). Số phận system-root visibility = §1-G.
+// §c2 · cookie trỏ ws KHÔNG phải membership (spoof/stale) ⇒ KHÔNG trả cookie thô,
+// rơi về default membership (ca gốc bug two-source Jason gặp — cross-tenant fix).
 {
-  const r = pickEffectiveWorkspace({
-    isElevated: true, cookieWsId: 1, memberships: membershipSysCk, hiddenSlug: HIDDEN,
-  });
+  const r = pickEffectiveWorkspace({ cookieWsId: 99, memberships: membershipTwo });
   assert(
-    r.wsId === 1 && r.wsRole === 'FOUNDER',
-    `§c2 cookie=1 (system-root) + isElevated=true ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: 1/FOUNDER · vai thật, no SYSTEM stamp)`,
+    r.wsId === 2 && r.wsRole === 'FOUNDER',
+    `§c2 cookie=99 (non-member) ⇒ fallback default ws-2, KHÔNG phải 99 (thấy ${r.wsId}/${r.wsRole})`,
   );
 }
 
-// §c3 · cookie=ck-team · isElevated=false ⇒ trả ck-team (đường thẳng, không
-// bị ảnh hưởng bởi việc user cũng có membership system-root).
+// §c3 · cookie=null ⇒ default membership (isDefault desc) — ws-2 dù đứng trước
+// hay sau trong mảng.
 {
-  const r = pickEffectiveWorkspace({
-    isElevated: false, cookieWsId: 3, memberships: membershipSysCk, hiddenSlug: HIDDEN,
-  });
+  const r = pickEffectiveWorkspace({ cookieWsId: null, memberships: membershipTwo });
   assert(
-    r.wsId === 3 && r.wsRole === 'FOUNDER',
-    `§c3 cookie=3 (ck-team) + non-SYSTEM ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: 3/FOUNDER)`,
+    r.wsId === 2 && r.wsRole === 'FOUNDER',
+    `§c3 cookie=null ⇒ default membership ws-2/FOUNDER (thấy ${r.wsId}/${r.wsRole})`,
   );
 }
 
-// §c4 · FALLBACK · cookie=null · membershipSysFirst=[system-root, ck-team]
-// ⇒ trả ck-team (thứ 2), KHÔNG phải system-root (thứ 1). Đây là bẫy fallback
-// `findFirst(orderBy isDefault desc, createdAt asc)` cũ không lọc.
+// §c4 · cookie=null · KHÔNG có isDefault ⇒ membership đầu tiên (I/O layer đã
+// orderBy isDefault desc, createdAt asc) — ở đây phần tử đầu = group-b/STAFF.
 {
-  const r = pickEffectiveWorkspace({
-    isElevated: false, cookieWsId: null, memberships: membershipSysFirst, hiddenSlug: HIDDEN,
-  });
+  const r = pickEffectiveWorkspace({ cookieWsId: null, memberships: membershipNoDefault });
   assert(
     r.wsId === 3 && r.wsRole === 'STAFF',
-    `§c4 cookie=null · [system-root, ck-team] + non-SYSTEM ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: 3/STAFF — CHỐNG bẫy fallback không lọc)`,
+    `§c4 cookie=null · no isDefault ⇒ membership đầu tiên ws-3/STAFF (thấy ${r.wsId}/${r.wsRole})`,
   );
 }
 
-// §c5 · Ca biên: chỉ có membership system-root ⇒ non-SYSTEM ⇒ null (deny).
+// §c5 · Ca biên: 0 membership ⇒ null/null (deny fail-safe), KHÔNG trả cookie thô.
 {
-  const r = pickEffectiveWorkspace({
-    isElevated: false, cookieWsId: 1, memberships: [membershipSysCk[0]], hiddenSlug: HIDDEN,
-  });
+  const r = pickEffectiveWorkspace({ cookieWsId: 99, memberships: [] });
   assert(
     r.wsId === null && r.wsRole === null,
-    `§c5 non-SYSTEM chỉ có membership system-root ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: null/null — deny fail-safe)`,
-  );
-}
-
-// §c6 · Ca biên: cookie rỗng + isElevated=true + 0 membership ⇒ {null, null}
-// (D458 · Block 2b: elevated KHÔNG còn wsRole 'SYSTEM' · deny fail-safe khi
-// không giải được workspace — không có membership ⇒ không có vai).
-{
-  const r = pickEffectiveWorkspace({
-    isElevated: true, cookieWsId: null, memberships: [], hiddenSlug: HIDDEN,
-  });
-  assert(
-    r.wsId === null && r.wsRole === null,
-    `§c6 isElevated=true · cookie=null · 0 membership ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: null/null · no SYSTEM stamp)`,
+    `§c5 0 membership ⇒ wsId=${r.wsId} wsRole=${r.wsRole} (kỳ vọng: null/null — deny fail-safe)`,
   );
 }
 
