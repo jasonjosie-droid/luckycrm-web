@@ -25,18 +25,18 @@ export async function GET(req: Request) {
   if (!device) return new Response(JSON.stringify({ ok: false, error: 'device-unknown' }), { status: 404 });
 
   // audit-batch-1 B1.c: real ownership check (lifts F-24 interim heuristic).
-  // ExtensionDevice now carries ownerUserId + workspaceId (backfilled from
-  // DeviceCommand.issuedBy history). Access rules:
-  //   - system-root workspace token → bypass (SYSTEM devices)
+  // ExtensionDevice carries ownerUserId + workspaceId (backfilled from
+  // DeviceCommand.issuedBy history). Cross-tenant isolation is absolute — an
+  // LPP token acts only within its own workspace (D464). Access rules:
   //   - LppToken.userId === device.ownerUserId → allow (own device)
   //   - LppToken.workspaceId === device.workspaceId → allow (same-tenant device)
-  //   - device.workspaceId is null (unclaimed legacy) → SYSTEM only
-  const rootWs = await prisma.workspace.findUnique({ where: { slug: 'system-root' }, select: { id: true } });
-  const isSystemToken = rootWs && lpp.workspaceId === rootWs.id;
+  // An authenticated caller that owns neither gets 403 (authorized to call the
+  // endpoint, not authorized for this device · Pattern B · D465). A genuinely
+  // unknown deviceId is the 404 above.
   const isOwner = device.ownerUserId != null && device.ownerUserId === lpp.userId;
   const sameWs = device.workspaceId != null && device.workspaceId === lpp.workspaceId;
-  if (!isSystemToken && !isOwner && !sameWs) {
-    return new Response(JSON.stringify({ ok: false, error: 'device-not-owned' }), { status: 404 });
+  if (!isOwner && !sameWs) {
+    return new Response(JSON.stringify({ ok: false, error: 'device-not-owned' }), { status: 403 });
   }
 
   await prisma.extensionDevice.update({ where: { deviceId }, data: { lastSeenAt: new Date() } });

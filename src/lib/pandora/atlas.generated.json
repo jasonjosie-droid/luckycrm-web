@@ -1,29 +1,29 @@
 {
-  "generatedAt": "2026-09-24T00:39:20+07:00",
-  "gitSha": "282cd77a",
+  "generatedAt": "2026-09-24T11:00:38+07:00",
+  "gitSha": "ccde7434",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
     "models": 105,
     "libs": 224,
     "navItems": 52,
-    "lppFiles": 113,
+    "lppFiles": 114,
     "lppBackground": 26,
-    "lppLibs": 55,
+    "lppLibs": 56,
     "lppParsers": 21,
     "lppColumns": 26,
     "cards": 3,
     "drift": 314,
-    "edges": 1485,
+    "edges": 1484,
     "gates": 315,
     "unmappedSources": 0,
     "duplicateSymbols": 128,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3823,
+    "totalLoadEdge": 3820,
     "totalLoadGate": 384,
-    "totalLoadTotal": 4207,
+    "totalLoadTotal": 4204,
     "playbookBasenameConflict": 0,
     "found": 715,
     "scanned": 715,
@@ -1578,7 +1578,7 @@
     {
       "path": "/api/lpp/ack",
       "file": "src/app/api/lpp/ack/route.ts",
-      "hash": "54716f27",
+      "hash": "e8625170",
       "methods": [
         "POST"
       ]
@@ -1586,7 +1586,7 @@
     {
       "path": "/api/lpp/statement-history",
       "file": "src/app/api/lpp/statement-history/route.ts",
-      "hash": "f62dedd0",
+      "hash": "b6426952",
       "methods": [
         "POST",
         "OPTIONS"
@@ -1595,7 +1595,7 @@
     {
       "path": "/api/lpp/stream",
       "file": "src/app/api/lpp/stream/route.ts",
-      "hash": "cd7a35f6",
+      "hash": "469c8227",
       "methods": [
         "GET"
       ]
@@ -1612,7 +1612,7 @@
     {
       "path": "/api/lpp/sync/deep-sync",
       "file": "src/app/api/lpp/sync/deep-sync/route.ts",
-      "hash": "b9f263c3",
+      "hash": "af62d039",
       "methods": [
         "POST",
         "OPTIONS"
@@ -2256,7 +2256,7 @@
     {
       "path": "/api/v1/accounts",
       "file": "src/app/api/v1/accounts/route.ts",
-      "hash": "2be8f958",
+      "hash": "d90c698d",
       "methods": [
         "GET"
       ]
@@ -2264,7 +2264,7 @@
     {
       "path": "/api/v1/accounts/[cid]",
       "file": "src/app/api/v1/accounts/[cid]/route.ts",
-      "hash": "cea61edf",
+      "hash": "92907fd9",
       "methods": [
         "GET"
       ]
@@ -2272,7 +2272,7 @@
     {
       "path": "/api/v1/alerts",
       "file": "src/app/api/v1/alerts/route.ts",
-      "hash": "ebfa0b4e",
+      "hash": "fda27c22",
       "methods": [
         "GET",
         "POST"
@@ -2281,7 +2281,7 @@
     {
       "path": "/api/v1/campaigns",
       "file": "src/app/api/v1/campaigns/route.ts",
-      "hash": "8e152e6b",
+      "hash": "5f083782",
       "methods": [
         "GET"
       ]
@@ -3536,8 +3536,8 @@
     },
     {
       "path": "src/lib/api-auth.ts",
-      "loc": 40,
-      "hash": "22b57a02"
+      "loc": 34,
+      "hash": "6e5aa64b"
     },
     {
       "path": "src/lib/api-keys.ts",
@@ -4443,8 +4443,8 @@
     },
     {
       "path": "src/actions/statement-history.js",
-      "loc": 204,
-      "hash": "65c6f741"
+      "loc": 214,
+      "hash": "e4fdc796"
     },
     {
       "path": "src/background/account-cycler.js",
@@ -4533,8 +4533,8 @@
     },
     {
       "path": "src/background/deep-sync-orchestrator.js",
-      "loc": 421,
-      "hash": "5ed96a57"
+      "loc": 426,
+      "hash": "27fcda74"
     },
     {
       "path": "src/background/hs-engine.js",
@@ -4583,8 +4583,8 @@
     },
     {
       "path": "src/config.js",
-      "loc": 105,
-      "hash": "45d89a12"
+      "loc": 107,
+      "hash": "20eaa1b6"
     },
     {
       "path": "src/content/account-detector.js",
@@ -4863,8 +4863,13 @@
     },
     {
       "path": "src/lib/sync-client.js",
-      "loc": 649,
-      "hash": "edeb075b"
+      "loc": 663,
+      "hash": "42b39c5a"
+    },
+    {
+      "path": "src/lib/sync-gate.js",
+      "loc": 51,
+      "hash": "0baa04c1"
     },
     {
       "path": "src/lib/tier2-mode.js",
@@ -8444,13 +8449,6 @@
       "from": "src/lib/api-auth.ts",
       "fromType": "lib",
       "to": "ApiKey",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
-      "from": "src/lib/api-auth.ts",
-      "fromType": "lib",
-      "to": "User",
       "toType": "model",
       "kind": "db"
     },
@@ -32461,9 +32459,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3823,
+    "edge": 3820,
     "gate": 384,
-    "total": 4207
+    "total": 4204
   },
   "playbookBasenameConflict": []
 }

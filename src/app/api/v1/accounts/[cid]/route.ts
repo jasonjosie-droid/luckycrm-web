@@ -18,8 +18,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ cid: str
     },
   });
   if (!account) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-  // P2.D: reject if CID not in caller's workspace (unless SYSTEM-owned key).
-  if (!auth.isSystem && account.workspaceId !== auth.workspaceId) {
+  // P2.D: reject if CID not in caller's workspace — cross-tenant isolation is
+  // absolute (D464). 404 (not 403) is deliberate: revealing another tenant's
+  // CID existence is itself a leak (D465 keeps 404 for cross-tenant gates).
+  if (account.workspaceId !== auth.workspaceId) {
     return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
   }
   return NextResponse.json({ ok: true, account });
