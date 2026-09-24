@@ -19,8 +19,8 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const limit = Math.min(500, Math.max(1, Number(searchParams.get('limit')) || 50));
   const skip = Math.max(0, Number(searchParams.get('offset')) || 0);
-  // P2.D: scope by ApiKey's workspaceId unless SYSTEM-owned key.
-  const wsFilter = auth.isSystem ? {} : { workspaceId: auth.workspaceId };
+  // P2.D: scope strictly by the ApiKey's workspaceId — no cross-tenant read (D464).
+  const wsFilter = { workspaceId: auth.workspaceId };
   const where = {
     AND: [
       wsFilter,

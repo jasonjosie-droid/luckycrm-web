@@ -3,14 +3,13 @@ import { prisma } from './db';
 import { findKeyByToken, hasScope, touchKey, type Scope } from './api-keys';
 import { ipFromHeaders } from './rate-limit';
 
-// P2.D (2026-08-03): API auth context now carries workspace scope + SYSTEM flag.
-// Keys created by SYSTEM users inherit isSystem → bypass workspace scope
-// in downstream filters. Regular keys scoped to their workspaceId.
+// P2.D (2026-08-03): API auth context carries workspace scope. Every key is
+// scoped to its own workspaceId — a v1 key reads and writes only its workspace,
+// never across a tenant boundary (D464).
 export type ApiAuthContext = {
   keyId: number;
   scopes: string[];
   workspaceId: number;
-  isSystem: boolean;
 };
 
 export async function requireApiKey(req: Request, required: Scope): Promise<ApiAuthContext | Response> {
@@ -24,16 +23,11 @@ export async function requireApiKey(req: Request, required: Scope): Promise<ApiA
   if (!hasScope(key.scopes, required)) return NextResponse.json({ ok: false, error: 'insufficient-scope', required }, { status: 403 });
   touchKey(key.id, ipFromHeaders(req)).catch(() => {});
 
-  // P2.D: resolve workspaceId + isSystem from ApiKey + creator User.
+  // P2.D: resolve workspaceId from ApiKey. Every key is workspace-scoped.
   const keyMeta = await prisma.apiKey.findUnique({
     where: { id: key.id },
-    select: { workspaceId: true, createdBy: true },
+    select: { workspaceId: true },
   });
   if (!keyMeta) return NextResponse.json({ ok: false, error: 'key-metadata-missing' }, { status: 500 });
-  let isSystem = false;
-  if (keyMeta.createdBy) {
-    const creator = await prisma.user.findUnique({ where: { id: keyMeta.createdBy }, select: { isSystem: true } });
-    isSystem = !!creator?.isSystem;
-  }
-  return { keyId: key.id, scopes: key.scopes, workspaceId: keyMeta.workspaceId, isSystem };
+  return { keyId: key.id, scopes: key.scopes, workspaceId: keyMeta.workspaceId };
 }

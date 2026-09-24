@@ -24,14 +24,15 @@ export async function POST(req: Request) {
   if (!cmd) return NextResponse.json({ ok: false, error: 'command-not-found' }, { status: 404 });
   if (cmd.deviceId !== deviceId) return NextResponse.json({ ok: false, error: 'device-mismatch' }, { status: 403 });
   // audit-batch-1 B1.c: device ownership check (lifts F-24 interim heuristic).
-  // Ack must come from a token whose user owns the device OR is same-workspace OR SYSTEM.
+  // Ack must come from a token whose user owns the device OR is same-workspace
+  // (cross-tenant isolation is absolute · D464). An authenticated caller that
+  // owns neither gets 403 (Pattern B · D465); a missing command row is the 404
+  // above.
   const device = await prisma.extensionDevice.findUnique({ where: { deviceId } });
-  const rootWs = await prisma.workspace.findUnique({ where: { slug: 'system-root' }, select: { id: true } });
-  const isSystemToken = rootWs && lpp.workspaceId === rootWs.id;
   const isOwner = device?.ownerUserId != null && device.ownerUserId === lpp.userId;
   const sameWs = device?.workspaceId != null && device.workspaceId === lpp.workspaceId;
-  if (!isSystemToken && !isOwner && !sameWs) {
-    return NextResponse.json({ ok: false, error: 'command-not-found' }, { status: 404 });
+  if (!isOwner && !sameWs) {
+    return NextResponse.json({ ok: false, error: 'command-not-found' }, { status: 403 });
   }
 
   await prisma.deviceCommand.update({

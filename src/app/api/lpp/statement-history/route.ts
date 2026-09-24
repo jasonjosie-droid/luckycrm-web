@@ -143,9 +143,9 @@ export async function POST(req: Request) {
       skippedNoAccount++;
       continue;
     }
-    // Collision guard: authenticated write into another workspace's CID → skip
-    // (opaque syncs still go through — same policy as /sync).
-    if (!opaque && lpp.authenticated && account.workspaceId !== workspaceId) {
+    // Collision guard: a write into another workspace's CID → skip (cross-tenant
+    // isolation is absolute · D464 · same policy as /sync).
+    if (account.workspaceId !== workspaceId) {
       skippedCollision++;
       await prisma.syncLog.create({
         data: {

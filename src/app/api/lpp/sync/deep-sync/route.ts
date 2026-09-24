@@ -41,8 +41,8 @@ export async function POST(req: Request) {
     const result = await ingestDeepSync(prisma, body);
     await prisma.syncLog.create({
       data: {
-        deviceId: `lpp-deep:${workspaceId}:${lpp.authenticated ? lpp.userId : 'opaque'}`,
-        source: opaque ? `lpp-deep-opaque-${lpp.authenticated ? '' : (lpp as { reason: string }).reason}` : 'lpp-deep-v2',
+        deviceId: `lpp-deep:${workspaceId}:${lpp.userId}`,
+        source: 'lpp-deep-v2',
         endpoint: '/api/lpp/sync/deep-sync',
         status: 'success',
         recordsReceived: body.items.length,
@@ -61,8 +61,8 @@ export async function POST(req: Request) {
     const msg = String((err as Error).message);
     await prisma.syncLog.create({
       data: {
-        deviceId: `lpp-deep:${workspaceId}:${lpp.authenticated ? lpp.userId : 'opaque'}`,
-        source: opaque ? `lpp-deep-opaque-${lpp.authenticated ? '' : (lpp as { reason: string }).reason}` : 'lpp-deep-v2',
+        deviceId: `lpp-deep:${workspaceId}:${lpp.userId}`,
+        source: 'lpp-deep-v2',
         endpoint: '/api/lpp/sync/deep-sync',
         status: 'error',
         recordsReceived: 0,
