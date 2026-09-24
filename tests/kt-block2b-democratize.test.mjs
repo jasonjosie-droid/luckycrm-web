@@ -25,14 +25,14 @@ console.log('\n▶ K-WHITEWASH Block 2b · democratize elevated tier (D458/D468/
 const pageSrc = read('src/app/(dash)/settings/identity-reveal/page.tsx');
 const routeSrc = read('src/app/api/settings/identity-reveal/route.ts');
 check(/hasWsRole\s*\(\s*session\s*,\s*'FOUNDER'\s*\)/.test(pageSrc), "(a1) identity-reveal page gates on hasWsRole(session, 'FOUNDER') — any Founder");
-check(/notFound\(\)/.test(pageSrc), '(a2) non-Founder → notFound (opaque 404 kept · Block 3 · D465 flips)');
+check(/return <Forbidden\b/.test(pageSrc) && !/notFound\(\)/.test(pageSrc), '(a2) non-Founder → <Forbidden/> 403 (Block 3 · D465/D471 flipped the opaque 404 to an honest 403 render)');
 check(!/user\??\.isSystem/.test(pageSrc), '(a3) page NO LONGER reads User.isSystem for eligibility (D468)');
 check(/hasWsRole\s*\(\s*session\s*,\s*'FOUNDER'\s*\)/.test(routeSrc), "(a4) identity-reveal route eligibility = hasWsRole('FOUNDER')");
 check(/systemStepUpSecret/.test(routeSrc), '(a5) step-up 2FA secret KEPT (systemStepUpSecret · Block 5 renames the @map column)');
 
 // ── (b) requireElevated / checkElevatedApi gate on session.isElevated ────────
 const authSrc = read('src/lib/auth.ts');
-check(/export async function requireElevated[\s\S]{0,200}?if\s*\(\s*!s\.isElevated\s*\)/.test(authSrc), '(b1) requireElevated gates on session.isElevated');
+check(/export async function checkElevated\b[\s\S]{0,200}?isElevated\s*\?\s*s\s*:\s*null/.test(authSrc), '(b1) checkElevated (Block 3, replaced requireElevated) returns the session when isElevated, else null → caller renders <Forbidden/>');
 check(/export async function checkElevatedApi[\s\S]{0,200}?!s\.isElevated/.test(authSrc), '(b2) checkElevatedApi gates on session.isElevated');
 check(!/\brequireSystem\b|\bcheckSystemApi\b/.test(authSrc), '(b3) requireSystem/checkSystemApi gone from auth.ts');
 

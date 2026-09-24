@@ -17,11 +17,10 @@ type LogRow = {
   createdAt: Date;
 };
 
-// KT K1c · D78 (2026-08-14): trang mở cho FOUNDER trở lên (trước đây chỉ Mastermind).
-// Truy vấn chính chạm DUY NHẤT `prisma.auditLog` — bảng chung. Không tham chiếu
-// `systemAuditLog` ở đây. Mastermind session được thêm nhánh riêng bên dưới.
+// D78 (2026-08-14): trang mở cho FOUNDER trở lên. Block 3 (D466): chạm DUY NHẤT
+// `prisma.auditLog` — sổ audit DUY NHẤT; nhánh SystemAuditLog (Mastermind-only) đã bỏ.
 export default async function AuditLogPage({ searchParams }: { searchParams: Promise<FilterParams> }) {
-  const session = await requireRole('FOUNDER');
+  await requireRole('FOUNDER');
   const sp = await searchParams;
   const logs: LogRow[] = await prisma.auditLog.findMany({
     where: {
@@ -44,8 +43,6 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
       </form>
 
       <LogTable rows={logs} />
-
-      {session.isElevated ? <MastermindSection sp={sp} /> : null}
     </div>
   );
 }
@@ -102,24 +99,6 @@ function LogTable({ rows }: { rows: LogRow[] }) {
   );
 }
 
-// KT K1c · D61+D75: nhánh Mastermind-only. Server component ĐỘC LẬP — chỉ được
-// render qua điều kiện `session.isElevated ? <MastermindSection … /> : null` ở trên
-// ⇒ findMany dưới đây KHÔNG chạy khi Founder mở trang. Không render rồi ẩn CSS,
-// không trả về client rồi lọc. Đây là bảo đảm cấu trúc, không phụ thuộc kỷ luật.
-async function MastermindSection({ sp }: { sp: FilterParams }) {
-  const systemLogs: LogRow[] = await prisma.systemAuditLog.findMany({
-    where: {
-      action: sp.action ? { contains: sp.action } : undefined,
-      userEmail: sp.userEmail ? { contains: sp.userEmail } : undefined,
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 200,
-  });
-  return (
-    <div className="mt-8">
-      <h2 className="text-xl font-strong mb-1">System Audit Log</h2>
-      <p className="muted text-sm mb-4">Mastermind-only.</p>
-      <LogTable rows={systemLogs} />
-    </div>
-  );
-}
+// Block 3 (D466): the Mastermind-only `MastermindSection` reader (its
+// `prisma.systemAuditLog.findMany`) is removed together with the SystemAuditLog
+// table — /audit-log now shows the one AuditLog surface for FOUNDER+.

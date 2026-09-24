@@ -9,7 +9,8 @@ import { fetchDashboardData, MembershipInactiveError } from '@/lib/dashboard/fet
 // (Không import gì từ timeframe.ts vì file này chỉ chuyển tf xuống
 // fetchDashboardData, không compute range trực tiếp.)
 import type { TopProjectsMode } from '@/lib/dashboard/types';
-import { redirect, notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
+import { Forbidden } from '@/components/errors/Forbidden';
 import { parseDeepLink } from '@/lib/analytics/deep-link-schema';
 import { resolveSort } from '@/lib/analytics/whitelist-sort';
 import { fmtUsd } from '../_components/format';
@@ -28,7 +29,9 @@ export default async function TopProjectsPage({ searchParams }: PgProps) {
   // K6-α V5 · 1 nguồn evaluateWsRole (D92a) — bỏ inline isElevated||hasAtLeast pattern (RULE-3).
   const { allowed: isLeaderOrAbove } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
-    notFound();
+    // Block 3 (D465/D471): role gate renders an honest 403 (was opaque 404),
+    // consistent with sibling role pages (/expenses, /treasury/fund, /leaderboard).
+    return <Forbidden message="Bạn không đủ quyền xem báo cáo này." backHref="/analytics-hub" />;
   }
   const spRaw = await searchParams;
   const sp = new URLSearchParams();

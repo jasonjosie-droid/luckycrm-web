@@ -131,7 +131,7 @@ for (const [key, def] of Object.entries(CONTRACT_SOURCES)) {
       // D464 (Block 2a): canBypassWorkspace REMOVED (14 → 13 symbols).
       const expected = [
         'requireSession', 'requireRole', 'checkApiRole', 'checkApiRoleForWorkspace',
-        'requireElevated', 'checkElevatedApi',
+        'checkElevated', 'checkElevatedApi',
         'getSession', 'getEffectiveRole', 'hasWsRole',
         'hasAtLeast', 'canWrite', 'canManageUsers', 'canViewAudit',
       ];

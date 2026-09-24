@@ -31,16 +31,17 @@ function isTabSlug(v: unknown): v is TabSlug {
   return typeof v === 'string' && (TAB_SLUGS as readonly string[]).includes(v);
 }
 
-// L-2 · non-POST verbs → opaque 404 (P-D pattern). Without this, Next returns
-// 405 with `Allow: POST` which leaks route existence.
-function memberOpaque404(): NextResponse {
-  return new NextResponse(JSON.stringify({ ok: false, error: 'not-found' }), {
-    status: 404, headers: { 'Content-Type': 'application/json' },
+// Block 3 (D465/D471): de-opaqued from 404 → honest 403. This route's gates are
+// role/admin (LEADER+), not cross-tenant isolation, so they de-opaque. (Route
+// existence is no longer hidden — the de-stealth handoff keeps endpoints honest.)
+function forbidden403(): NextResponse {
+  return new NextResponse(JSON.stringify({ ok: false, error: 'forbidden' }), {
+    status: 403, headers: { 'Content-Type': 'application/json' },
   });
 }
 
 export async function GET() {
-  return memberOpaque404();
+  return forbidden403();
 }
 
 export async function POST(req: NextRequest) {
@@ -53,9 +54,7 @@ export async function POST(req: NextRequest) {
   // wsRole vẫn cần cho roleClassFromDb (mask columns), evaluateWsRole trả nó luôn.
   const { allowed: isLeaderOrAbove, wsRole } = await evaluateWsRole(session, 'LEADER');
   if (!isLeaderOrAbove) {
-    return new NextResponse(JSON.stringify({ ok: false, error: 'not-found' }), {
-      status: 404, headers: { 'Content-Type': 'application/json' },
-    });
+    return forbidden403();
   }
 
   const ip = ipFromHeaders(req);

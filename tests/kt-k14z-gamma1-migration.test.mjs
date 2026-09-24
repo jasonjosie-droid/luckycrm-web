@@ -140,11 +140,11 @@ assert(
   `M6 ${OUTLIER} · 0 lời gọi hasWsRole`,
 );
 assert(
-  /memberOpaque404/.test(outSrc),
-  `M6 ${OUTLIER} · dùng memberOpaque404 (pattern L-2 opaque 404)`,
+  /forbidden403/.test(outSrc) && !/memberOpaque404/.test(outSrc) && !/status:\s*404/.test(outSrc),
+  `M6 ${OUTLIER} · de-opaqued to 403 via forbidden403 (Block 3 · D465/D471 · was memberOpaque404 opaque 404)`,
 );
-// K-WHITEWASH Block 1 (D459): the route-probe tripwire is removed; the outlier
-// keeps its opaque-404 (status unchanged this block · flip is Block 3 · D465).
+// K-WHITEWASH Block 3 (D465/D471): the outlier's opaque-404 (memberOpaque404) is
+// flipped to an honest 403 (forbidden403) — role/admin gate, not cross-tenant.
 
 // ── SUMMARY
 console.log(`\n▶ kt/K14z-γ-1 TOTAL: ${pass} pass · ${fail} fail`);

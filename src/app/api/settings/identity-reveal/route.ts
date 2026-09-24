@@ -6,8 +6,9 @@ import { audit, ipFromRequest } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 
-// Opaque: to anyone who is not eligible this endpoint 404s, as if it does not
-// exist (feature-hiding 404 kept for now — flip to 403 is Block 3 · D465).
+// Block 3 (D465/D471): the eligibility gate returns an honest 403 (was an opaque
+// feature-hiding 404) to an authenticated-but-ineligible caller — a role/admin
+// gate, not cross-tenant isolation.
 // D468 (Block 2b): eligibility = any FOUNDER (was the User.isSystem holder). The
 // per-user step-up 2FA secret (`systemStepUpSecret`, @map column renamed in
 // Block 5) stays — each Founder enrolls on first use.
@@ -27,7 +28,8 @@ export async function GET() {
   const session = await getSession();
   const user = await requireFounderUser(session);
   if (!user) {
-    return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+    // Block 3 (D465/D471): honest 403 (was an opaque feature-hiding 404).
+    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   if (user.systemStepUpSecret) return NextResponse.json({ ok: true, enrolled: true });
   const secret = generateSecretBase32();
@@ -40,7 +42,8 @@ export async function POST(req: Request) {
   const session = await getSession();
   const user = await requireFounderUser(session);
   if (!user || !session) {
-    return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+    // Block 3 (D465/D471): honest 403 (was an opaque feature-hiding 404).
+    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
 
   const body = await req.json().catch(() => ({}));
@@ -66,11 +69,14 @@ export async function POST(req: Request) {
 }
 
 // DELETE → lock: drop the elevation immediately (re-sign the session with the elevated
-// flag stripped) without waiting for the ELEVATION_MS window to lapse. Only a session
-// that is CURRENTLY elevated can lock; anyone else 404s (opaque).
+// flag stripped) without waiting for the ELEVATION_MS window to lapse. Block 3
+// (D465/D471): this is a STATE precondition, not an existence secret — an
+// unauthenticated caller gets 401, an authenticated-but-not-elevated caller gets a
+// clear 409 ("no active elevated session to lock"), never an opaque 404.
 export async function DELETE(req: Request) {
   const session = await getSession();
-  if (!session?.isElevated) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  if (!session) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+  if (!session.isElevated) return NextResponse.json({ ok: false, error: 'not-elevated' }, { status: 409 });
 
   // Strip the ephemeral elevation claims — back to a plain session.
   const { _elevExp, ...rest } = session;

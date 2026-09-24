@@ -516,7 +516,7 @@ assert.ok(a0.totalLoad.total >= 3333,
 // route-probe tripwire (src/lib/access-alert.ts) and de-wiring pandora-drift +
 // mastermind-events removed the duplicated `escapeHtml` HTML-escape helper that
 // each of those tripwire consumers carried — legitimate reduction, not a masked add.
-assert.equal(a0.counts.duplicateSymbols, 128, `[NEO-M6] duplicateSymbols=128 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1 · K-APP-α kỳ 3 +1 · K-APP-γ kỳ 3 +3 · K-MONEY-GRAIN δ kỳ 4 +2 · K-WHITEWASH B1 -2 [tripwire escapeHtml de-dup]); got ${a0.counts.duplicateSymbols}`);
+assert.equal(a0.counts.duplicateSymbols, 127, `[NEO-M6] duplicateSymbols=127 (§HF-1 V5+V7 khuôn D174/D175 + generator · K-ADS-SCANNER-UX-EXTRACT +2 · K-DASH-V2-VERIFY +5 · K-TREASURY-FUND-V2-α +1 · K-TRAFFIC-V2-α/β/γ deltas · K-TRAFFIC-V2-INTAKE-α +1 · K-AFFPROFILE-MODEL M1 +2 · K-AOD-γ -1 · K-APP-α kỳ 3 +1 · K-APP-γ kỳ 3 +3 · K-MONEY-GRAIN δ kỳ 4 +2 · K-WHITEWASH B1 -2 [tripwire escapeHtml de-dup] · K-WHITEWASH B3 -1 [removed requireElevated + requireFounderPower + notFoundResponse→forbidden403]); got ${a0.counts.duplicateSymbols}`);
 // 61 → 57 (§HF-1 · 2026-08-23 · V5/D209 · -4 blocks: xoá thân
 // computeBudgetTerms + BudgetTermsInput ở compute-metrics.ts, kèm thân đã
 // dời sang sidecar budget-terms.mjs không đối xứng với source cũ ⇒ 4 block
@@ -716,7 +716,9 @@ assert.equal(a0.counts.duplicateBlocks, 114, `[NEO-M6] duplicateBlocks=114 (§HF
 //   apiRoutes/models/navItems giữ (estimator decoupled D454 · no API/schema · nav-data.ts là của α).
 // K-WHITEWASH Block 1 (2026-09-22 · D459): libs 225→224 (-1 · DELETE
 // src/lib/access-alert.ts, the route-probe tripwire · de-stealth handoff).
-const OLD_9_LKCRM = { pages: 77, apiRoutes: 232, models: 105, libs: 224, navItems: 52 };
+// K-WHITEWASH Block 3 (2026-09-24 · D466): models 105→104 (-1 · DROP SystemAuditLog
+// model — the hidden single-reader ledger · migration DROP TABLE · rows NOT migrated).
+const OLD_9_LKCRM = { pages: 77, apiRoutes: 232, models: 104, libs: 224, navItems: 52 };
 // §CHOT-SO PHA 1 (D273 · 26/08 · lucky-player-ext f1d0851): lppFiles 111→112
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
@@ -906,8 +908,11 @@ function runMutS3(patchFn, label) {
   // findUnique/findMany removed): lpp-auth.ts getSystemRootWorkspaceId + sync-upsert.ts
   // SYSTEM_ROOT fallback + workspace.ts resolveActiveWorkspace SYSTEM cookie-bypass +
   // workspaces/page.tsx & api/workspaces GET all-workspaces lists → Workspace db edges gone.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 325,
-    `[MUT⑳] shift phải bằng ĐÚNG 325 db edges (Block 4-CRM · MASTERMIND-WHITEWASH · D464 Task C: db 326→325 · src/lib/api-auth.ts dropped prisma.user.findUnique(isSystem) creator lookup [v1 SYSTEM-key removal]. Prior D468 Block 2b -1: /settings/identity-reveal page.tsx dropped its prisma.user.findUnique(isSystem) read · prior 327 · 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-β kỳ 3 +4 net db edges — /affiliate-profiles list db reads for chip counts + refLink participation groupBy + participation profile-map lookup; /affiliate-profiles/[id] server inline stats aggregate over CommissionEntry + RefLink; /api/affiliate-profiles/export.xlsx db reads for list + per-profile scope. UNION β+γ = 324 + 5 + 4 = 333 (worker measures after regen · D317 shared META UNION). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  // K-WHITEWASH Block 3 (2026-09-24 · D466): 325 → 324 · -1 db edge · DROP SystemAuditLog —
+  // audit-log/page.tsx MastermindSection removed its `prisma.systemAuditLog.findMany`, so the
+  // /audit-log→SystemAuditLog db edge is gone (stacks on Block 4-CRM's 326→325 · my own delta).
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 324,
+    `[MUT⑳] shift phải bằng ĐÚNG 324 db edges (Block 3 · D466: db 325→324 · dropped /audit-log→SystemAuditLog edge [MastermindSection findMany removed]; before that Block 4-CRM · MASTERMIND-WHITEWASH · D464 Task C: db 326→325 · src/lib/api-auth.ts dropped prisma.user.findUnique(isSystem) creator lookup [v1 SYSTEM-key removal]. Prior D468 Block 2b -1: /settings/identity-reveal page.tsx dropped its prisma.user.findUnique(isSystem) read · prior 327 · 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-β kỳ 3 +4 net db edges — /affiliate-profiles list db reads for chip counts + refLink participation groupBy + participation profile-map lookup; /affiliate-profiles/[id] server inline stats aggregate over CommissionEntry + RefLink; /api/affiliate-profiles/export.xlsx db reads for list + per-profile scope. UNION β+γ = 324 + 5 + 4 = 333 (worker measures after regen · D317 shared META UNION). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

@@ -1,11 +1,13 @@
-import { requireElevated, hasWsRole } from '@/lib/auth';
+import { checkElevated, hasWsRole } from '@/lib/auth';
+import { Forbidden } from '@/components/errors/Forbidden';
 import { detectDbKind, listBackups, BACKUPS_DIR } from '@/lib/backup';
 import BackupsClient from './BackupsClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function BackupsPage() {
-  const session = await requireElevated('/backups'); // system-identity only
+  const session = await checkElevated('/backups'); // elevated-only (Block 3 · D465/D471)
+  if (!session) return <Forbidden message="Cần bật chế độ Nâng quyền (Elevated Mode) để xem bản sao lưu." backHref="/dashboard" />;
   const items = await listBackups();
   const { kind, hint } = detectDbKind();
   return (

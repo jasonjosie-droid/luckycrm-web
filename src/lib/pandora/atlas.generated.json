@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-09-24T11:00:38+07:00",
-  "gitSha": "ccde7434",
+  "generatedAt": "2026-09-24T11:50:38+07:00",
+  "gitSha": "6045155f",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
-    "models": 105,
+    "models": 104,
     "libs": 224,
     "navItems": 52,
     "lppFiles": 114,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 314,
-    "edges": 1484,
+    "edges": 1494,
     "gates": 315,
     "unmappedSources": 0,
-    "duplicateSymbols": 128,
+    "duplicateSymbols": 127,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3820,
+    "totalLoadEdge": 3850,
     "totalLoadGate": 384,
-    "totalLoadTotal": 4204,
+    "totalLoadTotal": 4234,
     "playbookBasenameConflict": 0,
     "found": 715,
     "scanned": 715,
@@ -108,22 +108,22 @@
     {
       "href": "/analytics-hub/commission",
       "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-      "hash": "6ff502a1"
+      "hash": "1d8f627c"
     },
     {
       "href": "/analytics-hub/expense",
       "file": "src/app/(dash)/analytics-hub/expense/page.tsx",
-      "hash": "d23ac000"
+      "hash": "2d28b3aa"
     },
     {
       "href": "/analytics-hub/net-profit",
       "file": "src/app/(dash)/analytics-hub/net-profit/page.tsx",
-      "hash": "644a366f"
+      "hash": "6165bf9e"
     },
     {
       "href": "/analytics-hub/top-projects",
       "file": "src/app/(dash)/analytics-hub/top-projects/page.tsx",
-      "hash": "1d971355"
+      "hash": "d7c5ffe7"
     },
     {
       "href": "/analytics-hub/total-ads",
@@ -148,12 +148,12 @@
     {
       "href": "/audit-log",
       "file": "src/app/(dash)/audit-log/page.tsx",
-      "hash": "645911c0"
+      "hash": "753ac545"
     },
     {
       "href": "/backups",
       "file": "src/app/(dash)/backups/page.tsx",
-      "hash": "5e5d58b8"
+      "hash": "ce776b7d"
     },
     {
       "href": "/bid-calculator",
@@ -188,7 +188,7 @@
     {
       "href": "/devices",
       "file": "src/app/(dash)/devices/page.tsx",
-      "hash": "44ae3bc6"
+      "hash": "782ed796"
     },
     {
       "href": "/employees",
@@ -323,7 +323,7 @@
     {
       "href": "/settings/debug-playbook",
       "file": "src/app/(dash)/settings/debug-playbook/page.tsx",
-      "hash": "5ea78bd0"
+      "hash": "f7bd3b22"
     },
     {
       "href": "/settings/discovery-schedule",
@@ -338,17 +338,17 @@
     {
       "href": "/settings/feature-access",
       "file": "src/app/(dash)/settings/feature-access/page.tsx",
-      "hash": "e40d178a"
+      "hash": "1e5dc22d"
     },
     {
       "href": "/settings/founder-powers",
       "file": "src/app/(dash)/settings/founder-powers/page.tsx",
-      "hash": "d888733a"
+      "hash": "b9863b0c"
     },
     {
       "href": "/settings/identity-reveal",
       "file": "src/app/(dash)/settings/identity-reveal/page.tsx",
-      "hash": "0e874f26"
+      "hash": "794e4b64"
     },
     {
       "href": "/settings/mail-resources",
@@ -358,7 +358,7 @@
     {
       "href": "/settings/pandora",
       "file": "src/app/(dash)/settings/pandora/page.tsx",
-      "hash": "8954dd5c"
+      "hash": "5d87f5e2"
     },
     {
       "href": "/settings/permissions",
@@ -808,7 +808,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "faa1dd25",
+      "hash": "25fab213",
       "methods": [
         "GET",
         "POST"
@@ -1056,7 +1056,7 @@
     {
       "path": "/api/commission/edit-sale",
       "file": "src/app/api/commission/edit-sale/route.ts",
-      "hash": "affd00cc",
+      "hash": "e4851117",
       "methods": [
         "POST"
       ]
@@ -1931,7 +1931,7 @@
     {
       "path": "/api/settings/identity-reveal",
       "file": "src/app/api/settings/identity-reveal/route.ts",
-      "hash": "d44f2d8d",
+      "hash": "594599dc",
       "methods": [
         "GET",
         "POST",
@@ -2389,7 +2389,7 @@
     {
       "name": "AccountDevice",
       "fields": 12,
-      "line": 2545
+      "line": 2529
     },
     {
       "name": "AccountStatementPeriod",
@@ -2399,47 +2399,47 @@
     {
       "name": "ActivityEvent",
       "fields": 13,
-      "line": 2644
+      "line": 2628
     },
     {
       "name": "AdCreative",
       "fields": 21,
-      "line": 2187
+      "line": 2171
     },
     {
       "name": "AdGroupEntity",
       "fields": 13,
-      "line": 2408
+      "line": 2392
     },
     {
       "name": "AdInventoryItem",
       "fields": 14,
-      "line": 2448
+      "line": 2432
     },
     {
       "name": "AdsScanSession",
       "fields": 16,
-      "line": 2334
+      "line": 2318
     },
     {
       "name": "AffiliateNetworkAccount",
       "fields": 18,
-      "line": 2743
+      "line": 2727
     },
     {
       "name": "AffiliateOffer",
       "fields": 44,
-      "line": 1315
+      "line": 1299
     },
     {
       "name": "AffiliateProfile",
       "fields": 31,
-      "line": 2700
+      "line": 2684
     },
     {
       "name": "AffiliateProgram",
       "fields": 24,
-      "line": 2118
+      "line": 2102
     },
     {
       "name": "AiInsight",
@@ -2449,22 +2449,22 @@
     {
       "name": "AiKey",
       "fields": 13,
-      "line": 1557
+      "line": 1541
     },
     {
       "name": "AiKeyGrant",
       "fields": 10,
-      "line": 1576
+      "line": 1560
     },
     {
       "name": "AiKeyRequest",
       "fields": 10,
-      "line": 1598
+      "line": 1582
     },
     {
       "name": "AiKeyUsage",
       "fields": 12,
-      "line": 1615
+      "line": 1599
     },
     {
       "name": "Alert",
@@ -2489,7 +2489,7 @@
     {
       "name": "AssetItem",
       "fields": 12,
-      "line": 2468
+      "line": 2452
     },
     {
       "name": "AttendanceRecord",
@@ -2499,7 +2499,7 @@
     {
       "name": "AudienceItem",
       "fields": 13,
-      "line": 2486
+      "line": 2470
     },
     {
       "name": "AuditLog",
@@ -2524,7 +2524,7 @@
     {
       "name": "CampaignBatchJob",
       "fields": 13,
-      "line": 2378
+      "line": 2362
     },
     {
       "name": "CampaignDailyMetric",
@@ -2534,62 +2534,62 @@
     {
       "name": "CampaignOfferMap",
       "fields": 9,
-      "line": 1491
+      "line": 1475
     },
     {
       "name": "CampaignTopup",
       "fields": 30,
-      "line": 1928
+      "line": 1912
     },
     {
       "name": "CardAssignment",
       "fields": 8,
-      "line": 2041
+      "line": 2025
     },
     {
       "name": "CommissionEntry",
       "fields": 31,
-      "line": 1417
+      "line": 1401
     },
     {
       "name": "CrawlerToken",
       "fields": 8,
-      "line": 2286
+      "line": 2270
     },
     {
       "name": "CrawlJob",
       "fields": 14,
-      "line": 2151
+      "line": 2135
     },
     {
       "name": "CrawlSchedule",
       "fields": 10,
-      "line": 2238
+      "line": 2222
     },
     {
       "name": "CrawlSnapshot",
       "fields": 7,
-      "line": 2172
+      "line": 2156
     },
     {
       "name": "Currency",
       "fields": 11,
-      "line": 2004
+      "line": 1988
     },
     {
       "name": "CustodyBalanceSnapshot",
       "fields": 12,
-      "line": 1797
+      "line": 1781
     },
     {
       "name": "DailyRollup",
       "fields": 16,
-      "line": 1505
+      "line": 1489
     },
     {
       "name": "DailyRollupByOffer",
       "fields": 13,
-      "line": 1527
+      "line": 1511
     },
     {
       "name": "Department",
@@ -2604,7 +2604,7 @@
     {
       "name": "DunsRecord",
       "fields": 8,
-      "line": 2270
+      "line": 2254
     },
     {
       "name": "EmailOtp",
@@ -2624,27 +2624,27 @@
     {
       "name": "EnrichmentProviderKey",
       "fields": 13,
-      "line": 1642
+      "line": 1626
     },
     {
       "name": "EnrichmentProviderKeyGrant",
       "fields": 10,
-      "line": 1661
+      "line": 1645
     },
     {
       "name": "EnrichmentProviderKeyRequest",
       "fields": 10,
-      "line": 1681
+      "line": 1665
     },
     {
       "name": "EnrichmentProviderKeyUsage",
       "fields": 11,
-      "line": 1698
+      "line": 1682
     },
     {
       "name": "Expense",
       "fields": 23,
-      "line": 1877
+      "line": 1861
     },
     {
       "name": "ExtensionDevice",
@@ -2664,12 +2664,12 @@
     {
       "name": "FundContribution",
       "fields": 12,
-      "line": 1728
+      "line": 1712
     },
     {
       "name": "GmailAccountAccess",
       "fields": 12,
-      "line": 1296
+      "line": 1280
     },
     {
       "name": "Goal",
@@ -2684,17 +2684,17 @@
     {
       "name": "GpmProfile",
       "fields": 15,
-      "line": 1233
+      "line": 1217
     },
     {
       "name": "GpmProfileAccountLink",
       "fields": 11,
-      "line": 1254
+      "line": 1238
     },
     {
       "name": "GpmProfileGmailLink",
       "fields": 10,
-      "line": 1280
+      "line": 1264
     },
     {
       "name": "Invite",
@@ -2704,12 +2704,12 @@
     {
       "name": "KeywordEntity",
       "fields": 14,
-      "line": 2427
+      "line": 2411
     },
     {
       "name": "LocationTarget",
       "fields": 13,
-      "line": 2505
+      "line": 2489
     },
     {
       "name": "LoginAttempt",
@@ -2729,12 +2729,12 @@
     {
       "name": "MailResource",
       "fields": 17,
-      "line": 2059
+      "line": 2043
     },
     {
       "name": "MailResourceAssignment",
       "fields": 11,
-      "line": 2090
+      "line": 2074
     },
     {
       "name": "Membership",
@@ -2749,27 +2749,27 @@
     {
       "name": "OfferDomainPrefix",
       "fields": 4,
-      "line": 2775
+      "line": 2759
     },
     {
       "name": "OfferProfileParticipation",
       "fields": 19,
-      "line": 2787
+      "line": 2771
     },
     {
       "name": "PandoraDraft",
       "fields": 7,
-      "line": 2590
+      "line": 2574
     },
     {
       "name": "PandoraSealed",
       "fields": 8,
-      "line": 2602
+      "line": 2586
     },
     {
       "name": "PaymentMethodEntity",
       "fields": 16,
-      "line": 2563
+      "line": 2547
     },
     {
       "name": "Payroll",
@@ -2784,32 +2784,32 @@
     {
       "name": "PolicyIssue",
       "fields": 15,
-      "line": 2524
+      "line": 2508
     },
     {
       "name": "PrepaidCard",
       "fields": 16,
-      "line": 2019
+      "line": 2003
     },
     {
       "name": "ProfitSplit",
       "fields": 9,
-      "line": 1755
+      "line": 1739
     },
     {
       "name": "ProxyPool",
       "fields": 10,
-      "line": 2222
+      "line": 2206
     },
     {
       "name": "RefLink",
       "fields": 18,
-      "line": 2821
+      "line": 2805
     },
     {
       "name": "RefLinkViaHistory",
       "fields": 8,
-      "line": 2851
+      "line": 2835
     },
     {
       "name": "ReportRun",
@@ -2829,21 +2829,16 @@
     {
       "name": "SpyAdvertiser",
       "fields": 9,
-      "line": 2317
+      "line": 2301
     },
     {
       "name": "SpyDomain",
       "fields": 8,
-      "line": 2301
+      "line": 2285
     },
     {
       "name": "SyncLog",
       "fields": 10,
-      "line": 1216
-    },
-    {
-      "name": "SystemAuditLog",
-      "fields": 9,
       "line": 1200
     },
     {
@@ -2854,7 +2849,7 @@
     {
       "name": "Taxonomy",
       "fields": 10,
-      "line": 1980
+      "line": 1964
     },
     {
       "name": "TelegramConfig",
@@ -2869,22 +2864,22 @@
     {
       "name": "TrafficBatch",
       "fields": 7,
-      "line": 2359
+      "line": 2343
     },
     {
       "name": "TrafficSnapshot",
       "fields": 11,
-      "line": 2252
+      "line": 2236
     },
     {
       "name": "TreasuryAccount",
       "fields": 12,
-      "line": 1823
+      "line": 1807
     },
     {
       "name": "TreasuryTransfer",
       "fields": 17,
-      "line": 1853
+      "line": 1837
     },
     {
       "name": "User",
@@ -3546,8 +3541,8 @@
     },
     {
       "path": "src/lib/audit.ts",
-      "loc": 78,
-      "hash": "d6d34ea0"
+      "loc": 66,
+      "hash": "fb852a21"
     },
     {
       "path": "src/lib/audit/mastermind-events.ts",
@@ -3557,12 +3552,12 @@
     {
       "path": "src/lib/auth-contract.ts",
       "loc": 283,
-      "hash": "416e5be3"
+      "hash": "4475a518"
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 238,
-      "hash": "d207b3e5"
+      "loc": 242,
+      "hash": "11445317"
     },
     {
       "path": "src/lib/avatar-hash.ts",
@@ -3991,8 +3986,8 @@
     },
     {
       "path": "src/lib/founder-powers-server.ts",
-      "loc": 57,
-      "hash": "b4f42f9d"
+      "loc": 51,
+      "hash": "31bc1eda"
     },
     {
       "path": "src/lib/founder-powers.ts",
@@ -7511,13 +7506,6 @@
       "from": "/audit-log",
       "fromType": "page",
       "to": "AuditLog",
-      "toType": "model",
-      "kind": "db"
-    },
-    {
-      "from": "/audit-log",
-      "fromType": "page",
-      "to": "SystemAuditLog",
       "toType": "model",
       "kind": "db"
     },
@@ -11341,6 +11329,13 @@
     {
       "from": "/analytics-hub/commission",
       "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/analytics-hub/commission",
+      "fromType": "page",
       "to": "src/lib/access.ts",
       "toType": "lib",
       "kind": "import"
@@ -11399,6 +11394,13 @@
       "fromType": "page",
       "to": "/analytics-hub",
       "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/analytics-hub/expense",
+      "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -11495,6 +11497,13 @@
     {
       "from": "/analytics-hub/net-profit",
       "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/analytics-hub/net-profit",
+      "fromType": "page",
       "to": "src/components/ExplainButton.tsx",
       "toType": "component",
       "kind": "import"
@@ -11582,6 +11591,13 @@
       "fromType": "page",
       "to": "/analytics-hub",
       "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/analytics-hub/top-projects",
+      "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -11992,6 +12008,13 @@
     {
       "from": "/backups",
       "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/backups",
+      "fromType": "page",
       "to": "src/components/shell/icons.tsx",
       "toType": "component",
       "kind": "import"
@@ -12332,6 +12355,13 @@
       "fromType": "page",
       "to": "/devices",
       "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/devices",
+      "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -13251,6 +13281,13 @@
     {
       "from": "/settings/debug-playbook",
       "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/debug-playbook",
+      "fromType": "page",
       "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import"
@@ -13328,6 +13365,13 @@
     {
       "from": "/settings/feature-access",
       "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/feature-access",
+      "fromType": "page",
       "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import"
@@ -13342,6 +13386,13 @@
     {
       "from": "/settings/founder-powers",
       "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/founder-powers",
+      "fromType": "page",
       "to": "src/lib/auth.ts",
       "toType": "lib",
       "kind": "import"
@@ -13351,6 +13402,13 @@
       "fromType": "page",
       "to": "/settings/identity-reveal",
       "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/identity-reveal",
+      "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -13414,6 +13472,13 @@
       "fromType": "page",
       "to": "/settings/pandora",
       "toType": "page",
+      "kind": "import"
+    },
+    {
+      "from": "/settings/pandora",
+      "fromType": "page",
+      "to": "src/components/errors/Forbidden.tsx",
+      "toType": "component",
       "kind": "import"
     },
     {
@@ -18488,12 +18553,12 @@
         "ws"
       ],
       "evidence": [
-        "helper:resolveEffectiveWorkspaceId@133"
+        "helper:resolveEffectiveWorkspaceId@132"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 47
+          "line": 48
         }
       ]
     },
@@ -20713,22 +20778,22 @@
       "gateStyle": "inline-nghi",
       "locks": [],
       "evidence": [
-        "inline:getSession@27",
-        "inline:getSession@40",
-        "inline:getSession@72"
+        "inline:getSession@28",
+        "inline:getSession@42",
+        "inline:getSession@77"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 27
+          "line": 28
         },
         {
           "signal": "getSession",
-          "line": 40
+          "line": 42
         },
         {
           "signal": "getSession",
-          "line": 72
+          "line": 77
         }
       ]
     },
@@ -21977,16 +22042,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@38"
+        "helper:requireSession@39"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 43
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 53
+          "line": 56
         }
       ]
     },
@@ -22001,21 +22062,13 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireSession@26",
-        "helper:resolveEffectiveWorkspaceId@52"
+        "helper:requireSession@27",
+        "helper:resolveEffectiveWorkspaceId@55"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 36
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 46
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 87
+          "line": 49
         }
       ]
     },
@@ -22029,16 +22082,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@44"
+        "helper:requireSession@45"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 49
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 64
+          "line": 67
         }
       ]
     },
@@ -22052,16 +22101,12 @@
         "authn"
       ],
       "evidence": [
-        "helper:requireSession@26"
+        "helper:requireSession@27"
       ],
       "inlineSignals": [
         {
           "signal": "page-redirect-gate",
-          "line": 31
-        },
-        {
-          "signal": "page-redirect-gate",
-          "line": 42
+          "line": 45
         }
       ]
     },
@@ -22155,7 +22200,7 @@
         "role"
       ],
       "evidence": [
-        "helper:requireRole@24"
+        "helper:requireRole@23"
       ],
       "inlineSignals": []
     },
@@ -22752,12 +22797,7 @@
       "evidence": [
         "helper:requireSession@8"
       ],
-      "inlineSignals": [
-        {
-          "signal": "page-redirect-gate",
-          "line": 12
-        }
-      ]
+      "inlineSignals": []
     },
     {
       "node": "/settings/mail-resources",
@@ -27576,7 +27616,7 @@
         "locations": [
           {
             "file": "src/app/(dash)/analytics-hub/commission/page.tsx",
-            "line": 37
+            "line": 38
           },
           {
             "file": "src/app/(dash)/commission/page.tsx",
@@ -28848,23 +28888,6 @@
           {
             "file": "scripts/lib/topads-ref.mjs",
             "line": 85
-          }
-        ],
-        "ruleRef": "R-DUP-SYMBOL@2026-08-20"
-      },
-      {
-        "kind": "symbol",
-        "dedupeId": "symbol:notFoundResponse",
-        "name": "notFoundResponse",
-        "count": 2,
-        "locations": [
-          {
-            "file": "src/lib/entitlements.ts",
-            "line": 6
-          },
-          {
-            "file": "src/lib/founder-powers-server.ts",
-            "line": 11
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -32459,9 +32482,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3820,
+    "edge": 3850,
     "gate": 384,
-    "total": 4204
+    "total": 4234
   },
   "playbookBasenameConflict": []
 }
