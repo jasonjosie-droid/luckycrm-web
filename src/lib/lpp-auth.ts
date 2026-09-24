@@ -25,9 +25,9 @@ export async function resolveLppToken(req: Request): Promise<LppTokenResolved> {
 }
 
 // D464 (Block 2a): `getSystemRootWorkspaceId` REMOVED — no code resolves the
-// SYSTEM_ROOT workspace any more (cross-tenant scoping + the untokened-write dump
-// target are gone). The `system-root` slug survives only as the hidden-slug for
-// the workspace-visibility filter (Task C · pending the §1-G data call).
+// system-root workspace any more (cross-tenant scoping + the untokened-write dump
+// target are gone). Block 5 (D469) then deleted the hidden system-root workspace
+// itself and the workspace-visibility filter, so no hidden slug remains.
 
 export function touchLppTokenTelemetry(tokenId: number, ip: string) {
   return prisma.lppToken.update({

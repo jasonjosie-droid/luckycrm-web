@@ -11,7 +11,7 @@ export async function GET() {
   const gate = await checkApiRole('FOUNDER');
   if (gate instanceof Response) return gate;
   const session = gate;
-  // HF-WS-SOURCE (D110b): nguồn duy nhất, lọc system-root cho non-SYSTEM.
+  // HF-WS-SOURCE (D110b): nguồn duy nhất giải mã workspace hiệu dụng.
   const { wsId: activeWs } = await resolveEffectiveWorkspaceId(session);
   // audit-wave-3 F-33: mirror SSR /users page — scope by workspace membership.
   // Non-SYSTEM: only users linked to an employee in active ws + workspace members.

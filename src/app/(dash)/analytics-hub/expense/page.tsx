@@ -27,7 +27,7 @@ export default async function ExpensePage({ searchParams }: PgProps) {
   const session = await requireSession();
   // §K6-β3-b-2 · FIX-1 · D226 · gate `/analytics-hub/expense` OR-mở CÙNG KHUÔN
   // V2 `/expenses` — role LEADER+ HOẶC permKey `expense`. Non-allowed → opaque
-  // 404 (P-D pattern D145). Trước FIX-1 chỉ gate LEADER+ ⇒ LEADER bị Mastermind
+  // 404 (P-D pattern D145). Trước FIX-1 chỉ gate LEADER+ ⇒ LEADER bị elevated
   // revoke `expense` vẫn vào được, fallback empty render số 0 im lặng (D226
   // gate giả · cùng lớp bệnh W9/Total Bonus).
   const { allowed: roleAllowed } = await evaluateWsRole(session, 'LEADER');
@@ -82,7 +82,7 @@ export default async function ExpensePage({ searchParams }: PgProps) {
   ]);
 
   // §K6-β3-b-2 · FIX-1 · D226 · sau OR-gate ở trên, ca còn xảy ra: LEADER
-  // auto-pass qua gate role nhưng bị Mastermind revoke `expense` giữa 2
+  // auto-pass qua gate role nhưng bị elevated revoke `expense` giữa 2
   // await (revoke happens after gate, before fetch — race hiếm nhưng thật).
   // KHÔNG fallback empty (render số 0 giả = gate giả · cùng lớp bệnh D226
   // đã đóng ở dashboard/fund). Notfound opaque.

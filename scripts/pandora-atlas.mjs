@@ -543,17 +543,18 @@ const HELPER_LOCKS = {
   // ⇒ authn (session verify) + role (elevated capability gate).
   checkElevatedApi: ['authn', 'role'],
 
-  // api-auth.ts:16-39 · Bearer parse → findKeyByToken → status ACTIVE → not
+  // api-auth.ts · Bearer parse → findKeyByToken → status ACTIVE → not
   // expired → hasScope(required) → workspaceId READ FROM ApiKey.workspaceId
-  // (NOT from caller param — §2.3 luật âm), isSystem inherited from
-  // ApiKey.createdBy.User.isSystem. `scope` is the entitlement dimension.
+  // (NOT from caller param — §2.3 luật âm). Every key is workspace-scoped; no
+  // cross-tenant bypass (D464). `scope` is the entitlement dimension.
   // ⇒ authn (bearer + key state) + ent (scope) + ws (from key metadata).
   requireApiKey: ['authn', 'ent', 'ws'],
 
-  // entitlements.ts:63-71 · getSession() null → 404 opaque · isSystem bypass ·
-  // else workspaceHasFeature(wsId, featureKey) → 404 opaque + recordProbe.
-  // `wsId` resolved from getEffectiveRole(session) on the server (not caller).
-  // isSystem is a bypass shortcut, NOT a role-tier check for non-SYSTEM users.
+  // entitlements.ts · getSession() null → 404 · session.isElevated bypass ·
+  // else workspaceHasFeature(wsId, featureKey) → 404 (product-entitlement gate
+  // KEEPS 404 · D471, not a stealth tell). `wsId` resolved from
+  // getEffectiveRole(session) on the server (not caller). isElevated is a
+  // capability bypass, NOT a role-tier check.
   // ⇒ authn (session verify) + ent (feature flag lookup).
   checkFeatureApi: ['authn', 'ent'],
 
@@ -573,11 +574,11 @@ const HELPER_LOCKS = {
   // ⇒ authn (env-secret verify).
   checkCronToken: ['authn'],
 
-  // K14z-γ-1b (D168 · 20/08) · auth.ts:142-163 · nhà chung URL-scoped cho
-  // /api/workspaces/[id]/*: getSession null → 401 · isSystem bypass · else
-  // Membership(session.sub, wsIdFromUrl) findUnique → !m || !hasAtLeast(role, min)
-  // → 403 opaque. wsIdFromUrl là caller-supplied nhưng min là caller-supplied
-  // role FLOOR + Membership lookup neo (session.sub, wsIdFromUrl) — vẫn là
+  // K14z-γ-1b (D168 · 20/08) · auth.ts · nhà chung URL-scoped cho
+  // /api/workspaces/[id]/*: getSession null → 401 · else Membership(session.sub,
+  // wsIdFromUrl) findUnique → !m → 404 (cross-tenant isolation · D465) ·
+  // !hasAtLeast(role, min) → 403 (D472). wsIdFromUrl là caller-supplied nhưng
+  // min là role FLOOR + Membership lookup neo (session.sub, wsIdFromUrl) — vẫn là
   // ws-scope enforced (không phải role STRING caller đưa vào). ⇒ authn (session
   // verify) + role (tier gate) + ws (membership at URL-scoped ws).
   checkApiRoleForWorkspace: ['authn', 'role', 'ws'],

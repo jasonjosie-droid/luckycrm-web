@@ -3,7 +3,7 @@
 // Bối cảnh cách MẠNG (D183·D184 · Jason chốt 22/08):
 //   Trước khối này: `ROLE_DEFAULT_GRANTS` là SÀN CỨNG RUNTIME —
 //   `computeEffectivePermissions = ROLE_DEFAULT_GRANTS[vai] ∪ Permission-rows`
-//   (phép hợp). Hệ quả đo được: FOUNDER_DEFAULTS = 21 ⇒ Mastermind "bỏ tick"
+//   (phép hợp). Hệ quả đo được: FOUNDER_DEFAULTS = 21 ⇒ elevated "bỏ tick"
 //   trong PC v2 KHÔNG có tác dụng (mâu thuẫn D75 nguyên văn *"tick/bỏ tick"*).
 //
 //   Sau §HF-GRANT-MODEL: file này thành **BẢNG SEED** — được `seed.mjs` +
@@ -18,7 +18,7 @@
 //   ở `access.ts` lọc CID độc lập với quyền.
 //
 // D67: "FOUNDER trở lên LUÔN THẤY 6 công cụ" — nay diễn đạt như SEED (Founder
-// mới TẠO ra sẵn 7 khoá tools; Mastermind bỏ tick sau đó thu được thật).
+// mới TẠO ra sẵn 7 khoá tools; elevated bỏ tick sau đó thu được thật).
 // D169 vế 3: giữ scope β1 — β2 UI đọc bảng này để pre-fill ma trận.
 
 import type { PermissionKey } from './registry';

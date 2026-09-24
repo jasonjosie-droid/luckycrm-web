@@ -1,27 +1,21 @@
 import { requireSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { listMemberships, resolveActiveWorkspace } from '@/lib/workspace';
-import { SYSTEM_ROOT_SLUG } from '@/lib/lpp-token';
-import { filterVisibleWorkspaces } from '@/lib/workspace-visibility.mjs';
 import WorkspacesClient from './WorkspacesClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function WorkspacesPage() {
   const session = await requireSession();
-  const [raw, active] = await Promise.all([
+  // Block 5 (D469): the hidden system-root workspace is deleted — no slug to
+  // hide; `memberships` are the user's real memberships (membership-scoped).
+  const [memberships, active] = await Promise.all([
     listMemberships(session.sub),
     resolveActiveWorkspace(session),
   ]);
 
   // isElevated here drives only UI/capability (elevated badge · create gate) — 2b.
   const isElevated = session.isElevated === true;
-  // K12 · D97 (2026-08-16): giấu `system-root` khỏi Founder ở SERVER.
-  const memberships = filterVisibleWorkspaces(
-    raw,
-    (m) => m.workspace.slug,
-    { isElevated, hiddenSlug: SYSTEM_ROOT_SLUG },
-  );
   // D464 (Block 2a · cross-tenant removal): removed the SYSTEM all-workspaces
   // admin list — an elevated session no longer sees every tenant's workspace.
   // It manages only workspaces it holds a membership in (via `memberships`).

@@ -18,7 +18,7 @@ type LogRow = {
 };
 
 // D78 (2026-08-14): trang mở cho FOUNDER trở lên. Block 3 (D466): chạm DUY NHẤT
-// `prisma.auditLog` — sổ audit DUY NHẤT; nhánh SystemAuditLog (Mastermind-only) đã bỏ.
+// `prisma.auditLog` — sổ audit DUY NHẤT; nhánh SystemAuditLog (SYSTEM-only) đã bỏ.
 export default async function AuditLogPage({ searchParams }: { searchParams: Promise<FilterParams> }) {
   await requireRole('FOUNDER');
   const sp = await searchParams;
@@ -99,6 +99,6 @@ function LogTable({ rows }: { rows: LogRow[] }) {
   );
 }
 
-// Block 3 (D466): the Mastermind-only `MastermindSection` reader (its
+// Block 3 (D466): the SYSTEM-only elevated audit-section reader (its
 // `prisma.systemAuditLog.findMany`) is removed together with the SystemAuditLog
 // table — /audit-log now shows the one AuditLog surface for FOUNDER+.

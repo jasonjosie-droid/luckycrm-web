@@ -119,6 +119,10 @@
 {"from":"scripts/build-offer-tree-from-topads.mjs","fromType":"script","to":"GoogleAdsAccount","toType":"model","kind":"db"}
 {"from":"scripts/dedupe-billing-snapshots.mjs","fromType":"script","to":"BillingSnapshot","toType":"model","kind":"db"}
 {"from":"scripts/dedupe-billing-snapshots.mjs","fromType":"script","to":"GoogleAdsAccount","toType":"model","kind":"db"}
+{"from":"scripts/delete-system-root-workspace.mjs","fromType":"script","to":"AffiliateOffer","toType":"model","kind":"db"}
+{"from":"scripts/delete-system-root-workspace.mjs","fromType":"script","to":"OfferProfileParticipation","toType":"model","kind":"db"}
+{"from":"scripts/delete-system-root-workspace.mjs","fromType":"script","to":"RefLink","toType":"model","kind":"db"}
+{"from":"scripts/delete-system-root-workspace.mjs","fromType":"script","to":"Workspace","toType":"model","kind":"db"}
 {"from":"scripts/import-research-sheet.mjs","fromType":"script","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"scripts/purge-test-commissions.mjs","fromType":"script","to":"CommissionEntry","toType":"model","kind":"db"}
 {"from":"scripts/recon-ref-from-topads.mjs","fromType":"script","to":"GoogleAdsAccount","toType":"model","kind":"db"}
@@ -974,7 +978,6 @@
 {"from":"/workspaces","fromType":"page","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"/workspaces","fromType":"page","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"/workspaces","fromType":"page","to":"src/lib/db.ts","toType":"lib","kind":"import"}
-{"from":"/workspaces","fromType":"page","to":"src/lib/lpp-token.ts","toType":"lib","kind":"import"}
 {"from":"/workspaces","fromType":"page","to":"src/lib/workspace.ts","toType":"lib","kind":"import"}
 {"from":"src/components/accordion/AccordionListView.tsx","fromType":"component","to":"src/components/shell/icons.tsx","toType":"component","kind":"import"}
 {"from":"src/components/analytics-hub/AiPanel.tsx","fromType":"component","to":"src/components/analytics-hub/AnalyticsHubShell.tsx","toType":"component","kind":"import","typeOnly":true}
@@ -1205,11 +1208,11 @@
 {"from":"src/lib/api-keys.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/audit.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/audit.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/audit.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
-{"from":"src/lib/audit/mastermind-events.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/audit/structured-meta.d.mts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/audit/structured-meta.mjs","fromType":"lib","to":"src/lib/audit.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/audit/view-mode-events.ts","fromType":"lib","to":"src/lib/audit.ts","toType":"lib","kind":"import"}
+{"from":"src/lib/audit/view-mode-events.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
+{"from":"src/lib/audit/view-mode-events.ts","fromType":"lib","to":"src/lib/view-mode.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/auth-contract.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/auth-contract.ts","fromType":"lib","to":"src/lib/contract-types.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/auth.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
@@ -1336,7 +1339,6 @@
 {"from":"src/lib/deep-sync-ingest.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/effective-workspace-lookup.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/effective-workspace-lookup.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/effective-workspace-lookup.ts","fromType":"lib","to":"src/lib/lpp-token.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/email.ts","fromType":"lib","to":"src/lib/logger.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/employee-context.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/employee-context.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
@@ -1490,7 +1492,6 @@
 {"from":"src/lib/widget-data.ts","fromType":"lib","to":"src/lib/employee-context.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/workspace.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/workspace.ts","fromType":"lib","to":"src/lib/db.ts","toType":"lib","kind":"import"}
-{"from":"src/lib/workspace.ts","fromType":"lib","to":"src/lib/lpp-token.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ws-scope.ts","fromType":"lib","to":"src/lib/auth.ts","toType":"lib","kind":"import","typeOnly":true}
 {"from":"src/lib/ws-scope.ts","fromType":"lib","to":"src/lib/effective-workspace-lookup.ts","toType":"lib","kind":"import"}
 {"from":"src/lib/ws-scope.ts","fromType":"lib","to":"src/lib/ws-context.ts","toType":"lib","kind":"import"}

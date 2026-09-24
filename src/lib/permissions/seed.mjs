@@ -2,7 +2,7 @@
 //
 // Bối cảnh (D183·D184): trước khối này, `computeEffectivePermissions` merge
 // `ROLE_DEFAULT_GRANTS[vai] ∪ Permission-rows` (phép hợp) — hệ quả đo được:
-// FOUNDER_DEFAULTS = 21 quyền ⇒ Mastermind "bỏ tick" trong PC v2 KHÔNG có
+// FOUNDER_DEFAULTS = 21 quyền ⇒ elevated "bỏ tick" trong PC v2 KHÔNG có
 // tác dụng, mâu thuẫn D75. D183 chốt: đổi mặc-định-theo-vai từ SÀN CỨNG
 // RUNTIME → BỘ SEED KHI TẠO NGƯỜI. Quyền hiệu dụng = CHỈ hàng `Permission`.
 //

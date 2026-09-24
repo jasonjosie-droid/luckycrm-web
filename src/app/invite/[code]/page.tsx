@@ -12,7 +12,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
       // K13 · V4 · workspace có thể null (chế độ 2 · D121c).
       workspace: { select: { id: true, name: true, slug: true } },
       // D124c (17/08) · trang SSR chạy TRƯỚC login ⇒ vô danh ⇒ chỉ trả `name`,
-      // cắt `email` (chạm D46: Mastermind ẩn). Song hành cắt ở endpoint route.ts.
+      // cắt `email` (chạm D46: SYSTEM ẩn). Song hành cắt ở endpoint route.ts.
       invitedBy: { select: { name: true } },
     },
   });

@@ -146,7 +146,7 @@ export async function listOffers(
   // §K6-β3-b · D170·D171 · CỬA 1 · wsId TỪ PHIÊN (không nhận wsId ngoài).
   // Đọc Permission bảng cho permKey 'commission' — D044 Metrics · §HF-GRANT-
   // MODEL "vắng hàng = TỪ CHỐI" cover tất cả bậc vai. Thay hard-code hasWsRole
-  // ⇒ Mastermind bỏ tick commission ⇒ LEADER mất mask ngay (β3-a foundation).
+  // ⇒ elevated bỏ tick commission ⇒ LEADER mất mask ngay (β3-a foundation).
   const showMoney = await hasPermission(session, 'commission');
 
   const items = rows.map((r) => ({

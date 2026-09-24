@@ -17,7 +17,6 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { prisma } from './db';
 import type { Session } from './auth';
-import { SYSTEM_ROOT_SLUG } from './lpp-token';
 import { pickEffectiveWorkspace } from './effective-workspace.mjs';
 
 const WORKSPACE_COOKIE = 'lucky_workspace';
@@ -34,18 +33,16 @@ async function readCookieWsId(): Promise<number | null> {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-// D109·D110: NGUỒN DUY NHẤT giải mã workspace hiệu dụng.
-// - isElevated (D464 · Block 2a): TRA membership như non-SYSTEM — cookie được
-//   VALIDATE theo membership (không còn tin cookie thô = lỗ cross-tenant cũ),
-//   nhưng pickEffectiveWorkspace giữ wsRole 'SYSTEM' (role-tier = Block 2b).
-// - non-SYSTEM: lọc SYSTEM_ROOT_SLUG cả hai nhánh (cookie-match + fallback).
+// D109·D110: NGUỒN DUY NHẤT giải mã workspace hiệu dụng. Cookie được VALIDATE
+// theo membership (không tin cookie thô = lỗ cross-tenant cũ · D464), wsRole =
+// VAI THẬT của membership (D470 · D458 — không có tier trên FOUNDER). Block 5
+// (D469) xoá workspace ẩn system-root ⇒ không còn slug nào để lọc.
 //
 // PERF-01α · V1 · React cache() dedupe cùng session trong 1 request. auth.ts
 // getEffectiveRole gọi hàm này ⇒ mọi RSC caller chia sẻ 1 lần DB findMany.
 export const resolveEffectiveWorkspaceId = cache(
   async (session: Session): Promise<EffectiveWorkspaceRole> => {
     const cookieWsId = await readCookieWsId();
-    const isElevated = !!session.isElevated;
     try {
       const raw = await prisma.membership.findMany({
         where: { userId: session.sub },
@@ -56,15 +53,9 @@ export const resolveEffectiveWorkspaceId = cache(
           workspace: { select: { id: true, slug: true } },
         },
       });
-      return pickEffectiveWorkspace({
-        isElevated,
-        cookieWsId,
-        memberships: raw,
-        hiddenSlug: SYSTEM_ROOT_SLUG,
-      });
+      return pickEffectiveWorkspace({ cookieWsId, memberships: raw });
     } catch {
-      // Deny fail-safe — không giải được workspace ⇒ không có wsRole (kể cả
-      // elevated · D458 Block 2b: không còn wsRole 'SYSTEM').
+      // Deny fail-safe — không giải được workspace ⇒ không có wsRole.
       return { wsId: null, wsRole: null };
     }
   },

@@ -140,7 +140,7 @@ async function buildContext(session: Session, opts: CockpitFetchOptions): Promis
   // §K6-β3-b · D170·D171 · CỬA 1 · wsId TỪ PHIÊN. Đọc Permission bảng cho
   // permKey 'commission' (D044 Metrics · STAFF_MASKED_KEYS 10 field ở
   // cockpit/mask.ts đều thuộc commission cluster). Thay hard-code
-  // `role !== 'STAFF'` ⇒ Mastermind revoke commission ⇒ mất mask ngay.
+  // `role !== 'STAFF'` ⇒ elevated revoke commission ⇒ mất mask ngay.
   const moneyVisible = await hasPermission(session, 'commission');
   // §K6-β3-b-2 · D226 · permKey `totalBonus` gate — orthogonal với commission.
   const totalBonusVisible = await hasPermission(session, 'totalBonus');

@@ -28,7 +28,7 @@ check(/hasWsRole\s*\(\s*session\s*,\s*'FOUNDER'\s*\)/.test(pageSrc), "(a1) ident
 check(/return <Forbidden\b/.test(pageSrc) && !/notFound\(\)/.test(pageSrc), '(a2) non-Founder → <Forbidden/> 403 (Block 3 · D465/D471 flipped the opaque 404 to an honest 403 render)');
 check(!/user\??\.isSystem/.test(pageSrc), '(a3) page NO LONGER reads User.isSystem for eligibility (D468)');
 check(/hasWsRole\s*\(\s*session\s*,\s*'FOUNDER'\s*\)/.test(routeSrc), "(a4) identity-reveal route eligibility = hasWsRole('FOUNDER')");
-check(/systemStepUpSecret/.test(routeSrc), '(a5) step-up 2FA secret KEPT (systemStepUpSecret · Block 5 renames the @map column)');
+check(/stepUpSecret/.test(routeSrc), '(a5) step-up 2FA secret KEPT (renamed field stepUpSecret · Block 5 renamed the @map column mastermindSecret→stepUpSecret · D473/D462)');
 
 // ── (b) requireElevated / checkElevatedApi gate on session.isElevated ────────
 const authSrc = read('src/lib/auth.ts');
@@ -49,9 +49,9 @@ check(!/if\s*\(\s*session\.isElevated\s*\)\s*return\s+true/.test(authCode), '(c4
     { workspace: { id: 2, slug: 'ck' }, role: 'FOUNDER', isDefault: true },
     { workspace: { id: 3, slug: 'gb' }, role: 'LEADER', isDefault: false },
   ];
-  const rF = pickEffectiveWorkspace({ isElevated: true, cookieWsId: 2, memberships: mem, hiddenSlug: 'system-root' });
+  const rF = pickEffectiveWorkspace({ cookieWsId: 2, memberships: mem });
   check(rF.wsId === 2 && rF.wsRole === 'FOUNDER', '(c5) elevated in a ws where member=FOUNDER ⇒ wsRole FOUNDER (real role, no SYSTEM stamp)');
-  const rL = pickEffectiveWorkspace({ isElevated: true, cookieWsId: 3, memberships: mem, hiddenSlug: 'system-root' });
+  const rL = pickEffectiveWorkspace({ cookieWsId: 3, memberships: mem });
   check(rL.wsId === 3 && rL.wsRole === 'LEADER', '(c6) elevated in a ws where member=LEADER ⇒ wsRole LEADER (edge case: acts as LEADER there, D458)');
 }
 

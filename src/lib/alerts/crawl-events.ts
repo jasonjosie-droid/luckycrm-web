@@ -4,13 +4,13 @@
 import { emitEvent } from '../event-bus';
 import { prisma } from '../db';
 // K11 (D95): dẫn xuất danh sách vai TỪ ROLE_RANK — không gõ tay tên vai vào code alert.
-// Ngưỡng FOUNDER: chỉ Founder mới nhận thông báo crawl (Mastermind cover riêng qua isElevated).
+// Ngưỡng FOUNDER: chỉ Founder mới nhận thông báo crawl (elevated cover riêng qua isElevated).
 import { ROLE_RANK, hasAtLeastRank } from '../role-rank.mjs';
 
 const NEW_THRESHOLD = 5;    // ≥5 offer mới → notify
 const DEAD_THRESHOLD = 3;   // ≥3 offer dead → notify
 
-// K11: danh sách bậc ≥ FOUNDER trong thang (bao gồm cả SYSTEM để Mastermind cover).
+// K11: danh sách bậc ≥ FOUNDER trong thang (bao gồm cả SYSTEM để elevated cover).
 // Dẫn xuất một lần từ ROLE_RANK — thêm bậc mới không phải cập nhật ở đây.
 const NOTIFY_ROLES = Object.keys(ROLE_RANK).filter((r) => hasAtLeastRank(r, 'FOUNDER'));
 

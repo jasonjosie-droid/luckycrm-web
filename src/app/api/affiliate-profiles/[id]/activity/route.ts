@@ -15,7 +15,7 @@
 // rows where change pair MUST render as `•••`. This route returns the raw
 // row + classifier output; downstream renderer applies mask.
 //
-// SystemAuditLog NEVER queried (D045 · D078). No Mastermind rows leak here.
+// SystemAuditLog NEVER queried (D045 · D078). No SYSTEM-tier rows leak here.
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';

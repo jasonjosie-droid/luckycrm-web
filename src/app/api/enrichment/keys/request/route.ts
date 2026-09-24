@@ -13,7 +13,7 @@
 // not backfilled to memberships that predate the K-TRAFFIC-V2-β landing (15fbf38
 // on 12/09). FOUNDER role bypass here mirrors D394 semantic ("Founder mặc định có"),
 // scoped to this capability + this route family. LEADER still runs the full
-// Permission-rows check (D75 unchanged — Mastermind can still un-tick a LEADER).
+// Permission-rows check (D75 unchanged — an elevated Founder can still un-tick a LEADER).
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';

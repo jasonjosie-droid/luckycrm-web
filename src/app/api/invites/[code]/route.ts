@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 // Public read — used by /invite/[code] landing page to preview invite context.
 // D124 (17/08): cửa VÔ DANH ⇒ chỉ trả thứ người nhận BUỘC PHẢI BIẾT để hành động.
 // Cắt ở đây (không phải ẩn ở UI): email + id người mời KHÔNG rời DB · số lượt còn
-// lại KHÔNG lộ chi tiết cơ chế cho khách vô danh. Chạm D46 (Mastermind hidden).
+// lại KHÔNG lộ chi tiết cơ chế cho khách vô danh. Chạm D46 (SYSTEM hidden).
 export async function GET(_req: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const invite = await prisma.invite.findUnique({
