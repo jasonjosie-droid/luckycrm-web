@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-24T11:50:38+07:00",
-  "gitSha": "6045155f",
+  "generatedAt": "2026-09-24T12:14:52+07:00",
+  "gitSha": "69510ca4",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
     "models": 104,
-    "libs": 224,
+    "libs": 225,
     "navItems": 52,
     "lppFiles": 114,
     "lppBackground": 26,
@@ -14,19 +14,19 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 314,
-    "edges": 1494,
+    "edges": 1496,
     "gates": 315,
     "unmappedSources": 0,
     "duplicateSymbols": 127,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3850,
-    "totalLoadGate": 384,
-    "totalLoadTotal": 4234,
+    "totalLoadEdge": 3856,
+    "totalLoadGate": 383,
+    "totalLoadTotal": 4239,
     "playbookBasenameConflict": 0,
-    "found": 715,
-    "scanned": 715,
+    "found": 718,
+    "scanned": 718,
     "unreadable": 0
   },
   "pages": [
@@ -348,7 +348,7 @@
     {
       "href": "/settings/identity-reveal",
       "file": "src/app/(dash)/settings/identity-reveal/page.tsx",
-      "hash": "794e4b64"
+      "hash": "04da6e06"
     },
     {
       "href": "/settings/mail-resources",
@@ -388,7 +388,7 @@
     {
       "href": "/treasury/fund",
       "file": "src/app/(dash)/treasury/fund/page.tsx",
-      "hash": "3044a552"
+      "hash": "920e4189"
     },
     {
       "href": "/treasury/reconciliation",
@@ -699,7 +699,7 @@
     {
       "path": "/api/ai/grants",
       "file": "src/app/api/ai/grants/route.ts",
-      "hash": "3922a35d",
+      "hash": "c710c05b",
       "methods": [
         "GET",
         "POST"
@@ -808,7 +808,7 @@
     {
       "path": "/api/analytics-hub/export",
       "file": "src/app/api/analytics-hub/export/route.ts",
-      "hash": "25fab213",
+      "hash": "f965ea3d",
       "methods": [
         "GET",
         "POST"
@@ -857,7 +857,7 @@
     {
       "path": "/api/api-keys",
       "file": "src/app/api/api-keys/route.ts",
-      "hash": "c336b3c4",
+      "hash": "9515356f",
       "methods": [
         "GET",
         "POST"
@@ -866,7 +866,7 @@
     {
       "path": "/api/api-keys/[id]",
       "file": "src/app/api/api-keys/[id]/route.ts",
-      "hash": "850adcc8",
+      "hash": "f5aec9c7",
       "methods": [
         "DELETE"
       ]
@@ -964,7 +964,7 @@
     {
       "path": "/api/auth/verify-otp",
       "file": "src/app/api/auth/verify-otp/route.ts",
-      "hash": "2f41fe70",
+      "hash": "dc9e9767",
       "methods": [
         "POST"
       ]
@@ -1152,7 +1152,7 @@
     {
       "path": "/api/crawler-tokens",
       "file": "src/app/api/crawler-tokens/route.ts",
-      "hash": "967c71e8",
+      "hash": "574d9f04",
       "methods": [
         "GET",
         "POST",
@@ -1527,7 +1527,7 @@
     {
       "path": "/api/invites/[code]",
       "file": "src/app/api/invites/[code]/route.ts",
-      "hash": "6f269d45",
+      "hash": "d434ab4d",
       "methods": [
         "GET",
         "DELETE"
@@ -1561,7 +1561,7 @@
     {
       "path": "/api/lpp-tokens/[id]",
       "file": "src/app/api/lpp-tokens/[id]/route.ts",
-      "hash": "154e1486",
+      "hash": "15f01e39",
       "methods": [
         "DELETE"
       ]
@@ -1569,7 +1569,7 @@
     {
       "path": "/api/lpp/2fa-code",
       "file": "src/app/api/lpp/2fa-code/route.ts",
-      "hash": "19a005f3",
+      "hash": "9c8d346d",
       "methods": [
         "POST",
         "OPTIONS"
@@ -1621,7 +1621,7 @@
     {
       "path": "/api/mail-resources",
       "file": "src/app/api/mail-resources/route.ts",
-      "hash": "5b6f594e",
+      "hash": "994e19e2",
       "methods": [
         "GET",
         "POST"
@@ -1630,7 +1630,7 @@
     {
       "path": "/api/mail-resources/[id]",
       "file": "src/app/api/mail-resources/[id]/route.ts",
-      "hash": "3384aa73",
+      "hash": "8bca851c",
       "methods": [
         "GET",
         "PATCH",
@@ -1640,7 +1640,7 @@
     {
       "path": "/api/mail-resources/[id]/assignments",
       "file": "src/app/api/mail-resources/[id]/assignments/route.ts",
-      "hash": "4738e524",
+      "hash": "20bc1cd8",
       "methods": [
         "POST",
         "DELETE"
@@ -1649,7 +1649,7 @@
     {
       "path": "/api/mail-resources/import",
       "file": "src/app/api/mail-resources/import/route.ts",
-      "hash": "32cc503c",
+      "hash": "546673ee",
       "methods": [
         "POST"
       ]
@@ -1853,7 +1853,7 @@
     {
       "path": "/api/proxy-pool",
       "file": "src/app/api/proxy-pool/route.ts",
-      "hash": "7b6f9de3",
+      "hash": "4fdd1d96",
       "methods": [
         "GET",
         "POST",
@@ -1914,7 +1914,7 @@
     {
       "path": "/api/schedule",
       "file": "src/app/api/schedule/route.ts",
-      "hash": "afba4bea",
+      "hash": "90bc1387",
       "methods": [
         "GET",
         "POST"
@@ -1931,7 +1931,7 @@
     {
       "path": "/api/settings/identity-reveal",
       "file": "src/app/api/settings/identity-reveal/route.ts",
-      "hash": "594599dc",
+      "hash": "dba6b4be",
       "methods": [
         "GET",
         "POST",
@@ -1985,7 +1985,7 @@
     {
       "path": "/api/storage-stats",
       "file": "src/app/api/storage-stats/route.ts",
-      "hash": "ca3da23b",
+      "hash": "6830eff7",
       "methods": [
         "GET"
       ]
@@ -2011,7 +2011,7 @@
     {
       "path": "/api/telegram",
       "file": "src/app/api/telegram/route.ts",
-      "hash": "09e3f679",
+      "hash": "cbf971ba",
       "methods": [
         "GET",
         "POST"
@@ -2029,7 +2029,7 @@
     {
       "path": "/api/telegram/test",
       "file": "src/app/api/telegram/test/route.ts",
-      "hash": "74a2f124",
+      "hash": "1262f315",
       "methods": [
         "POST"
       ]
@@ -2045,7 +2045,7 @@
     {
       "path": "/api/traffic-batches",
       "file": "src/app/api/traffic-batches/route.ts",
-      "hash": "91f4f0ad",
+      "hash": "95dde642",
       "methods": [
         "GET",
         "POST",
@@ -2125,7 +2125,7 @@
     {
       "path": "/api/treasury/custody/[id]",
       "file": "src/app/api/treasury/custody/[id]/route.ts",
-      "hash": "54cfb9f8",
+      "hash": "953dc715",
       "methods": [
         "DELETE"
       ]
@@ -2142,7 +2142,7 @@
     {
       "path": "/api/treasury/expense/[id]",
       "file": "src/app/api/treasury/expense/[id]/route.ts",
-      "hash": "7265af39",
+      "hash": "71973ebc",
       "methods": [
         "DELETE"
       ]
@@ -2159,7 +2159,7 @@
     {
       "path": "/api/treasury/fund/[id]",
       "file": "src/app/api/treasury/fund/[id]/route.ts",
-      "hash": "b6ec0c61",
+      "hash": "fa7984f0",
       "methods": [
         "DELETE"
       ]
@@ -2202,7 +2202,7 @@
     {
       "path": "/api/treasury/topup/[id]",
       "file": "src/app/api/treasury/topup/[id]/route.ts",
-      "hash": "ae8858d1",
+      "hash": "e750c8f7",
       "methods": [
         "PATCH",
         "DELETE"
@@ -2239,7 +2239,7 @@
     {
       "path": "/api/users",
       "file": "src/app/api/users/route.ts",
-      "hash": "8a979f15",
+      "hash": "a6eee1d6",
       "methods": [
         "GET"
       ]
@@ -2247,7 +2247,7 @@
     {
       "path": "/api/users/[id]",
       "file": "src/app/api/users/[id]/route.ts",
-      "hash": "dcbbd4bb",
+      "hash": "b4f5b4e2",
       "methods": [
         "PUT",
         "DELETE"
@@ -3282,7 +3282,7 @@
     {
       "path": "src/lib/access/crawler-gate.ts",
       "loc": 33,
-      "hash": "6425c5ce"
+      "hash": "17f18d6d"
     },
     {
       "path": "src/lib/access/extract-domains-gate.ts",
@@ -3316,8 +3316,8 @@
     },
     {
       "path": "src/lib/affiliate-profile/handover.ts",
-      "loc": 226,
-      "hash": "0e1b571d"
+      "loc": 224,
+      "hash": "9b20577c"
     },
     {
       "path": "src/lib/ai/analyze.ts",
@@ -3551,13 +3551,13 @@
     },
     {
       "path": "src/lib/auth-contract.ts",
-      "loc": 283,
-      "hash": "4475a518"
+      "loc": 284,
+      "hash": "d8e5ff49"
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 242,
-      "hash": "11445317"
+      "loc": 277,
+      "hash": "c78abaeb"
     },
     {
       "path": "src/lib/avatar-hash.ts",
@@ -3622,7 +3622,7 @@
     {
       "path": "src/lib/close-book/can-clear-close-book-lock.ts",
       "loc": 84,
-      "hash": "f037be8b"
+      "hash": "c1a9a105"
     },
     {
       "path": "src/lib/close-book/period-writer.ts",
@@ -3985,9 +3985,14 @@
       "hash": "785f1824"
     },
     {
+      "path": "src/lib/founder-account.ts",
+      "loc": 19,
+      "hash": "cefb6c93"
+    },
+    {
       "path": "src/lib/founder-powers-server.ts",
-      "loc": 51,
-      "hash": "31bc1eda"
+      "loc": 59,
+      "hash": "eabb7806"
     },
     {
       "path": "src/lib/founder-powers.ts",
@@ -4042,7 +4047,7 @@
     {
       "path": "src/lib/mail-resource-acl.ts",
       "loc": 78,
-      "hash": "dac39c2c"
+      "hash": "80be75ca"
     },
     {
       "path": "src/lib/money-risk.ts",
@@ -4112,7 +4117,7 @@
     {
       "path": "src/lib/offers/scanner-picker.ts",
       "loc": 100,
-      "hash": "a4613484"
+      "hash": "647a0ea9"
     },
     {
       "path": "src/lib/otp.ts",
@@ -4381,8 +4386,8 @@
     },
     {
       "path": "src/lib/workspace.ts",
-      "loc": 84,
-      "hash": "6698dac7"
+      "loc": 86,
+      "hash": "cfd6420f"
     },
     {
       "path": "src/lib/ws-context.ts",
@@ -8661,6 +8666,13 @@
       "from": "src/lib/entitlements.ts",
       "fromType": "lib",
       "to": "FeatureGrant",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/founder-account.ts",
+      "fromType": "lib",
+      "to": "Membership",
       "toType": "model",
       "kind": "db"
     },
@@ -16801,6 +16813,13 @@
       "kind": "import"
     },
     {
+      "from": "src/lib/founder-account.ts",
+      "fromType": "lib",
+      "to": "src/lib/db.ts",
+      "toType": "lib",
+      "kind": "import"
+    },
+    {
       "from": "src/lib/founder-powers-server.ts",
       "fromType": "lib",
       "to": "src/lib/auth.ts",
@@ -17697,8 +17716,7 @@
       "fromType": "lib",
       "to": "src/lib/auth.ts",
       "toType": "lib",
-      "kind": "import",
-      "typeOnly": true
+      "kind": "import"
     },
     {
       "from": "src/lib/workspace.ts",
@@ -18553,12 +18571,12 @@
         "ws"
       ],
       "evidence": [
-        "helper:resolveEffectiveWorkspaceId@132"
+        "helper:resolveEffectiveWorkspaceId@135"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 48
+          "line": 51
         }
       ]
     },
@@ -18657,8 +18675,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireRole@11",
-        "helper:scopeWorkspaceId@15"
+        "helper:checkApiRole@12",
+        "helper:scopeWorkspaceId@18"
       ],
       "inlineSignals": []
     },
@@ -18674,8 +18692,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireRole@12",
-        "helper:scopeWorkspaceId@19"
+        "helper:checkApiRole@13",
+        "helper:scopeWorkspaceId@22"
       ],
       "inlineSignals": []
     },
@@ -20085,7 +20103,7 @@
       ],
       "evidence": [
         "helper:requireSession@15",
-        "helper:checkApiRoleForWorkspace@26"
+        "helper:checkApiRoleForWorkspace@27"
       ],
       "inlineSignals": []
     },
@@ -20775,25 +20793,25 @@
       "nodeType": "api",
       "file": "src/app/api/settings/identity-reveal/route.ts",
       "publicPolicy": null,
-      "gateStyle": "inline-nghi",
-      "locks": [],
+      "gateStyle": "helper",
+      "locks": [
+        "ws"
+      ],
       "evidence": [
-        "inline:getSession@28",
-        "inline:getSession@42",
-        "inline:getSession@77"
+        "helper:resolveEffectiveWorkspaceId@76"
       ],
       "inlineSignals": [
         {
           "signal": "getSession",
-          "line": 28
+          "line": 30
         },
         {
           "signal": "getSession",
-          "line": 42
+          "line": 46
         },
         {
           "signal": "getSession",
-          "line": 77
+          "line": 91
         }
       ]
     },
@@ -20997,7 +21015,7 @@
       ],
       "evidence": [
         "helper:requireSession@11",
-        "helper:scopeWorkspaceId@21"
+        "helper:scopeWorkspaceId@25"
       ],
       "inlineSignals": []
     },
@@ -21014,8 +21032,8 @@
       ],
       "evidence": [
         "helper:requireSession@14",
-        "helper:scopeWorkspaceId@20",
-        "helper:checkApiRole@30"
+        "helper:scopeWorkspaceId@15",
+        "helper:checkApiRole@29"
       ],
       "inlineSignals": []
     },
@@ -21453,8 +21471,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireRole@12",
-        "helper:resolveEffectiveWorkspaceId@28"
+        "helper:resolveEffectiveWorkspaceId@16",
+        "helper:checkApiRole@27"
       ],
       "inlineSignals": []
     },
@@ -21470,8 +21488,8 @@
         "ws"
       ],
       "evidence": [
-        "helper:requireRole@10",
-        "helper:resolveEffectiveWorkspaceId@12"
+        "helper:checkApiRole@11",
+        "helper:resolveEffectiveWorkspaceId@15"
       ],
       "inlineSignals": []
     },
@@ -26312,6 +26330,18 @@
       "nodeType": "lib"
     },
     {
+      "file": "src/lib/elevation-bound.d.mts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/elevation-bound.d.mts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/elevation-bound.mjs",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/elevation-bound.mjs",
+      "nodeType": "lib"
+    },
+    {
       "file": "src/lib/email.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/email.ts",
@@ -26489,6 +26519,12 @@
       "file": "src/lib/format.ts",
       "rule": "R4_LIB_FILE",
       "node": "src/lib/format.ts",
+      "nodeType": "lib"
+    },
+    {
+      "file": "src/lib/founder-account.ts",
+      "rule": "R4_LIB_FILE",
+      "node": "src/lib/founder-account.ts",
       "nodeType": "lib"
     },
     {
@@ -29394,7 +29430,7 @@
           },
           {
             "file": "src/lib/auth.ts",
-            "line": 31
+            "line": 54
           }
         ],
         "ruleRef": "R-DUP-SYMBOL@2026-08-20"
@@ -32482,9 +32518,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3850,
-    "gate": 384,
-    "total": 4234
+    "edge": 3856,
+    "gate": 383,
+    "total": 4239
   },
   "playbookBasenameConflict": []
 }

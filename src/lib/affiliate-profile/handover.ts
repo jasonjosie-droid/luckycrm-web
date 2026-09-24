@@ -18,9 +18,8 @@ import type { Session } from '@/lib/auth';
 type TxClient = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'>;
 
 // Ladder ordering used purely for downward-only handover check (D410).
-// Not a duplicate of role-rank.mjs — matches its ordering. D458 (Block 2b):
-// no tier above FOUNDER; an elevated caller bypasses this rank check via the
-// `session.isElevated` capability flag below, not via a 'SYSTEM' role.
+// Not a duplicate of role-rank.mjs — matches its ordering. D458/D470 (HF-1): no tier
+// above FOUNDER and no elevated override — every caller is ranked by its REAL role.
 const ROLE_RANK: Record<string, number> = {
   STAFF: 1,
   LEADER: 2,
@@ -103,9 +102,10 @@ export async function handoverProfile(
   if (!profile) return { ok: false, error: 'not-found', status: 404 };
   if (profile.status === 'ARCHIVED') return { ok: false, error: 'archived', status: 409 };
 
-  // Caller must have membership in the profile's workspace (SYSTEM bypass upstream).
+  // Caller must have membership in the profile's workspace — EVERY session, elevated
+  // included (D464 · HF-1: no cross-tenant handover).
   const callerRole = await roleOfUserInWorkspace(tx, session.sub, profile.workspaceId);
-  if (!callerRole && !session.isElevated) {
+  if (!callerRole) {
     return { ok: false, error: 'caller-not-in-workspace', status: 403 };
   }
   const targetRole = await roleOfUserInWorkspace(tx, targetUserId, profile.workspaceId);
@@ -113,13 +113,11 @@ export async function handoverProfile(
   if (targetUserId === profile.ownerUserId) {
     return { ok: false, error: 'target-is-current-owner', status: 400 };
   }
-  // D410 downward-only. SYSTEM callers bypass rank check (Mastermind override).
-  if (!session.isElevated) {
-    const callerRank = rankOf(callerRole!);
-    const targetRank = rankOf(targetRole);
-    if (targetRank >= callerRank) {
-      return { ok: false, error: 'handover-not-downward', status: 403 };
-    }
+  // D410 downward-only — by REAL membership rank for every caller (D470 · HF-1).
+  const callerRank = rankOf(callerRole);
+  const targetRank = rankOf(targetRole);
+  if (targetRank >= callerRank) {
+    return { ok: false, error: 'handover-not-downward', status: 403 };
   }
   const previousOwnerId = profile.ownerUserId;
   await tx.affiliateProfile.update({

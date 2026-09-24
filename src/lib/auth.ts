@@ -12,21 +12,44 @@ const CHALLENGE_COOKIE = 'lucky_2fa';
 // go-live-3f X1d (2026-08-03): dropped `employeeId?` claim from Session.
 // One User → N Employee (per workspace). Callers use getActiveEmployeeId(session)
 // from `./employee-context` to resolve the Employee row for the active workspace.
-export type Session = { sub: number; email: string; role: string; name: string; isElevated?: boolean; _elevExp?: number };
+export type Session = { sub: number; email: string; role: string; name: string; isElevated?: boolean; _elevExp?: number; _elevWs?: number };
 
 // P-D (2026-08-02): elevated-mode window. `isElevated` in a session is the
 // EPHEMERAL elevated state (default false — a plain FOUNDER). It flips true only after
 // step-up 2FA at /settings/identity-reveal, for ELEVATION_MS, then auto-downgrades.
-// User.isSystem (DB) is the persistent "may elevate" identity, never in the JWT
-// by default. (Login-default flip to false is a separate, later step — P-D.1b.)
+// Eligibility to elevate = FOUNDER role + the user's own step-up 2FA (D468) — no
+// DB identity flag. Every session starts non-elevated (login sets isElevated=false).
 export const ELEVATION_MS = 30 * 60 * 1000;
-export function elevatedSession(session: Session): Session {
-  return { ...session, isElevated: true, _elevExp: Date.now() + ELEVATION_MS };
+// D476 (HF-1): elevation is bound to the workspace where step-up completed —
+// `_elevWs` stamps it; getSession() downgrades whenever the active workspace differs.
+export function elevatedSession(session: Session, wsId: number): Session {
+  return { ...session, isElevated: true, _elevExp: Date.now() + ELEVATION_MS, _elevWs: wsId };
+}
+
+// D476 (HF-1): the plain, non-elevated form of a session (elevation claims stripped).
+export function plainSession(session: Session): Session {
+  const { _elevExp, _elevWs, ...rest } = session;
+  void _elevExp; void _elevWs;
+  return { ...rest, isElevated: false };
+}
+
+// Must match WORKSPACE_COOKIE in ./workspace + ./effective-workspace-lookup.
+const WORKSPACE_COOKIE = 'lucky_workspace';
+
+// D476 (HF-1) · sticky half: called by writeWorkspaceCookie() — the single write path
+// for every workspace change (switch · invite accept · first-workspace create). Moving
+// an elevated session to any workspace other than the stamped one re-signs it plain,
+// so switching back does NOT restore elevation (re-do step-up 2FA).
+export async function endElevationOnWorkspaceChange(nextWsId: number): Promise<void> {
+  const s = await getSession();
+  if (!s || !mustEndElevationOnWrite(s, nextWsId)) return;
+  await setSessionCookie(await signSession(plainSession(s)));
 }
 
 // K11 (D93·D95): thang 3 bậc. Nguồn thuần ở role-rank.mjs
 // (client-safe · không I/O) — auth.ts wrap để giữ type Role + hasAtLeast hỏng-đóng.
 import { ROLES_LADDER, ROLE_RANK, hasAtLeastRank } from './role-rank.mjs';
+import { elevationHolds, mustEndElevationOnWrite } from './elevation-bound.mjs';
 export { ROLE_RANK };
 export const ROLES = ROLES_LADDER;
 export type Role = (typeof ROLES_LADDER)[number];
@@ -109,6 +132,12 @@ export const getSession = cache(async (): Promise<Session | null> => {
     // P-D: expired elevation → downgrade to FOUNDER on read (isElevated
     // false). Sessions with no _elevExp (e.g. normal login) are unaffected.
     if (s.isElevated && s._elevExp && s._elevExp < Date.now()) {
+      return { ...s, isElevated: false };
+    }
+    // D476 (HF-1) · read-time half: elevation is valid ONLY in the workspace where
+    // step-up completed. No stamp, or an active-workspace cookie that differs from it
+    // ⇒ downgrade (fail-closed). Every isElevated consumer inherits this bound.
+    if (s.isElevated && !elevationHolds(s, c.get(WORKSPACE_COOKIE)?.value)) {
       return { ...s, isElevated: false };
     }
     return s;
@@ -196,9 +225,15 @@ export async function checkElevated(label?: string): Promise<Session | null> {
   return s.isElevated ? s : null;
 }
 
+// D472 (HF-1): authn ≠ role — no session → 401, authenticated-but-unelevated → 403.
 export async function checkElevatedApi(label?: string): Promise<Session | Response> {
   const s = await getSession();
-  if (!s || !s.isElevated) {
+  if (!s) {
+    return new Response(JSON.stringify({ ok: false, error: 'unauthorized' }), {
+      status: 401, headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (!s.isElevated) {
     return new Response(JSON.stringify({ ok: false, error: 'forbidden' }), {
       status: 403, headers: { 'Content-Type': 'application/json' },
     });

@@ -98,13 +98,16 @@ assert(!/nextUrl\.searchParams\.get\(['"]workspaceId['"]\)/.test(s),
 assert(!/searchParams\.get\(['"]workspaceId['"]\)/.test(s),
   '§e3 no `searchParams.get("workspaceId")` anywhere');
 
-console.log('\n▶ §f. clearAll SYSTEM branch untouched (§OVERRIDE-L)');
+// HF-1 (D464 · Master 4 ruling 24/09): clearAll stays an elevated capability but is
+// scoped to the caller's OWN workspace — the cross-tenant deleteMany({}) is gone.
+console.log('\n▶ §f. clearAll elevated branch — own-workspace scoped (HF-1 · D464)');
 assert(/session\?\.isElevated/.test(s),
-  '§f1 SYSTEM check `session?.isElevated` still present');
-assert(/prisma\.trafficBatch\.deleteMany\(\{\}\)/.test(s),
-  '§f2 clearAll body `deleteMany({})` still present');
-assert(/error:\s*['"]system-only['"]/.test(s),
-  '§f3 `system-only` 403 error string preserved');
+  '§f1 elevated capability check `session?.isElevated` still present');
+assert(!/prisma\.trafficBatch\.deleteMany\(\{\}\)/.test(s)
+  && /deleteMany\(\{\s*where:\s*\{\s*workspaceId:\s*wsId\s*\}\s*\}\)/.test(s),
+  '§f2 clearAll wipes ONLY the own workspace — no unscoped deleteMany({})');
+assert(!/error:\s*['"]system-only['"]/.test(s) && /error:\s*['"]forbidden['"]/.test(s),
+  '§f3 non-elevated caller gets a plain 403 `forbidden` (no `system-only` tell)');
 
 console.log('\n▶ §g. Deferred behavior tests (§Off-prompt-disclosure)');
 // This test is source-truth only per Master 4 phán (K-TESTING-DB-SCAFFOLD).

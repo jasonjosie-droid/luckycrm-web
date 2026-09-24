@@ -20,9 +20,8 @@ const LEADER_MIN: Role = 'LEADER';
 export default async function EmployeesLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
   const { wsRole } = await getEffectiveRole(session);
-  const canSeeLeaderboard =
-    session.isElevated
-    || (!!wsRole && hasAtLeast(wsRole, LEADER_MIN));
+  // D470 (HF-1): LEADER+ by REAL membership role — no isElevated override.
+  const canSeeLeaderboard = !!wsRole && hasAtLeast(wsRole, LEADER_MIN);
 
   return (
     <div>

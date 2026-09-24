@@ -42,18 +42,17 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ code:
   const invite = await prisma.invite.findUnique({ where: { code } });
   if (!invite) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 
-  if (!session.isElevated) {
-    // K13 · V4 (D121c): invite chế độ 2 (workspaceId = null) ⇒ chỉ người tạo hoặc SYSTEM revoke được.
-    // CẤM bịa workspaceId (⑤ · MASTER câu 1).
-    if (invite.workspaceId == null) {
-      if (invite.invitedById !== session.sub) {
-        return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
-      }
-    } else {
-      const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId: invite.workspaceId } } });
-      const canManage = !!m && hasAtLeast(m.role, 'LEADER');
-      if (!canManage) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  // D464/D470 (HF-1): the same rule for EVERY session — elevated included.
+  // K13 · V4 (D121c): invite chế độ 2 (workspaceId = null) ⇒ chỉ người tạo revoke được.
+  // CẤM bịa workspaceId (⑤ · MASTER câu 1).
+  if (invite.workspaceId == null) {
+    if (invite.invitedById !== session.sub) {
+      return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
     }
+  } else {
+    const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId: invite.workspaceId } } });
+    const canManage = !!m && hasAtLeast(m.role, 'LEADER');
+    if (!canManage) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
 
   await prisma.invite.update({ where: { code }, data: { revokedAt: new Date() } });

@@ -18,9 +18,9 @@ export function isElevated(session: Session): boolean {
   return !!session.isElevated;
 }
 
-// Ai được delete/rename tài nguyên? System super-user + FOUNDER (change management).
+// Ai được delete/rename tài nguyên? FOUNDER of the active workspace (change management).
+// D470 (HF-1): rank by REAL membership role — no isElevated override.
 export async function canManageMailResources(session: Session): Promise<boolean> {
-  if (session.isElevated) return true;
   const { wsRole } = await getEffectiveRole(session);
   return wsRole ? hasAtLeast(wsRole, 'FOUNDER') : false;
 }
@@ -32,8 +32,8 @@ export function canImportMailResources(_session: Session): boolean {
 
 // Map effective workspace role → MailResourceAssignment.assignedRole (auto-assign creator).
 // K11 (V7): 3 nhãn assignment đồng bộ tên với thang bậc — FOUNDER/LEADER/STAFF.
+// D470 (HF-1): the label follows the REAL membership role — no elevated stamp.
 export async function creatorAssignedRole(session: Session): Promise<'FOUNDER' | 'LEADER' | 'STAFF'> {
-  if (session.isElevated) return 'FOUNDER';
   const { wsRole } = await getEffectiveRole(session);
   const r = wsRole ?? '';
   if (r === 'FOUNDER') return 'FOUNDER';

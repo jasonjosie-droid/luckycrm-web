@@ -279,10 +279,12 @@ assert(
   /import\s*\{[^}]*(?:requireSession|getEffectiveRole|hasAtLeast)[^}]*\}\s*from\s*['"]@\/lib\/auth['"]/.test(layoutSrc),
   `(f-5-5) layout.tsx IMPORT requireSession + getEffectiveRole + hasAtLeast từ @/lib/auth`,
 );
-// Biểu thức HỆT page.tsx:31-33 — session.isElevated || hasAtLeast(wsRole, LEADER)
+// HF-1 (D470): LEADER+ by REAL membership role — the `session.isElevated ||` rank
+// override is gone (was: session.isElevated || (!!wsRole && hasAtLeast(wsRole, LEADER))).
 assert(
-  /session\.isElevated\s*\|\|\s*\(!!\s*wsRole\s*&&\s*hasAtLeast\s*\(\s*wsRole\s*,\s*(LEADER_MIN|['"]LEADER['"])\s*\)\s*\)/.test(layoutSrc),
-  `(f-5-6) layout.tsx tính canSeeLeaderboard = session.isElevated || (!!wsRole && hasAtLeast(wsRole, LEADER_MIN|'LEADER'))`,
+  /canSeeLeaderboard\s*=\s*!!\s*wsRole\s*&&\s*hasAtLeast\s*\(\s*wsRole\s*,\s*(LEADER_MIN|['"]LEADER['"])\s*\)/.test(layoutSrc)
+    && !/session\.isElevated/.test(layoutSrc.replace(/\/\/[^\n]*/g, '')),
+  `(f-5-6) layout.tsx tính canSeeLeaderboard = !!wsRole && hasAtLeast(wsRole, LEADER_MIN|'LEADER') — no isElevated override (D470)`,
 );
 // Layout truyền prop xuống TabBar
 assert(

@@ -90,25 +90,24 @@ export async function POST(req: Request) {
         });
         assignmentsCreated++;
       }
-      // Auto-assign creator (skip cho SYSTEM). Ensure creator luôn thấy row họ import.
-      if (!session.isElevated) {
-        const creatorRole = await creatorAssignedRole(session);
-        const dupSelf = await prisma.mailResourceAssignment.findFirst({
-          where: { mailResourceId: resourceId, userId: session.sub, assignedRole: creatorRole },
-          select: { id: true },
+      // Auto-assign creator — EVERY session, elevated included (D464 · HF-1: elevated no
+      // longer sees all resources, so the creator must hold an assignment to see the row).
+      const creatorRole = await creatorAssignedRole(session);
+      const dupSelf = await prisma.mailResourceAssignment.findFirst({
+        where: { mailResourceId: resourceId, userId: session.sub, assignedRole: creatorRole },
+        select: { id: true },
+      });
+      if (!dupSelf) {
+        await prisma.mailResourceAssignment.create({
+          data: {
+            mailResourceId: resourceId,
+            targetType: 'USER',
+            userId: session.sub,
+            assignedRole: creatorRole,
+            assignedBy: session.sub,
+          },
         });
-        if (!dupSelf) {
-          await prisma.mailResourceAssignment.create({
-            data: {
-              mailResourceId: resourceId,
-              targetType: 'USER',
-              userId: session.sub,
-              assignedRole: creatorRole,
-              assignedBy: session.sub,
-            },
-          });
-          assignmentsCreated++;
-        }
+        assignmentsCreated++;
       }
     } catch (err) {
       errors.push({ row: i + 1, error: String((err as Error).message).slice(0, 200) });

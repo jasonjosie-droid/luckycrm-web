@@ -1,4 +1,4 @@
-// GET /api/storage-stats — Postgres pg_stat table row + size (SYSTEM only).
+// GET /api/storage-stats — Postgres pg_stat table row + size (FOUNDER only).
 // Storage manager P9.C — thay thế IndexedDB pattern trong extension.
 
 import { NextResponse } from 'next/server';
@@ -13,7 +13,8 @@ type TableStat = { tableName: string; rowEstimate: number; sizeBytes: number; si
 export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  if (!session.isElevated && !(await hasWsRole(session, 'FOUNDER'))) {
+  // D470 (HF-1): rank gate by REAL membership role — no isElevated override.
+  if (!(await hasWsRole(session, 'FOUNDER'))) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
 

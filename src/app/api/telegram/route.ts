@@ -12,17 +12,16 @@ export const runtime = 'nodejs';
 
 export async function GET() {
   const session = await requireSession();
-  if (session.isElevated) {
-    const configs = await prisma.telegramConfig.findMany({ orderBy: { createdAt: 'asc' } });
-    // H4 fix: never leak raw botToken via API. Preview only.
-    return NextResponse.json({ ok: true, items: configs.map(maskTelegramRow) });
-  }
   const ws = await scopeWorkspaceId(session);
-  if (ws === -1) return NextResponse.json({ ok: true, items: [] });
-  const configs = await prisma.telegramConfig.findMany({
-    where: { workspaceId: ws },
-    orderBy: { createdAt: 'asc' },
-  });
+  // D464 (HF-1): workspace rows are scoped to the caller's OWN workspace for EVERY
+  // session — elevated no longer lists other tenants' configs. Elevated still sees the
+  // GLOBAL (workspaceId=null) rows: their fate is a pending Jason ruling (HF-1 HOLD).
+  const where = session.isElevated
+    ? { OR: [{ workspaceId: null }, ...(ws === -1 ? [] : [{ workspaceId: ws }])] }
+    : ws === -1 ? null : { workspaceId: ws };
+  if (!where) return NextResponse.json({ ok: true, items: [] });
+  const configs = await prisma.telegramConfig.findMany({ where, orderBy: { createdAt: 'asc' } });
+  // H4 fix: never leak raw botToken via API. Preview only.
   return NextResponse.json({ ok: true, items: configs.map(maskTelegramRow) });
 }
 

@@ -62,18 +62,18 @@ export async function DELETE(req: NextRequest) {
   if (auth instanceof Response) return auth;
   const id = req.nextUrl.searchParams.get('id');
   const clearAll = req.nextUrl.searchParams.get('all') === '1';
+  // Bulk wipe (?all=1) = elevated capability (D470 full-delete), scoped to the caller's
+  // OWN workspace (D464 · HF-1) — never across tenants.
+  if (clearAll && !session?.isElevated) {
+    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+  }
+  const { wsId } = await resolveEffectiveWorkspaceId(session!);
+  if (!wsId) return NextResponse.json({ ok: false, error: 'no-workspace' }, { status: 400 });
   if (clearAll) {
-    // SYSTEM-only cross-workspace destructive op (documented exception §2.4).
-    // A regular trigger-tier user must not nuke every tenant's work.
-    if (!session?.isElevated) {
-      return NextResponse.json({ ok: false, error: 'system-only' }, { status: 403 });
-    }
-    const r = await prisma.trafficBatch.deleteMany({});
+    const r = await prisma.trafficBatch.deleteMany({ where: { workspaceId: wsId } });
     return NextResponse.json({ ok: true, deleted: r.count });
   }
   if (!id) return NextResponse.json({ ok: false, error: 'missing id' }, { status: 400 });
-  const { wsId } = await resolveEffectiveWorkspaceId(session!);
-  if (!wsId) return NextResponse.json({ ok: false, error: 'no-workspace' }, { status: 400 });
   // Cross-workspace probing stays opaque: 404, not 403, on ownership mismatch.
   const batch = await prisma.trafficBatch.findFirst({
     where: { id, workspaceId: wsId },

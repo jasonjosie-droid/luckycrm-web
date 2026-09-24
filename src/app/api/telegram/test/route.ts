@@ -16,8 +16,12 @@ export async function POST(req: Request) {
   if (configId) {
     const cfg = await prisma.telegramConfig.findUnique({ where: { id: Number(configId) } });
     if (!cfg) return NextResponse.json({ ok: false, error: 'no-config' }, { status: 404 });
-    if (!session.isElevated) {
-      if (cfg.workspaceId == null) return NextResponse.json({ ok: false, error: 'no-config' }, { status: 404 });
+    if (cfg.workspaceId == null) {
+      // GLOBAL config: unchanged elevated-only (fate pending a Jason ruling · HF-1 HOLD).
+      if (!session.isElevated) return NextResponse.json({ ok: false, error: 'no-config' }, { status: 404 });
+    } else {
+      // D464 (HF-1): a workspace config is testable only from its OWN workspace — for
+      // EVERY session, elevated included. Cross-tenant stays an opaque 404 (D465).
       const ws = await scopeWorkspaceId(session);
       if (ws === -1 || cfg.workspaceId !== ws) {
         return NextResponse.json({ ok: false, error: 'no-config' }, { status: 404 });

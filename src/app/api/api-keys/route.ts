@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireRole } from '@/lib/auth';
+import { checkApiRole } from '@/lib/auth';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { generateApiKey, SCOPES } from '@/lib/api-keys';
 import { scopeWorkspaceId, writeWorkspaceId } from '@/lib/ws-scope';
@@ -9,7 +9,10 @@ import { checkFounderPowerApi } from '@/lib/founder-powers-server';
 export const runtime = 'nodejs';
 
 export async function GET() {
-  const session = await requireRole('FOUNDER');
+  // D472 (HF-1): API gate → 401 no session / 403 wrong role (was the page redirect helper).
+  const gate = await checkApiRole('FOUNDER');
+  if (gate instanceof Response) return gate;
+  const session = gate;
   // audit-batch-1 F-A1: apikey.manage FounderPower gate for non-SYSTEM.
   if (!session.isElevated) {
     const gate = await checkFounderPowerApi('apikey.manage');
@@ -26,7 +29,10 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const session = await requireRole('FOUNDER');
+  // D472 (HF-1): API gate → 401 no session / 403 wrong role (was the page redirect helper).
+  const gate = await checkApiRole('FOUNDER');
+  if (gate instanceof Response) return gate;
+  const session = gate;
   // audit-batch-1 F-A1: apikey.manage FounderPower gate for non-SYSTEM.
   if (!session.isElevated) {
     const gate = await checkFounderPowerApi('apikey.manage');

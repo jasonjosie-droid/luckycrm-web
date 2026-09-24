@@ -96,8 +96,10 @@ if (migDirs.length === 1) {
     '§b9 migration folder contains NO migration.mjs (§OVERRIDE-D)');
 }
 
-// §d · clearAll SYSTEM branch FROZEN
-console.log('\n▶ §d. clearAll SYSTEM branch preserved (§OVERRIDE-L)');
+// §d · clearAll elevated branch — HF-1 (D464 · Master 4 ruling 24/09): the wipe stays an
+// elevated capability but is scoped to the caller's OWN workspace (was deleteMany({})
+// across every tenant); the 'system-only' error string became a plain 'forbidden'.
+console.log('\n▶ §d. clearAll elevated branch — own-workspace scoped (HF-1 · D464)');
 const routeSrc = readFileSync(
   join(ROOT, 'src/app/api/traffic-batches/route.ts'),
   'utf8',
@@ -105,11 +107,12 @@ const routeSrc = readFileSync(
 const routeStripped = stripComments(routeSrc);
 
 assert(/session\?\.isElevated/.test(routeStripped),
-  '§d1 SYSTEM gate `session?.isElevated` still present in route.ts');
-assert(/prisma\.trafficBatch\.deleteMany\(\{\}\)/.test(routeStripped),
-  '§d2 `prisma.trafficBatch.deleteMany({})` still present (clearAll body)');
-assert(/system-only/.test(routeStripped),
-  '§d3 `system-only` error string preserved for non-SYSTEM caller');
+  '§d1 elevated capability gate `session?.isElevated` still present in route.ts');
+assert(!/prisma\.trafficBatch\.deleteMany\(\{\}\)/.test(routeStripped)
+  && /prisma\.trafficBatch\.deleteMany\(\{\s*where:\s*\{\s*workspaceId:\s*wsId\s*\}\s*\}\)/.test(routeStripped),
+  '§d2 clearAll wipes ONLY the own workspace — no unscoped deleteMany({}) (HF-1 · D464)');
+assert(!/system-only/.test(routeStripped),
+  '§d3 no `system-only` error string (SYSTEM tier gone · D458)');
 
 console.log('');
 console.log(`==================================`);

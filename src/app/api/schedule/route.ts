@@ -1,5 +1,5 @@
 // GET  /api/schedule                   — list tất cả CrawlSchedule (view)
-// POST /api/schedule                   — upsert per platform (SYSTEM+FOUNDER only)
+// POST /api/schedule                   — upsert per platform (FOUNDER only)
 //        body: { platform, cadence, hourUtc, dayOfWeek, enabled }
 
 import { NextResponse } from 'next/server';
@@ -22,9 +22,9 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  const isElevated = session.isElevated;
-  if (!isElevated && !await hasWsRole(session, 'FOUNDER')) {
-    return NextResponse.json({ ok: false, error: 'forbidden', need: 'SYSTEM|FOUNDER' }, { status: 403 });
+  // D470 (HF-1): rank gate by REAL membership role — no isElevated override.
+  if (!await hasWsRole(session, 'FOUNDER')) {
+    return NextResponse.json({ ok: false, error: 'forbidden', need: 'FOUNDER' }, { status: 403 });
   }
 
   const body = await req.json();

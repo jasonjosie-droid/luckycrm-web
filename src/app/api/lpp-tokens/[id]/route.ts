@@ -18,9 +18,10 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const token = await prisma.lppToken.findUnique({ where: { id: tokenId } });
   if (!token) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 
-  // Owner of token can revoke self-token unconditionally. SYSTEM bypass.
+  // Owner of token can revoke self-token unconditionally. Everyone else — elevated
+  // included (D464 · HF-1) — needs LEADER+ in the TOKEN's workspace + the power.
   const isOwner = token.userId === session.sub;
-  if (!isOwner && !session.isElevated) {
+  if (!isOwner) {
     // audit-batch-1 F-A4: cross-user revoke requires FOUNDER/LEADER role AND
     // lpp_token.rotate_others FounderPower (was: role only).
     const gate = await checkApiRoleForWorkspace(token.workspaceId, 'LEADER');

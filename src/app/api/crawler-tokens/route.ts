@@ -1,4 +1,4 @@
-// GET  /api/crawler-tokens[?platform=xxx]     — list (SYSTEM+FOUNDER)
+// GET  /api/crawler-tokens[?platform=xxx]     — list (FOUNDER)
 // POST /api/crawler-tokens { platform, token, label } — add
 // PATCH { id, active } — toggle
 // DELETE ?id=xxx — remove
@@ -13,7 +13,8 @@ export const dynamic = 'force-dynamic';
 async function guard() {
   const s = await getSession();
   if (!s) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-  if (!s.isElevated && !await hasWsRole(s, 'FOUNDER')) {
+  // D470 (HF-1): rank gate by REAL membership role — no isElevated override.
+  if (!await hasWsRole(s, 'FOUNDER')) {
     return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
   return { sub: s.sub };

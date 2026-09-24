@@ -48,7 +48,7 @@ export type CanClearCloseBookLockArgs = {
  * Không có Membership cho (userId, workspaceId) ⇒ FALSE (dù isElevated cũng đi qua
  * đây — SYSTEM kế thừa: seed đảm bảo Membership tương ứng, không có = block).
  *
- * `User.isSystem` (Mastermind) KHÔNG được đọc ở đây — SYSTEM là trạng thái phiên,
+ * Không đọc cờ danh tính nào trong DB ở đây — elevated là trạng thái phiên,
  * và cửa này nhận identity ĐÃ resolve. Cửa gọi hàm này KHÔNG bao giờ nhận
  * `isElevated: boolean` từ tham số (đó là claim của caller · ARCH §2.3 luật âm).
  */

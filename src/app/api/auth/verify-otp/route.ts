@@ -21,7 +21,7 @@ export async function POST(req: Request) {
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, email: true, name: true, role: true, emailVerified: true, isSystem: true, status: true },
+    select: { id: true, email: true, name: true, role: true, emailVerified: true, status: true },
   });
   if (!user) {
     await auditAnon('AUTH.VERIFY_OTP_FAIL', { email, reason: 'no-user' }, ip);

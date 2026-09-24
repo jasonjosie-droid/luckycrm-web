@@ -69,17 +69,16 @@ export async function POST(req: Request) {
 
   // go-live-3f X0 (2026-08-03): workspace boundary check. LPP token can only fetch
   // TOTP for MailResource in the SAME workspace as the token. Session path checks
-  // active-workspace cookie (system-user bypass). Opaque 404 to not reveal existence.
+  // active workspace for EVERY session — elevated included (D464 · HF-1: no elevated
+  // bypass). Cross-tenant isolation stays 404 so existence is not revealed (D465).
   if (lpp.authenticated) {
     if (row.workspaceId !== lpp.workspaceId) {
       return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
     }
   } else if (session) {
-    if (!session.isElevated) {
-      const activeWs = (await resolveEffectiveWorkspaceId(session)).wsId;
-      if (!activeWs || row.workspaceId !== activeWs) {
-        return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
-      }
+    const activeWs = (await resolveEffectiveWorkspaceId(session)).wsId;
+    if (!activeWs || row.workspaceId !== activeWs) {
+      return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
     }
   }
 

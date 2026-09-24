@@ -22,9 +22,9 @@ export async function checkCrawlApiRole(action: CrawlerAction, session: Session 
     });
   }
   if (action === 'view') return session; // mọi session view được
-  // TRIGGER: SYSTEM bypass or workspace LEADER+ (hasWsRole handles SYSTEM internally).
+  // TRIGGER: workspace LEADER+ by real membership role (D470 · no elevated override).
   if (!(await hasWsRole(session, 'LEADER'))) {
-    return new Response(JSON.stringify({ ok: false, error: 'forbidden', need: 'SYSTEM|FOUNDER|LEADER' }), {
+    return new Response(JSON.stringify({ ok: false, error: 'forbidden', need: 'LEADER' }), {
       status: 403, headers: { 'Content-Type': 'application/json' },
     });
   }
