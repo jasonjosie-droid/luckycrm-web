@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-24T12:14:52+07:00",
-  "gitSha": "69510ca4",
+  "generatedAt": "2026-09-24T14:22:46+07:00",
+  "gitSha": "36fb6f1c",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
@@ -1527,7 +1527,7 @@
     {
       "path": "/api/invites/[code]",
       "file": "src/app/api/invites/[code]/route.ts",
-      "hash": "d434ab4d",
+      "hash": "de350883",
       "methods": [
         "GET",
         "DELETE"
@@ -2359,7 +2359,7 @@
     {
       "path": "/api/workspaces/[id]/lpp-tokens",
       "file": "src/app/api/workspaces/[id]/lpp-tokens/route.ts",
-      "hash": "04f7a74e",
+      "hash": "0f2afeb8",
       "methods": [
         "GET",
         "POST"
@@ -2368,7 +2368,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "e40b708c",
+      "hash": "b2be754f",
       "methods": [
         "GET",
         "POST",
@@ -3316,8 +3316,8 @@
     },
     {
       "path": "src/lib/affiliate-profile/handover.ts",
-      "loc": 224,
-      "hash": "9b20577c"
+      "loc": 225,
+      "hash": "5e448261"
     },
     {
       "path": "src/lib/ai/analyze.ts",
@@ -3551,13 +3551,13 @@
     },
     {
       "path": "src/lib/auth-contract.ts",
-      "loc": 284,
-      "hash": "d8e5ff49"
+      "loc": 285,
+      "hash": "c7161508"
     },
     {
       "path": "src/lib/auth.ts",
-      "loc": 277,
-      "hash": "c78abaeb"
+      "loc": 285,
+      "hash": "cc5b249a"
     },
     {
       "path": "src/lib/avatar-hash.ts",
@@ -4046,8 +4046,8 @@
     },
     {
       "path": "src/lib/mail-resource-acl.ts",
-      "loc": 78,
-      "hash": "80be75ca"
+      "loc": 75,
+      "hash": "aee4e17a"
     },
     {
       "path": "src/lib/money-risk.ts",
@@ -21695,7 +21695,7 @@
       ],
       "evidence": [
         "helper:checkApiRoleForWorkspace@31",
-        "helper:requireSession@45"
+        "helper:requireSession@47"
       ],
       "inlineSignals": []
     },

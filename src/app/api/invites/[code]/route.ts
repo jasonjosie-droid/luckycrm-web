@@ -51,8 +51,10 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ code:
     }
   } else {
     const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId: invite.workspaceId } } });
-    const canManage = !!m && hasAtLeast(m.role, 'LEADER');
-    if (!canManage) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
+    // D465 (HF-2): a non-member of the invite's workspace gets 404 — never confirm a
+    // foreign invite exists. A member below LEADER gets an honest 403.
+    if (!m) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+    if (!hasAtLeast(m.role, 'LEADER')) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   }
 
   await prisma.invite.update({ where: { code }, data: { revokedAt: new Date() } });

@@ -32,22 +32,24 @@ async function resolveManagerRole(userId: number, workspaceId: number): Promise<
 // migrate. STAFF + m.canViewTeam=true là opt-in per membership hợp lệ; prepend
 // gate LEADER+ sẽ REGRESSION quyền C5. Verdict giữ `helper-under-labeled`,
 // exemption `R-canViewTeam-STAFF-opt-in@2026-08-20` (K14_AUDIT_EXEMPTIONS.json).
-async function assertCanViewMembers(userId: number, workspaceId: number): Promise<boolean> {
+// HF-2 (D465 · uniform with checkApiRoleForWorkspace): 'not-member' → 404, a member
+// without roster rights → 403, else 'ok'.
+async function assertCanViewMembers(userId: number, workspaceId: number): Promise<'ok' | 'not-member' | 'forbidden'> {
   // D464 (Block 2a): removed the isElevated cross-ws bypass — an elevated session
   // views a roster only where it holds a real membership (LEADER+ or canViewTeam).
   const m = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
-  if (!m) return false;
-  if (hasAtLeast(m.role, 'LEADER')) return true;
-  return Boolean(m.canViewTeam);
+  if (!m) return 'not-member';
+  if (hasAtLeast(m.role, 'LEADER')) return 'ok';
+  return m.canViewTeam ? 'ok' : 'forbidden';
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   const { id } = await params;
   const workspaceId = Number(id);
-  if (!(await assertCanViewMembers(session.sub, workspaceId))) {
-    return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
-  }
+  const view = await assertCanViewMembers(session.sub, workspaceId);
+  if (view === 'not-member') return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
+  if (view === 'forbidden') return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 });
   const members = await prisma.membership.findMany({
     where: { workspaceId },
     include: { user: { select: { id: true, email: true, name: true, role: true, status: true } } },

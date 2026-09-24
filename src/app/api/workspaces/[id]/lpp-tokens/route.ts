@@ -13,7 +13,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   // Any member of workspace can see their own tokens for that workspace.
   const membership = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId } } });
-  if (!membership) return NextResponse.json({ ok: false, error: 'not-a-member' }, { status: 403 });
+  // D465 (HF-2 · uniform with checkApiRoleForWorkspace): non-member → 404.
+  if (!membership) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 
   const items = await prisma.lppToken.findMany({
     where: { userId: session.sub, workspaceId },
@@ -29,7 +30,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const workspaceId = Number(id);
 
   const membership = await prisma.membership.findUnique({ where: { userId_workspaceId: { userId: session.sub, workspaceId } } });
-  if (!membership) return NextResponse.json({ ok: false, error: 'not-a-member' }, { status: 403 });
+  // D465 (HF-2 · uniform with checkApiRoleForWorkspace): non-member → 404.
+  if (!membership) return NextResponse.json({ ok: false, error: 'not-found' }, { status: 404 });
 
   const body = await req.json().catch(() => ({}));
   const label = body?.label ? String(body.label).slice(0, 60) : null;

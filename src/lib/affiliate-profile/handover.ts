@@ -106,7 +106,8 @@ export async function handoverProfile(
   // included (D464 · HF-1: no cross-tenant handover).
   const callerRole = await roleOfUserInWorkspace(tx, session.sub, profile.workspaceId);
   if (!callerRole) {
-    return { ok: false, error: 'caller-not-in-workspace', status: 403 };
+    // D465 (HF-2): cross-tenant → 404 (never confirm the profile exists to a non-member).
+    return { ok: false, error: 'not-found', status: 404 };
   }
   const targetRole = await roleOfUserInWorkspace(tx, targetUserId, profile.workspaceId);
   if (!targetRole) return { ok: false, error: 'target-not-in-workspace', status: 400 };

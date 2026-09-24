@@ -108,11 +108,12 @@ export const AUTH_CONTRACTS: readonly ContractEntry[] = [
     returns: {
       type: 'Session | Response',
       okShape: 'Session (đã pass Membership.role tại wsIdFromUrl >= min)',
-      failShape: 'Response 401 {error:"unauthorized"} · Response 403 {error:"forbidden",need:min}',
+      failShape: 'Response 401 {error:"unauthorized"} · Response 404 {error:"not-found"} · Response 403 {error:"forbidden",need:min}',
     },
     refuses: [
       { when: 'cookie session vắng', status: 401, error: 'unauthorized' },
-      { when: 'không có Membership tại wsIdFromUrl hoặc role < min (SYSTEM bypass)', status: 403, error: 'forbidden' },
+      { when: 'không có Membership tại wsIdFromUrl (cross-tenant · D465 · HF-2)', status: 404, error: 'not-found' },
+      { when: 'Membership tại wsIdFromUrl nhưng role < min', status: 403, error: 'forbidden' },
     ],
     locks: ['authn', 'ws', 'role'],
     m: { server: 'M2', client: 'M3' },
