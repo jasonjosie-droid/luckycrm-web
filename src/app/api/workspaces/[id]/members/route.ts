@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireSession, checkApiRoleForWorkspace, hasAtLeast } from '@/lib/auth';
-import { checkFounderPowerApi } from '@/lib/founder-powers-server';
+import { checkFounderPowerApiForWorkspace } from '@/lib/founder-powers-server';
 import { audit, ipFromRequest } from '@/lib/audit';
 import { canInviteRole } from '@/lib/invite-ladder.mjs';
 // §HF-GRANT-MODEL · V4 · điểm 3+4 · seed / reset Permission cùng tx (D183·D184).
@@ -116,10 +116,10 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (!manager.ok) return NextResponse.json({ ok: false, error: 'workspace-owner-required' }, { status: 403 });
   if (userId === session.sub) return NextResponse.json({ ok: false, error: 'cannot-remove-self' }, { status: 400 });
   // go-live-3f X2c: FounderPowerGrant gate — member.remove is DANGER.
-  if (!session.isElevated) {
-    const gate = await checkFounderPowerApi('member.remove');
-    if (gate instanceof Response) return gate;
-  }
+  // HF-2 (GLOSSARY §3 grant scope PER-WORKSPACE · D476): the power (and the elevated
+  // short-circuit) is read in the URL workspace, not the caller's active one.
+  const gate = await checkFounderPowerApiForWorkspace('member.remove', workspaceId);
+  if (gate instanceof Response) return gate;
 
   await prisma.membership.delete({ where: { userId_workspaceId: { userId: Number(userId), workspaceId } } });
   await audit(session, { action: 'WORKSPACE.MEMBER_REMOVE', target: 'workspace', targetId: workspaceId, meta: { userId }, ip: ipFromRequest(req) });

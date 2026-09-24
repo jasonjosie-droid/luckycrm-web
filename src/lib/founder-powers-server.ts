@@ -56,3 +56,24 @@ export async function checkFounderPowerApi(key: FounderPowerKey): Promise<Sessio
   if (await founderHasPower(wsId, key)) return s;
   return forbiddenResponse();
 }
+
+/**
+ * Workspace-explicit API guard (HF-2 · GLOSSARY §3 "Grant scope PER-WORKSPACE").
+ * Same 401/403 semantics as checkFounderPowerApi, but the rank AND the grant are read
+ * in `wsId` — the workspace of the TARGET row / URL — never the caller's active one.
+ * Use it whenever the target's workspace is not guaranteed to be the active workspace.
+ * The D470 elevated capability short-circuit applies only when the elevation is bound
+ * to THAT workspace (D476 · `_elevWs === wsId`).
+ */
+export async function checkFounderPowerApiForWorkspace(key: FounderPowerKey, wsId: number): Promise<Session | Response> {
+  const s = await getSession();
+  if (!s) return unauthorizedResponse();
+  if (s.isElevated && s._elevWs === wsId) return s;
+  const m = await prisma.membership.findUnique({
+    where: { userId_workspaceId: { userId: s.sub, workspaceId: wsId } },
+    select: { role: true },
+  });
+  if (m?.role !== 'FOUNDER') return forbiddenResponse();
+  if (await founderHasPower(wsId, key)) return s;
+  return forbiddenResponse();
+}

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-24T14:22:46+07:00",
-  "gitSha": "36fb6f1c",
+  "generatedAt": "2026-09-24T14:49:47+07:00",
+  "gitSha": "1ff1266b",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
@@ -14,16 +14,16 @@
     "lppColumns": 26,
     "cards": 3,
     "drift": 314,
-    "edges": 1496,
+    "edges": 1497,
     "gates": 315,
     "unmappedSources": 0,
     "duplicateSymbols": 127,
     "duplicateBlocks": 114,
     "duplicateBlockMinLines": 20,
     "evidenceErrors": 0,
-    "totalLoadEdge": 3856,
+    "totalLoadEdge": 3859,
     "totalLoadGate": 383,
-    "totalLoadTotal": 4239,
+    "totalLoadTotal": 4242,
     "playbookBasenameConflict": 0,
     "found": 718,
     "scanned": 718,
@@ -1561,7 +1561,7 @@
     {
       "path": "/api/lpp-tokens/[id]",
       "file": "src/app/api/lpp-tokens/[id]/route.ts",
-      "hash": "15f01e39",
+      "hash": "235a91d0",
       "methods": [
         "DELETE"
       ]
@@ -2368,7 +2368,7 @@
     {
       "path": "/api/workspaces/[id]/members",
       "file": "src/app/api/workspaces/[id]/members/route.ts",
-      "hash": "b2be754f",
+      "hash": "fae41cb3",
       "methods": [
         "GET",
         "POST",
@@ -3991,8 +3991,8 @@
     },
     {
       "path": "src/lib/founder-powers-server.ts",
-      "loc": 59,
-      "hash": "eabb7806"
+      "loc": 80,
+      "hash": "9427ba93"
     },
     {
       "path": "src/lib/founder-powers.ts",
@@ -8671,6 +8671,13 @@
     },
     {
       "from": "src/lib/founder-account.ts",
+      "fromType": "lib",
+      "to": "Membership",
+      "toType": "model",
+      "kind": "db"
+    },
+    {
+      "from": "src/lib/founder-powers-server.ts",
       "fromType": "lib",
       "to": "Membership",
       "toType": "model",
@@ -32518,9 +32525,9 @@
     }
   ],
   "totalLoad": {
-    "edge": 3856,
+    "edge": 3859,
     "gate": 383,
-    "total": 4239
+    "total": 4242
   },
   "playbookBasenameConflict": []
 }

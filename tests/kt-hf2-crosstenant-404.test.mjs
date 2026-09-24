@@ -95,6 +95,45 @@ console.log('\n▶ §D. handover');
   assert(/status: result\.status/.test(r), 'D3 handover route surfaces result.status (404 flows through)');
 }
 
+console.log('\n▶ §G. grant scope PER-WORKSPACE — power read in the TARGET workspace');
+{
+  const fp = code(read('lib/founder-powers-server.ts'));
+  const v = fp.slice(fp.indexOf('export async function checkFounderPowerApiForWorkspace'));
+  assert(/if \(!s\) return unauthorizedResponse\(\);/.test(v), 'G1 variant: no session → 401');
+  assert(/if \(s\.isElevated && s\._elevWs === wsId\) return s;/.test(v), 'G2 variant: elevated short-circuit ONLY when the elevation is bound to wsId (D476)');
+  assert(/membership\.findUnique\(\{\s*where:\s*\{\s*userId_workspaceId:\s*\{\s*userId:\s*s\.sub,\s*workspaceId:\s*wsId\s*\}/.test(v)
+    && /if \(m\?\.role !== 'FOUNDER'\) return forbiddenResponse\(\);/.test(v)
+    && /founderHasPower\(wsId, key\)/.test(v) && !/getEffectiveRole/.test(v),
+    'G3 variant: rank + grant read in wsId (never the active workspace) · else 403');
+  const lt = code(read('app/api/lpp-tokens/[id]/route.ts'));
+  assert(/checkFounderPowerApiForWorkspace\('lpp_token\.rotate_others', token\.workspaceId\)/.test(lt) && !/checkFounderPowerApi\(/.test(lt),
+    'G4 lpp-tokens/[id]: rotate_others checked in the TOKEN\'s workspace');
+  const mem = code(read('app/api/workspaces/[id]/members/route.ts'));
+  assert(/checkFounderPowerApiForWorkspace\('member\.remove', workspaceId\)/.test(mem) && !/checkFounderPowerApi\(/.test(mem) && !/isElevated/.test(mem),
+    'G5 workspaces/[id]/members DELETE: member.remove checked in the URL workspace (no active-ws elevated skip)');
+
+  // Mirror of the variant (documentation): FounderPowerGrant = a power granted to the
+  // FOUNDER of a workspace, so the gate is FOUNDER-in-wsId + grant-in-wsId.
+  const decidePower = (sess, memberships, grants, wsId, key) => {
+    if (!sess) return 401;
+    if (sess.isElevated && sess._elevWs === wsId) return 200;
+    if (memberships[wsId] !== 'FOUNDER') return 403;
+    return grants[wsId]?.includes(key) ? 200 : 403;
+  };
+  const A = 1, B = 2, K = 'lpp_token.rotate_others';
+  const caller = { sub: 9, isElevated: false };
+  assert(decidePower(caller, { [A]: 'FOUNDER', [B]: 'FOUNDER' }, { [A]: [K] }, B, K) === 403,
+    'G6 FOUNDER in A+B, power granted only in A (active=A) → revoke of a B token = 403');
+  assert(decidePower(caller, { [A]: 'FOUNDER', [B]: 'FOUNDER' }, { [B]: [K] }, B, K) === 200,
+    'G7 power granted in B → revoke of a B token allowed');
+  assert(decidePower(caller, { [B]: 'LEADER' }, { [B]: [K] }, B, K) === 403,
+    'G8 LEADER in B, power in B → 403 (a FounderPowerGrant needs FOUNDER rank · unchanged semantics)');
+  assert(decidePower({ ...caller, isElevated: true, _elevWs: A }, { [B]: 'LEADER' }, {}, B, K) === 403,
+    'G9 elevated bound to A → no short-circuit in B (D476)');
+  assert(decidePower({ ...caller, isElevated: true, _elevWs: B }, { [B]: 'FOUNDER' }, {}, B, K) === 200,
+    'G10 elevated bound to B → capability short-circuit in B (D470)');
+}
+
 console.log('\n▶ §E. dead code');
 {
   const acl = code(read('lib/mail-resource-acl.ts'));
