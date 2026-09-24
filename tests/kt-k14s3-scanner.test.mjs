@@ -721,6 +721,9 @@ const OLD_9_LKCRM = { pages: 77, apiRoutes: 232, models: 105, libs: 224, navItem
 // vì thêm `lucky-player-ext/src/lib/close-book-decision.js` (hàm thuần tách
 // khỏi close-book-detector.js sau FIX-1 · bài học second-copy-drifts).
 // K3b-ACT-LPP (D308+D309 · 29/08 · lucky-player-ext 4d078d0): lppFiles 112→113
+// Block 4-ext (MASTERMIND-WHITEWASH · lucky-player-ext f99d524): lppFiles 113→114
+// vì thêm src/lib/sync-gate.js (stop-sync gate · de-stealth) · census UNION ·
+// Master-approved off-prompt (4-ext-caused · no new D-record).
 // vì thêm `lucky-player-ext/src/lib/activity-collector.js` (5 LPP kind whitelist
 // bám K3a landed · 6 FORBIDDEN_PATTERN reject dual-write · D310 4 mắt gate PASS).
 // lppBackground giữ 26 (không thêm file bg mới). cards/drift giữ.
@@ -770,7 +773,7 @@ const OLD_9_LKCRM = { pages: 77, apiRoutes: 232, models: 105, libs: 224, navItem
 // K-CAMPAIGN-ESTIMATOR α (2026-09-22 · D456): drift 313→314 · pages 76→77 · navItems 49→51 ·
 //   gates 314→315 (+1 MISSING_CARD /bid-calculator page · +1 page · +2 nav items [α owns both
 //   nav lines] · +1 requireSession page gate · census read from pandora:atlas regen · UNION).
-const OLD_9_LPP = { lppFiles: 113, lppBackground: 26, cards: 3, drift: 314 };
+const OLD_9_LPP = { lppFiles: 114, lppBackground: 26, cards: 3, drift: 314 };
 for (const [k, v] of Object.entries(OLD_9_LKCRM)) {
   assert.equal(a0.counts[k], v, `[NEO-M6] 9-khoá-cũ ${k}=${v} phải giữ; got ${a0.counts[k]}`);
 }
@@ -903,8 +906,8 @@ function runMutS3(patchFn, label) {
   // findUnique/findMany removed): lpp-auth.ts getSystemRootWorkspaceId + sync-upsert.ts
   // SYSTEM_ROOT fallback + workspace.ts resolveActiveWorkspace SYSTEM cookie-bypass +
   // workspaces/page.tsx & api/workspaces GET all-workspaces lists → Workspace db edges gone.
-  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 326,
-    `[MUT⑳] shift phải bằng ĐÚNG 326 db edges (D468 Block 2b -1: /settings/identity-reveal page.tsx dropped its prisma.user.findUnique(isSystem) read · prior 327 · 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-β kỳ 3 +4 net db edges — /affiliate-profiles list db reads for chip counts + refLink participation groupBy + participation profile-map lookup; /affiliate-profiles/[id] server inline stats aggregate over CommissionEntry + RefLink; /api/affiliate-profiles/export.xlsx db reads for list + per-profile scope. UNION β+γ = 324 + 5 + 4 = 333 (worker measures after regen · D317 shared META UNION). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
+  assert.equal(a0.totalLoad.edge - mut.atlas.totalLoad.edge, 325,
+    `[MUT⑳] shift phải bằng ĐÚNG 325 db edges (Block 4-CRM · MASTERMIND-WHITEWASH · D464 Task C: db 326→325 · src/lib/api-auth.ts dropped prisma.user.findUnique(isSystem) creator lookup [v1 SYSTEM-key removal]. Prior D468 Block 2b -1: /settings/identity-reveal page.tsx dropped its prisma.user.findUnique(isSystem) read · prior 327 · 324 · K-APP-γ kỳ 3 +5 net db edges: /affiliate-accounts/[id]/page.tsx adds prisma.commissionEntry.aggregate + prisma.campaignTopup.aggregate for KPI-strip participation-scoped sums (D442+D424 grain preserved · kỳ 4 debt on refLinkId backfill); /affiliate-accounts/[id]/page.tsx adds prisma.offerProfileParticipation.findMany + prisma.auditLog.findMany + prisma.user.findMany for participations/history hydration; /affiliate-accounts/page.tsx adds prisma.affiliateNetworkAccount.findMany with participations _count join; atlas dedupe may collapse some — worker measures 329 after regen. K-APP-β kỳ 3 +4 net db edges — /affiliate-profiles list db reads for chip counts + refLink participation groupBy + participation profile-map lookup; /affiliate-profiles/[id] server inline stats aggregate over CommissionEntry + RefLink; /api/affiliate-profiles/export.xlsx db reads for list + per-profile scope. UNION β+γ = 324 + 5 + 4 = 333 (worker measures after regen · D317 shared META UNION). Got shift = ${a0.totalLoad.edge - mut.atlas.totalLoad.edge}`);
 }
 
 // MUT㉑ · đổi none gate weight 3→10 ⇒ atlas.totalLoad.gate tăng đáng kể

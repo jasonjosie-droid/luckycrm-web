@@ -186,7 +186,6 @@
 {"from":"src/lib/aos-sheet/writers/project.ts","fromType":"lib","to":"AffiliateOffer","toType":"model","kind":"db"}
 {"from":"src/lib/aos-sheet/writers/project.ts","fromType":"lib","to":"User","toType":"model","kind":"db"}
 {"from":"src/lib/api-auth.ts","fromType":"lib","to":"ApiKey","toType":"model","kind":"db"}
-{"from":"src/lib/api-auth.ts","fromType":"lib","to":"User","toType":"model","kind":"db"}
 {"from":"src/lib/api-keys.ts","fromType":"lib","to":"ApiKey","toType":"model","kind":"db"}
 {"from":"src/lib/auth.ts","fromType":"lib","to":"Membership","toType":"model","kind":"db"}
 {"from":"src/lib/billing-snapshot/dedupe.mjs","fromType":"lib","to":"BillingSnapshot","toType":"model","kind":"db"}
