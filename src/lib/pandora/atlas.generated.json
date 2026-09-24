@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-24T15:11:42+07:00",
-  "gitSha": "85b17fce",
+  "generatedAt": "2026-09-24T20:26:26+07:00",
+  "gitSha": "0b2138cd",
   "counts": {
     "pages": 77,
     "apiRoutes": 232,
@@ -28636,7 +28636,7 @@
           },
           {
             "file": "scripts/delete-system-root-workspace.mjs",
-            "line": 108
+            "line": 115
           },
           {
             "file": "scripts/k7-crud-audit.mjs",

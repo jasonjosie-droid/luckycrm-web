@@ -31,15 +31,22 @@ const APPLY = args.includes('--apply');
 const SLUG = process.env.SYSTEM_ROOT_SLUG || 'system-root';
 
 // Every model carrying a direct `workspaceId`, as its Prisma client accessor.
-// Used for dry-run counts. Deletion itself relies on the explicit Restrict-blocker
-// order below + workspace.delete() cascade (schema onDelete: Cascade).
+// Used for dry-run counts. Every entry MUST have a scalar `workspaceId` column —
+// this list is queried as `prisma[model].count({ where: { workspaceId } })`.
+// Deletion itself relies on the explicit Restrict-blocker order below +
+// workspace.delete() cascade (schema onDelete: Cascade).
+// NOTE: CardAssignment is deliberately NOT here — it has no workspaceId column
+// (card/employee-scoped). It is still removed on --apply: employee is in
+// RESTRICT_ORDER (employee.deleteMany by workspaceId) and CardAssignment.employee
+// is onDelete:Cascade, so it cascades. Adding a workspaceId-less model here would
+// throw in the count loop (fixed 2026-09-24 · Block 5 HF · prod dry-run caught it).
 const WS_SCOPED = [
   'membership', 'invite', 'lppToken', 'googleAdsAccount', 'employee', 'apiKey',
   'featureGrant', 'mailResource', 'department', 'founderPowerGrant', 'permission',
   'webhook', 'telegramConfig', 'scheduledReport', 'treasuryAccount',
   'treasuryTransfer', 'activityEvent', 'affiliateProfile', 'affiliateNetworkAccount',
   'offerProfileParticipation', 'refLink', 'affiliateOffer', 'gpmProfile',
-  'prepaidCard', 'cardAssignment', 'commissionEntry', 'expense', 'fundContribution',
+  'prepaidCard', 'commissionEntry', 'expense', 'fundContribution',
   'custodyBalanceSnapshot', 'profitSplit', 'dailyRollup', 'dailyRollupByOffer',
   'accountStatementPeriod', 'trafficBatch', 'extensionDevice', 'taxonomy',
   'aiKeyRequest', 'enrichmentProviderKeyRequest', 'campaignTopup',
@@ -116,15 +123,29 @@ async function main() {
   }
   console.log(`Found workspace id=${root.id} name="${root.name}" status=${root.status}`);
 
-  // Per-relation counts (measured live · WR-04)
+  // Per-relation counts (measured live · WR-04). Defensive: a WS_SCOPED entry
+  // that lost its workspaceId column (schema drift) must NOT abort the whole
+  // read-only dry-run — warn and skip it so the operator still sees the rest.
   banner('Row counts that WOULD be deleted (workspaceId-scoped)');
   let total = 0;
+  const countSkipped = [];
   for (const model of WS_SCOPED) {
-    const n = await prisma[model].count({ where: { workspaceId: root.id } });
-    if (n > 0) console.log(`  ${model}: ${n}`);
-    total += n;
+    if (typeof prisma[model]?.count !== 'function') {
+      countSkipped.push(`${model} (no such Prisma model)`);
+      continue;
+    }
+    try {
+      const n = await prisma[model].count({ where: { workspaceId: root.id } });
+      if (n > 0) console.log(`  ${model}: ${n}`);
+      total += n;
+    } catch (e) {
+      countSkipped.push(`${model} (${e?.message?.split('\n')[0] || 'count failed'})`);
+    }
   }
   console.log(`  ── direct workspaceId-scoped rows: ${total} (plus account/employee-scoped children via cascade)`);
+  if (countSkipped.length) {
+    warnLine(`count SKIPPED for ${countSkipped.length} model(s) — verify WS_SCOPED vs schema: ${countSkipped.join(' · ')}`);
+  }
 
   // D469 cross-workspace FK guard
   banner('Cross-workspace FK safety scan (D469 GUARD)');
